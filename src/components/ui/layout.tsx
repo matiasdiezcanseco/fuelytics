@@ -55,13 +55,14 @@ export function LoadingIndicator({ accessibilityLabel }: { accessibilityLabel: s
 }
 
 export function Screen({
-  children, footer, gap = "section", safeArea = "all", variant = "page", scrollRef, avoidKeyboard = false,
+  children, header, footer, gap = "section", safeArea = "all", variant = "page", scrollRef, avoidKeyboard = false,
 }: PropsWithChildren<{
+  header?: ReactNode;
   footer?: ReactNode;
+  scrollRef?: Ref<ComponentRef<typeof ScrollView>>;
   gap?: Gap;
   safeArea?: "all" | "tab" | "sides";
   variant?: "page" | "form";
-  scrollRef?: Ref<ComponentRef<typeof ScrollView>>;
   avoidKeyboard?: boolean;
 }>) {
   const edges: Record<typeof safeArea, Edge[]> = {
@@ -72,6 +73,7 @@ export function Screen({
 
   const content = (
     <>
+      {header && <View style={styles.screenHeader}>{header}</View>}
       <ScrollView
         ref={scrollRef}
         contentContainerStyle={[
@@ -87,9 +89,10 @@ export function Screen({
     </>
   );
 
+  const keyboardAvoiding = avoidKeyboard || (variant === "form" && Platform.OS === "ios");
   return (
     <SafeAreaView style={styles.screen} edges={edges[safeArea]}>
-      {avoidKeyboard ? (
+      {keyboardAvoiding ? (
         <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === "ios" ? "padding" : undefined}>
           {content}
         </KeyboardAvoidingView>
@@ -149,6 +152,7 @@ const styles = StyleSheet.create({
   divider: { height: 1, backgroundColor: colors.border },
   loading: { paddingVertical: space.panel },
   screen: { flex: 1, backgroundColor: colors.background },
+  screenHeader: { paddingHorizontal: space.screen, paddingTop: space.screen },
   screenContent: { paddingHorizontal: space.screen, paddingTop: 28, paddingBottom: space.screen },
   formContent: { paddingTop: space.screen },
   footer: { paddingHorizontal: space.screen, paddingTop: 10, paddingBottom: 28 },

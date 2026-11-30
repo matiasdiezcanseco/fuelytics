@@ -1,34 +1,29 @@
 import { useRouter } from "expo-router";
-import { ActivityIndicator, Alert, Keyboard, Pressable, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { useAppTheme } from "../theme";
-import { FlowButton, LineIcon } from "./flow-controls";
+import { Alert, Keyboard } from "react-native";
+import { useVehiclesQuery } from "../state/app-queries";
+import { Banner, Button, Screen, ScreenHeader, Text } from "./ui";
 
 type EntryKind = "drive" | "refuel";
 
-export function EntryFormHeader({ title, disabled }: { title: string; disabled: boolean }) {
+export function EntryFormHeader({ title, vehicleId, disabled }: {
+  title: string;
+  vehicleId: string | null;
+  disabled: boolean;
+}) {
   const router = useRouter();
-  const { colors } = useAppTheme();
+  const vehicles = useVehiclesQuery();
+  const vehicleName = vehicles.data?.find((vehicle) => vehicle.id === vehicleId)?.name;
   return (
-    <View className="flex-row items-center justify-between gap-[8px] px-[20px] pt-[16px]">
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Close without saving"
-        accessibilityState={{ disabled }}
-        disabled={disabled}
-        onPress={() => {
-          if (router.canGoBack()) router.back();
-          else router.replace("/");
-        }}
-        className="h-[44px] w-[44px] items-center justify-center rounded-full bg-surface dark:bg-surface-dark"
-      >
-        <LineIcon path="M6 6l12 12M18 6L6 18" color={colors.primary} size={18} strokeWidth={2} />
-      </Pressable>
-      <Text accessibilityRole="header" className="shrink text-center font-app-semibold text-[19px] text-primary dark:text-primary-dark">
-        {title}
-      </Text>
-      <View className="w-[44px]" />
-    </View>
+    <ScreenHeader
+      title={title}
+      subtitle={vehicleName}
+      backLabel="Close without saving"
+      backDisabled={disabled}
+      onBack={() => {
+        if (router.canGoBack()) router.back();
+        else router.replace("/");
+      }}
+    />
   );
 }
 
@@ -58,14 +53,12 @@ export function DeleteEntryButton({
   onPress: () => void;
 }) {
   return (
-    <View className="mt-[12px] border-t border-border pt-[16px] dark:border-border-dark">
-      <FlowButton
-        label={pending ? `Deleting ${kind}…` : `Delete ${kind}`}
-        variant="destructive"
-        disabled={disabled}
-        onPress={onPress}
-      />
-    </View>
+    <Button
+      label={pending ? `Deleting ${kind}…` : `Delete ${kind}`}
+      variant="destructive"
+      disabled={disabled}
+      onPress={onPress}
+    />
   );
 }
 
@@ -79,18 +72,15 @@ export function EntryLoadState({
   retry?: () => void;
 }) {
   const router = useRouter();
-  const { colors } = useAppTheme();
   return (
-    <SafeAreaView className="flex-1 items-center justify-center gap-[16px] bg-background px-[20px] dark:bg-background-dark">
+    <Screen variant="form" gap="form">
       {pending ? (
-        <ActivityIndicator accessibilityLabel={`Loading ${kind}`} color={colors.accent} />
+        <Text align="center" tone="secondary" accessibilityLiveRegion="polite">Loading {kind}…</Text>
       ) : (
-        <Text accessibilityRole="alert" className="text-center font-app-body text-base text-primary dark:text-primary-dark">
-          {retry ? `Couldn’t load this ${kind}.` : `This ${kind} is unavailable.`}
-        </Text>
+        <Banner tone="error" message={retry ? `Couldn’t load this ${kind}.` : `This ${kind} is unavailable.`} />
       )}
-      {retry && <FlowButton label="Try again" onPress={retry} />}
-      <FlowButton label="Back to History" variant="outline" onPress={() => router.dismissTo("/history")} />
-    </SafeAreaView>
+      {retry && <Button label="Try again" onPress={retry} />}
+      <Button label="Back to History" variant="secondary" onPress={() => router.dismissTo("/history")} />
+    </Screen>
   );
 }
