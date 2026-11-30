@@ -1,9 +1,10 @@
 import type { PropsWithChildren } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, radius, space } from "../../theme";
 import { IconButton } from "./controls";
 import { Icon } from "./icon";
+import { StatusDot } from "./metrics";
 import { Text } from "./text";
 
 export function BottomSheet({
@@ -66,11 +67,34 @@ export function BottomSheet({
   );
 }
 
-export function ScreenHeader({ title, subtitle, onBack, backLabel = "Back", variant = "centered" }: {
+export function Dialog({ title, onClose, children }: PropsWithChildren<{
+  title: string;
+  onClose: () => void;
+}>) {
+  return (
+    <Modal transparent animationType="fade" onRequestClose={onClose}>
+      <SafeAreaView style={styles.dialogHost}>
+        <View accessibilityViewIsModal style={styles.dialog}>
+          <ScrollView
+            style={styles.sheetScroll}
+            contentContainerStyle={styles.dialogContent}
+            keyboardShouldPersistTaps="handled"
+          >
+            <Text variant="sheetTitle" accessibilityRole="header">{title}</Text>
+            {children}
+          </ScrollView>
+        </View>
+      </SafeAreaView>
+    </Modal>
+  );
+}
+
+export function ScreenHeader({ title, subtitle, onBack, backLabel = "Back", backDisabled, variant = "centered" }: {
   title: string;
   subtitle?: string;
   onBack?: () => void;
   backLabel?: string;
+  backDisabled?: boolean;
   variant?: "centered" | "page";
 }) {
   const centered = variant === "centered";
@@ -79,7 +103,15 @@ export function ScreenHeader({ title, subtitle, onBack, backLabel = "Back", vari
       {(onBack || centered) && (
         <View style={styles.headerSide}>
           {onBack && (
-            <IconButton icon="back" size={22} align="start" onPress={onBack} accessibilityLabel={backLabel} variant="ghost" />
+            <IconButton
+              icon="back"
+              size={22}
+              align="start"
+              onPress={onBack}
+              accessibilityLabel={backLabel}
+              variant="ghost"
+              disabled={backDisabled}
+            />
           )}
         </View>
       )}
@@ -97,21 +129,26 @@ export function ScreenHeader({ title, subtitle, onBack, backLabel = "Back", vari
 export function Banner({ title, message, tone = "warning" }: {
   title?: string;
   message: string;
-  tone?: "warning" | "error";
+  tone?: "info" | "warning" | "error";
 }) {
   const warning = tone === "warning";
+  const info = tone === "info";
   return (
     <View
-      accessibilityRole="alert"
-      accessibilityLiveRegion="polite"
-      style={[styles.banner, !warning && styles.errorBanner]}
+      accessibilityRole={info ? undefined : "alert"}
+      accessibilityLiveRegion={info ? undefined : "polite"}
+      style={[styles.banner, info ? styles.infoBanner : !warning && styles.errorBanner]}
     >
-      <View style={[styles.bannerIcon, warning ? styles.warningIcon : styles.errorIcon]}>
-        <Icon name="alert" size={12} tone={warning ? "inverse" : "error"} />
-      </View>
+      {info ? (
+        <View style={styles.infoDot}><StatusDot /></View>
+      ) : (
+        <View style={[styles.bannerIcon, warning ? styles.warningIcon : styles.errorIcon]}>
+          <Icon name="alert" size={12} tone={warning ? "inverse" : "error"} />
+        </View>
+      )}
       <View style={styles.bannerCopy}>
-        {title && <Text tone={warning ? "primary" : "error"}>{title}</Text>}
-        <Text variant="secondary" tone={warning ? "secondary" : "error"}>{message}</Text>
+        {title && <Text tone={tone === "error" ? "error" : "primary"}>{title}</Text>}
+        <Text variant="secondary" tone={info ? "value" : warning ? "secondary" : "error"}>{message}</Text>
       </View>
     </View>
   );
@@ -121,6 +158,17 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   sheetHost: { flex: 1, justifyContent: "flex-end" },
   scrim: { ...StyleSheet.absoluteFill, backgroundColor: colors.scrim },
+  dialogHost: { flex: 1, justifyContent: "center", backgroundColor: colors.scrim },
+  dialog: {
+    flexShrink: 1,
+    margin: space.screen,
+    overflow: "hidden",
+    borderRadius: radius.panel,
+    backgroundColor: colors.sheet,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  dialogContent: { padding: space.screen, gap: 12 },
   sheet: {
     gap: 18,
     paddingTop: 10,
@@ -135,6 +183,8 @@ const styles = StyleSheet.create({
   header: { flexDirection: "row", alignItems: "center", minHeight: space.touch },
   headerSide: { width: space.touch },
   banner: { flexDirection: "row", gap: 12, padding: space.panel, backgroundColor: colors.panel, borderRadius: radius.panel },
+  infoBanner: { borderWidth: 1, borderColor: colors.border, backgroundColor: colors.background },
+  infoDot: { marginTop: 6 },
   errorBanner: { borderWidth: 1, borderColor: colors.destructive },
   bannerCopy: { flex: 1, gap: 2 },
   bannerIcon: { width: 22, height: 22, borderRadius: 11, alignItems: "center", justifyContent: "center" },
