@@ -70,7 +70,6 @@ export default function SetupScreen() {
   return (
     <Screen
       variant="form"
-      avoidKeyboard
       footer={(
         <Button
           label={setup.isPending ? "Saving…" : lastStep ? "Start tracking" : "Continue"}

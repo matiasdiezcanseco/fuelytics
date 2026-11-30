@@ -4,7 +4,7 @@ import { Keyboard, type ScrollView } from "react-native";
 import { createStore, useStore } from "zustand";
 import { confirmEntryDeletion, DeleteEntryButton, EntryFormHeader, EntryLoadState } from "../components/entry-actions";
 import { EntryDateTime } from "../components/entry-date-time";
-import { formatDraftReading, readDraftReading } from "../components/entry-fields";
+import { formatDraftReading, readDraftReading } from "../components/entry-readings";
 import { EntryUnitInputRow } from "../components/entry-unit-input-row";
 import { currencySymbol, formatRefuelPrice } from "../components/refuel-price";
 import { Banner, Button, InputRow, Panel, Screen, Section, Stack, Text } from "../components/ui";

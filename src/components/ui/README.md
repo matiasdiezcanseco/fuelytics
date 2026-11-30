@@ -9,9 +9,10 @@ render with tabular figures and values are displayed as supplied.
 
 | Component | Props |
 | --- | --- |
-| `Screen` | Scrolls `children` with V2 page padding. `variant="form"` uses the smaller top inset and avoids the keyboard on iOS. `gap` sets vertical spacing. `header` and `footer` pin content above and below the scroll area. Pass `scrollRef` to scroll programmatically (for example to validation feedback) and `avoidKeyboard` to keep content and actions above the iOS keyboard on any variant. `safeArea="tab"` leaves the bottom inset to the tab bar. Use `"sides"` when the navigator already handles the top and bottom. |
+| `Screen` | Scrolls `children` with V2 page padding. `variant="form"` uses the smaller top inset and keeps content and actions above the keyboard on Android and iOS. Set `avoidKeyboard` to enable the same behaviour on other variants. `gap` sets vertical spacing. `header` and `footer` pin content above and below the scroll area. Pass `scrollRef` to scroll programmatically (for example to validation feedback). `safeArea="tab"` leaves the bottom inset to the tab bar. Use `"sides"` when the navigator already handles the top and bottom. |
 | `ScreenList` | Virtualized list with V2 page padding and spacing between items. Supply `data`, `keyExtractor`, `renderItem` and optional list header and footer. Supports the same `safeArea` modes as `Screen`. |
 | `ScreenHeaderInset` | Adds the top and side safe-area insets and V2 page padding to a fixed navigator header. |
+| `CenteredScreen` | Fills the safe area and centers short loading or error content. |
 | `Stack` | Vertical `children`, optional `fill` and `gap`. |
 | `Inline` | Horizontal `children` with `gap`, `justify` (start, center, between, end), `align` (center, start, baseline, stretch) and `wrap`. |
 | `Fill` | Gives a child an equal share of an `Inline` or fills remaining space in a column. Use it around paired sheet buttons. |
@@ -31,6 +32,7 @@ secondary, muted, inverse, good, ac, warning and error tones.
 | Component | Props |
 | --- | --- |
 | `Button` | `label`, `onPress`, optional `variant` (primary, secondary, destructive, ghost), `size` (regular or compact), `icon`, `disabled` and `accessibilityLabel`. |
+| `Touchable` | Native press props with a static `style` or a callback that takes `{ pressed }`. Use this when building new pressable components. |
 | `IconButton` | Round action with `icon`, `onPress` and required `accessibilityLabel`. Optional `variant` (panel, sheet, ghost), glyph `size`, `align`, `expanded` and `disabled`. Use `placement="floating"` to anchor it to the bottom right of its container. |
 | `ListRow` | `label` with optional `detail`, `detailIcon`, `labelTone`, `labelWeight`, leading `icon` and `iconTone`, right-aligned `value` and `valueDetail`, `status`, `chevron`, `divider`, `middle` and `trailing` slots. `variant` is default, record (History), choice (sheet), metric (speed bands), outline (calculated result) or control (embedded form control). `error` displays validation feedback below the row. Actionable rows take `onPress`, `onLongPress`, `disabled`, `busy`, radio `selected` and optional `accessibilityLabel`, `accessibilityHint` and `accessibilityValue` (text), `accessibilityActions` and `onAccessibilityAction` for alternate actions. Keep rows with interactive slots nonpressable. |
 | `SegmentedControl` | Controlled `value` and `onChange` with `options` (each a `label`, unique string `value` and optional `disabled`). Pass an undefined `value` for an unanswered field. Supply `accessibilityLabel`. `variant="inline"` fits inside a row. `disabled` disables the whole group. |
@@ -52,7 +54,7 @@ a split row. For an editable calculated suggestion, pass the draft as
 | Component | Props |
 | --- | --- |
 | `StatusDot` | `tone` (good, archived, warning or error) and optional `accessibilityLabel`. Pair it with text where it conveys a state. |
-| `ValueWithUnit` | `value`, optional `unit`, `variant` (hero, tile, body, record, result) and `stacked` for right-aligned record figures. |
+| `ValueWithUnit` | `value`, optional `unit`, `variant` (hero, tile, body, record, result) and `stacked` for right-aligned record figures. Values and units share one baseline by default. |
 | `MetricTile` | `label`, `value` and optional `unit`. Place two in an `Inline align="stretch"` for an equal-width row. |
 | `ProgressBar` | `fraction` between 0 and 1, `tone` (neutral, muted, highlight, ac) and optional `accessibilityLabel`. |
 | `RangeBar` | Optional `band` with `start` and `end`, optional `marker`, and required `accessibilityLabel` describing the figures. Supply positions between 0 and 1, with start at or below end. Omit band and marker to show an empty track. |

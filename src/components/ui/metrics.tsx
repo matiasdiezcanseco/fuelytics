@@ -36,14 +36,22 @@ export function ValueWithUnit({ value, unit, variant = "body", stacked = false }
     hero: "heroUnit", tile: "secondary", body: "caption", record: "footnote", result: "secondary",
   } as const;
 
-  return (
-    <View style={[
-      stacked ? styles.stackedValue : styles.inlineValue,
-      !stacked && variant === "hero" && styles.heroValue,
-    ]}>
+  if (stacked) return (
+    <View style={styles.stackedValue}>
       <Text variant={valueVariant[variant]}>{value}</Text>
       {unit && <Text variant={unitVariant[variant]}>{unit}</Text>}
     </View>
+  );
+
+  return (
+    <Text variant={valueVariant[variant]} numberOfLines={1}>
+      {value}
+      {unit && (
+        <Text variant={unitVariant[variant]}>
+          {variant === "hero" ? "\u2002" : "\u00a0"}{unit}
+        </Text>
+      )}
+    </Text>
   );
 }
 
@@ -98,8 +106,6 @@ export function RangeBar({ band, marker, accessibilityLabel }: {
 
 const styles = StyleSheet.create({
   dot: { width: 8, height: 8, borderRadius: 4 },
-  inlineValue: { flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", gap: 5 },
-  heroValue: { columnGap: 10 },
   stackedValue: { alignItems: "flex-end" },
   tile: { flex: 1, gap: 14, padding: space.panel, borderRadius: radius.panel, backgroundColor: colors.panel },
   progressTrack: { height: 3, borderRadius: 2, backgroundColor: colors.track, overflow: "hidden" },

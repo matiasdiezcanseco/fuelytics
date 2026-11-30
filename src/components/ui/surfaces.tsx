@@ -1,11 +1,12 @@
 import type { PropsWithChildren } from "react";
-import { Modal, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
+import { Modal, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, radius, space } from "../../theme";
 import { IconButton } from "./controls";
 import { Icon } from "./icon";
 import { StatusDot } from "./metrics";
 import { Text } from "./text";
+import { Touchable } from "./touchable";
 
 export function BottomSheet({
   visible = true, onClose, title, children, closeDisabled = false,
@@ -22,7 +23,7 @@ export function BottomSheet({
   return (
     <Modal transparent visible={visible} animationType="fade" onRequestClose={close}>
       <View style={styles.sheetHost}>
-        <Pressable
+        <Touchable
           accessible={false}
           importantForAccessibility="no"
           onPress={close}
