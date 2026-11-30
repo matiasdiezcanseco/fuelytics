@@ -1,12 +1,11 @@
+import { summarizeAcComparison, summarizeSpeedBands, summarizeTrend, type ConsumptionDrive } from "./consumption-breakdown";
 import type { CompletedDrive } from "./drive";
 import { summarizeSpending, type SpendingSummary, type SummaryRefuel } from "./summary-spending";
 import { consumptionFromLitresPer100Km, distanceFromKm, volumeFromLitres, type Units } from "./units";
 
 export type PeriodType = "week" | "month" | "year";
 
-type SummaryDrive = Pick<CompletedDrive, "distanceKm" | "durationMinutes" | "consumptionLitresPer100Km"> & {
-  recordedAt: Date;
-};
+type SummaryDrive = ConsumptionDrive & Pick<CompletedDrive, "durationMinutes">;
 
 type SummaryOptions = {
   periodType: PeriodType;
@@ -15,6 +14,9 @@ type SummaryOptions = {
 };
 
 export type DrivingSummary = {
+  acComparison: ReturnType<typeof summarizeAcComparison>;
+  speedBands: ReturnType<typeof summarizeSpeedBands>;
+  trend: ReturnType<typeof summarizeTrend>;
   distance: number | null;
   durationMinutes: number | null;
   driveCount: number | null;
@@ -54,6 +56,9 @@ export function summarize(
   const { start, end } = getPeriodBounds(options.periodType, options.anchorDate);
   const periodDrives = drives.filter(({ recordedAt }) => recordedAt >= start && recordedAt < end);
   const periodRefuels = refuels.filter(({ recordedAt }) => recordedAt >= start && recordedAt < end);
+  const acComparison = summarizeAcComparison(periodDrives, options.displayUnits.consumption);
+  const speedBands = summarizeSpeedBands(periodDrives, options.displayUnits);
+  const trend = summarizeTrend(periodDrives, { start, end }, options.periodType, options.displayUnits.consumption);
   const driveCount = periodDrives.length;
 
   let distanceKm = 0;
@@ -74,6 +79,9 @@ export function summarize(
   const spending = summarizeSpending(periodRefuels, distanceKm, units.volume);
   if (driveCount === 0) {
     return {
+      acComparison,
+      speedBands,
+      trend,
       distance: null,
       durationMinutes: null,
       driveCount: null,
@@ -87,6 +95,9 @@ export function summarize(
   const best = consumptionFromLitresPer100Km(minConsumption, units.consumption);
   const worst = consumptionFromLitresPer100Km(maxConsumption, units.consumption);
   return {
+    acComparison,
+    speedBands,
+    trend,
     distance: distanceFromKm(distanceKm, units.distance),
     durationMinutes,
     driveCount,

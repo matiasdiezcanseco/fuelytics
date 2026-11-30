@@ -3,6 +3,8 @@ import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-nati
 import { SafeAreaView } from "react-native-safe-area-context";
 import { AddEntryButton } from "../../components/add-entry-button";
 import { ConsumptionGauge } from "../../components/consumption-gauge";
+import { AcComparison, SpeedBands } from "../../components/consumption-breakdown";
+import { ConsumptionTrend } from "../../components/consumption-trend";
 import { FlowButton, LineIcon } from "../../components/flow-controls";
 import { SummaryReadout } from "../../components/summary-readout";
 import { SummarySpending } from "../../components/summary-spending";
@@ -120,6 +122,14 @@ export default function SummaryScreen() {
                 <SummaryReadout label="Fuel used" value={stats.fuelUsed === null ? "—" : readingFormat.format(stats.fuelUsed)} unit={displayUnits.volume} />
               </View>
             </View>
+            <AcComparison comparison={stats.acComparison} unit={displayUnits.consumption} periodType={periodType} />
+            <SpeedBands bands={stats.speedBands} units={displayUnits} />
+            <ConsumptionTrend
+              trend={stats.trend}
+              averageConsumption={stats.averageConsumption}
+              unit={displayUnits.consumption}
+              periodType={periodType}
+            />
           </>
         ) : drives.isError ? (
           <FlowButton label="Retry loading Drives" variant="outline" onPress={() => void drives.refetch()} />
