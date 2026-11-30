@@ -66,11 +66,12 @@ export function BottomSheet({
   );
 }
 
-export function ScreenHeader({ title, subtitle, onBack, backLabel = "Back", variant = "centered" }: {
+export function ScreenHeader({ title, subtitle, onBack, backLabel = "Back", backDisabled, variant = "centered" }: {
   title: string;
   subtitle?: string;
   onBack?: () => void;
   backLabel?: string;
+  backDisabled?: boolean;
   variant?: "centered" | "page";
 }) {
   const centered = variant === "centered";
@@ -79,7 +80,15 @@ export function ScreenHeader({ title, subtitle, onBack, backLabel = "Back", vari
       {(onBack || centered) && (
         <View style={styles.headerSide}>
           {onBack && (
-            <IconButton icon="back" size={22} align="start" onPress={onBack} accessibilityLabel={backLabel} variant="ghost" />
+            <IconButton
+              icon="back"
+              size={22}
+              align="start"
+              onPress={onBack}
+              accessibilityLabel={backLabel}
+              disabled={backDisabled}
+              variant="ghost"
+            />
           )}
         </View>
       )}

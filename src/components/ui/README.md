@@ -9,7 +9,7 @@ render with tabular figures and values are displayed as supplied.
 
 | Component | Props |
 | --- | --- |
-| `Screen` | Scrolls `children` with V2 page padding. `variant="form"` uses the smaller top inset. `gap` sets vertical spacing. `footer` pins actions below the scroll content. `safeArea="tab"` leaves the bottom inset to the tab bar. Use `"sides"` when the navigator already handles the top and bottom. |
+| `Screen` | Scrolls `children` with V2 page padding. `variant="form"` uses the smaller top inset and avoids the keyboard on iOS. `gap` sets vertical spacing. `header` and `footer` pin content above and below the scroll area. Use `scrollRef` to scroll to validation feedback. `safeArea="tab"` leaves the bottom inset to the tab bar. Use `"sides"` when the navigator already handles the top and bottom. |
 | `Stack` | Vertical `children`, optional `fill` and `gap`. |
 | `Inline` | Horizontal `children` with `gap`, `justify` (start, center, between, end), `align` (center, start, baseline, stretch) and `wrap`. |
 | `Fill` | Gives a child an equal share of an `Inline` or fills remaining space in a column. Use it around paired sheet buttons. |
@@ -29,8 +29,8 @@ secondary, muted, inverse, good, ac, warning and error tones.
 | --- | --- |
 | `Button` | `label`, `onPress`, optional `variant` (primary, secondary, destructive, ghost), `size` (regular or compact), `icon`, `disabled` and `accessibilityLabel`. |
 | `IconButton` | Round action with `icon`, `onPress` and required `accessibilityLabel`. Optional `variant` (panel, sheet, ghost), glyph `size`, `align`, `expanded` and `disabled`. |
-| `ListRow` | `label` with optional `detail`, `detailIcon`, `labelTone`, `labelWeight`, leading `icon` and `iconTone`, right-aligned `value` and `valueDetail`, `status`, `chevron`, `divider`, `middle` and `trailing` slots. `variant` is default, record (History), choice (sheet), metric (speed bands) or outline (calculated result). Supply `onPress`, `onLongPress`, `disabled`, optional radio `selected` and an `accessibilityLabel` for actionable rows. Keep rows with interactive slots nonpressable. |
-| `SegmentedControl` | Controlled `value` and `onChange` with `options` (each a `label`, unique string `value` and optional `disabled`). Supply `accessibilityLabel`. `variant="inline"` fits inside a row. `disabled` disables the whole group. |
+| `ListRow` | `label` with optional `detail`, `detailIcon`, `labelTone`, `labelWeight`, leading `icon` and `iconTone`, right-aligned `value` and `valueDetail`, `status`, `chevron`, `divider`, `middle` and `trailing` slots. `variant` is default, record (History), choice (sheet), metric (speed bands), outline (calculated result) or control (embedded form control). `error` displays validation feedback below the row. Supply `onPress`, `onLongPress`, `disabled`, optional radio `selected` and an `accessibilityLabel` for actionable rows. Keep rows with interactive slots nonpressable. |
+| `SegmentedControl` | Controlled `value` and `onChange` with `options` (each a `label`, unique string `value` and optional `disabled`). Pass an undefined `value` for an unanswered field. Supply `accessibilityLabel`. `variant="inline"` fits inside a row. `disabled` disables the whole group. |
 | `UnitChip` | `label` and optional `onPress`, `accessibilityLabel` and `disabled`. Providing `onPress` shows a chevron. |
 | `ChoiceCard` | Setup option with `label`, `description`, `selected`, `onPress` and optional `disabled` and `accessibilityLabel`. For sheet rows, supply `selected` and use `SelectionIndicator` in the row's trailing slot. |
 | `SelectionIndicator` | Decorative circle with a check when `selected` is true. |
@@ -53,7 +53,7 @@ a split row. For an editable calculated suggestion, pass the draft as
 | `MetricTile` | `label`, `value` and optional `unit`. Place two in an `Inline align="stretch"` for an equal-width row. |
 | `ProgressBar` | `fraction` between 0 and 1, `tone` (neutral, muted, highlight, ac) and optional `accessibilityLabel`. |
 | `RangeBar` | Optional `band` with `start` and `end`, optional `marker`, and required `accessibilityLabel` describing the figures. Supply positions between 0 and 1, with start at or below end. Omit band and marker to show an empty track. |
-| `ScreenHeader` | `title`, optional `subtitle`, `onBack` and `backLabel`. Default is centered. `variant="page"` is left-aligned. |
+| `ScreenHeader` | `title`, optional `subtitle`, `onBack`, `backLabel` and `backDisabled`. Default is centered. `variant="page"` is left-aligned. |
 | `VehicleTrigger` | `name`, optional `detail`, `expanded` and `accessibilityLabel`, plus `onPress`. Use the default variant in Summary and `variant="compact"` under the History title. |
 | `BottomSheet` | `onClose`, `children`, optional `title`, `visible` and `closeDisabled`. A title adds a close control. The scrim and Android back use the same close callback. Long content scrolls. |
 | `TabBar` | `activeKey` and ordered `items` with `key`, `label`, `icon`, `onPress` and optional `onLongPress`. Includes device insets by default. Set `safeArea={false}` for an embedded example. |

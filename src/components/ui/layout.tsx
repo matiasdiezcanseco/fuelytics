@@ -1,5 +1,5 @@
-import type { PropsWithChildren, ReactNode } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import type { ComponentRef, PropsWithChildren, ReactNode, Ref } from "react";
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView, type Edge } from "react-native-safe-area-context";
 import { colors, radius, space } from "../../theme";
 import { Text } from "./text";
@@ -47,9 +47,11 @@ export function Divider() {
 }
 
 export function Screen({
-  children, footer, gap = "section", safeArea = "all", variant = "page",
+  children, header, footer, scrollRef, gap = "section", safeArea = "all", variant = "page",
 }: PropsWithChildren<{
+  header?: ReactNode;
   footer?: ReactNode;
+  scrollRef?: Ref<ComponentRef<typeof ScrollView>>;
   gap?: Gap;
   safeArea?: "all" | "tab" | "sides";
   variant?: "page" | "form";
@@ -60,9 +62,11 @@ export function Screen({
     sides: ["left", "right"],
   };
 
-  return (
-    <SafeAreaView style={styles.screen} edges={edges[safeArea]}>
+  const content = (
+    <>
+      {header && <View style={styles.screenHeader}>{header}</View>}
       <ScrollView
+        ref={scrollRef}
         contentContainerStyle={[
           styles.screenContent,
           { gap: gaps[gap] },
@@ -73,6 +77,15 @@ export function Screen({
         {children}
       </ScrollView>
       {footer && <View style={styles.footer}>{footer}</View>}
+    </>
+  );
+  return (
+    <SafeAreaView style={styles.screen} edges={edges[safeArea]}>
+      {variant === "form" && Platform.OS === "ios" ? (
+        <KeyboardAvoidingView style={styles.fill} behavior="padding">
+          {content}
+        </KeyboardAvoidingView>
+      ) : content}
     </SafeAreaView>
   );
 }
@@ -123,6 +136,7 @@ const styles = StyleSheet.create({
   inline: { flexDirection: "row" },
   divider: { height: 1, backgroundColor: colors.border },
   screen: { flex: 1, backgroundColor: colors.background },
+  screenHeader: { paddingHorizontal: space.screen, paddingTop: space.screen },
   screenContent: { paddingHorizontal: space.screen, paddingTop: 28, paddingBottom: space.screen },
   formContent: { paddingTop: space.screen },
   footer: { paddingHorizontal: space.screen, paddingTop: 10, paddingBottom: 28 },

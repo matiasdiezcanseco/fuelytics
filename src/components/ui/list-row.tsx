@@ -8,7 +8,7 @@ import { Text, type TextTone } from "./text";
 export function ListRow({
   label, detail, detailIcon, value, valueDetail, icon, iconTone = "secondary", labelTone,
   labelWeight, chevron, status, middle, trailing, onPress, onLongPress, disabled, selected,
-  divider = false, variant = "default", accessibilityLabel,
+  divider = false, variant = "default", accessibilityLabel, error,
 }: {
   label: string;
   detail?: string;
@@ -28,8 +28,9 @@ export function ListRow({
   disabled?: boolean;
   selected?: boolean;
   divider?: boolean;
-  variant?: "default" | "record" | "choice" | "metric" | "outline";
+  variant?: "default" | "record" | "choice" | "metric" | "outline" | "control";
   accessibilityLabel?: string;
+  error?: string;
 }) {
   const content = (
     <>
@@ -76,12 +77,13 @@ export function ListRow({
     variant === "record" && styles.record,
     variant === "choice" && styles.choice,
     variant === "outline" && styles.outline,
-    divider && styles.divided,
+    variant === "control" && styles.control,
+    divider && !error && styles.divided,
   ];
 
-  if (!onPress && !onLongPress) return <View style={rowStyle}>{content}</View>;
-
-  return (
+  const row = !onPress && !onLongPress ? (
+    <View style={rowStyle}>{content}</View>
+  ) : (
     <Pressable
       accessibilityRole={selected === undefined ? "button" : "radio"}
       accessibilityLabel={accessibilityLabel}
@@ -94,6 +96,18 @@ export function ListRow({
       {content}
     </Pressable>
   );
+
+  if (!error) return row;
+  return (
+    <View style={divider && styles.divided}>
+      {row}
+      <View style={styles.message}>
+        <Text variant="caption" tone="error" accessibilityRole="alert" accessibilityLiveRegion="polite">
+          {error}
+        </Text>
+      </View>
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
@@ -102,7 +116,9 @@ const styles = StyleSheet.create({
   record: { minHeight: 72, gap: 14 },
   choice: { minHeight: 68, gap: 14 },
   outline: { minHeight: 60 },
+  control: { minHeight: 68, gap: 12 },
   divided: { borderBottomWidth: 1, borderBottomColor: colors.border },
+  message: { paddingBottom: 10 },
   label: { flex: 1 },
   value: { flexShrink: 1, alignItems: "flex-end" },
   detail: { flexDirection: "row", alignItems: "center", gap: 6 },

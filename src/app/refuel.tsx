@@ -1,24 +1,16 @@
 import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
 import { useRef, useState, type ComponentRef } from "react";
-import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Keyboard, type ScrollView } from "react-native";
 import { createStore, useStore } from "zustand";
 import { confirmEntryDeletion, DeleteEntryButton, EntryFormHeader, EntryLoadState } from "../components/entry-actions";
 import { EntryDateTime } from "../components/entry-date-time";
-import {
-  EntryField,
-  EntryMessage,
-  EntryReading,
-  EntryUnitToggle,
-  formatDraftReading,
-  readDraftReading,
-} from "../components/entry-fields";
-import { FlowButton, LineIcon } from "../components/flow-controls";
+import { formatDraftReading, readDraftReading } from "../components/entry-fields";
+import { EntryUnitInputRow } from "../components/entry-unit-input-row";
 import { currencySymbol, formatRefuelPrice } from "../components/refuel-price";
+import { Banner, Button, InputRow, Panel, Screen, Section, Stack, Text } from "../components/ui";
 import { completeRefuel, refuelInputForEdit, volumeFromLitres, type VolumeUnit, type Refuel } from "../domain";
 import { useAppStore } from "../state/app-store";
 import { useDeleteRefuel, useRefuelsQuery, useSaveRefuel } from "../state/refuel-queries";
-import { useAppTheme } from "../theme";
 
 type RefuelDraft = {
   recordedAt: Date;
@@ -79,7 +71,6 @@ export default function RefuelScreen() {
 function RefuelForm({ original, refuels }: { original?: Refuel; refuels: readonly Refuel[] }) {
   const router = useRouter();
   const navigation = useNavigation();
-  const { colors } = useAppTheme();
   const inputVolumeUnit = useAppStore((state) => state.inputUnits.volume);
   const currency = useAppStore((state) => state.currency);
   const activeVehicleId = useAppStore((state) => state.activeVehicleId);
@@ -159,87 +150,83 @@ function RefuelForm({ original, refuels }: { original?: Refuel; refuels: readonl
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-background dark:bg-background-dark">
-      <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        <EntryFormHeader title={original ? "Edit refuel" : "New refuel"} disabled={pending} />
+    <Screen
+      variant="form"
+      gap="form"
+      scrollRef={scroll}
+      header={<EntryFormHeader title={original ? "Edit refuel" : "New refuel"} vehicleId={vehicleId} disabled={pending} />}
+      footer={
+        <Stack gap="small">
+          {save.isError && <Banner tone="error" message="Couldn’t save this Refuel. Try again." />}
+          <Button label={save.isPending ? "Saving refuel…" : "Save refuel"} onPress={saveRefuel} disabled={pending} />
+          {original && <DeleteEntryButton kind="refuel" pending={remove.isPending} disabled={pending} onPress={requestDelete} />}
+        </Stack>
+      }
+    >
+      <EntryDateTime value={draft.recordedAt} onChange={(recordedAt) => setDraft({ recordedAt })} disabled={pending} />
 
-        <ScrollView
-          ref={scroll}
-          className="flex-1"
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ flexGrow: 1, gap: 24, paddingHorizontal: 20, paddingTop: 24, paddingBottom: 28 }}
-        >
-          <EntryDateTime value={draft.recordedAt} onChange={(recordedAt) => setDraft({ recordedAt })} disabled={pending} />
+      <Section heading="Purchase" description="Enter any two, as the pump shows them.">
+        {errors.purchase && (
+          <Text variant="caption" tone="error" accessibilityRole="alert" accessibilityLiveRegion="polite">
+            {errors.purchase}
+          </Text>
+        )}
+        <Panel padding="list">
+          <EntryUnitInputRow
+            label="Fuel added"
+            field={{
+              accessibilityLabel: `Fuel added, ${draft.volumeUnit}`,
+              value: draft.volume,
+              placeholder: calculatedVolume ?? "—",
+              onChangeText: (volume) => setDraft({ volume }),
+            }}
+            calculated={calculatedVolume !== undefined}
+            unit={draft.volumeUnit}
+            unitLabel="Volume unit"
+            options={["gal", "L"]}
+            onUnitChange={(volumeUnit) => setDraft({ volumeUnit })}
+            error={errors.volume}
+            disabled={pending}
+            divider
+          />
+          <InputRow
+            label="Total price"
+            field={{
+              accessibilityLabel: `Total price, ${currency}`,
+              value: draft.totalPrice,
+              placeholder: calculatedTotal ?? "—",
+              onChangeText: (totalPrice) => setDraft({ totalPrice }),
+              size: "wide",
+            }}
+            calculated={calculatedTotal !== undefined}
+            prefix={prefix}
+            error={errors.totalPrice}
+            disabled={pending}
+            divider
+          />
+          <InputRow
+            label="Price per gallon"
+            field={{
+              accessibilityLabel: `Price per gallon, ${currency}`,
+              value: draft.pricePerGallon,
+              placeholder: calculatedPrice ?? "—",
+              onChangeText: (pricePerGallon) => setDraft({ pricePerGallon }),
+              size: "wide",
+            }}
+            calculated={calculatedPrice !== undefined}
+            prefix={prefix}
+            error={errors.pricePerGallon}
+            disabled={pending}
+          />
+        </Panel>
+      </Section>
 
-          <View className="mt-[8px] gap-[18px] rounded-[18px] border border-border bg-panel px-[16px] pb-[18px] pt-[22px] dark:border-border-dark dark:bg-panel-dark">
-            <Text accessibilityRole="header" className="absolute left-[16px] top-[-11px] bg-background px-[6px] font-app-semibold text-[15px] text-primary dark:bg-background-dark dark:text-primary-dark">
-              Purchase
-            </Text>
-            <Text className="font-app-body text-sm text-secondary dark:text-secondary-dark">
-              Enter any two of these, as the pump shows them. The third is worked out for you.
-            </Text>
-            {errors.purchase && <EntryMessage message={errors.purchase} />}
-
-            <EntryField label="Fuel added" calculated={calculatedVolume !== undefined} error={errors.volume}>
-              <View className="flex-row gap-[8px]">
-                <EntryReading
-                  label={`Fuel added, ${draft.volumeUnit}`}
-                  value={draft.volume}
-                  calculated={calculatedVolume}
-                  editable={!pending}
-                  onChange={(volume) => setDraft({ volume })}
-                />
-                <EntryUnitToggle
-                  label="Volume unit"
-                  options={["gal", "L"]}
-                  value={draft.volumeUnit}
-                  onChange={(volumeUnit) => setDraft({ volumeUnit })}
-                  disabled={pending}
-                />
-              </View>
-            </EntryField>
-
-            <EntryField label="Total price" calculated={calculatedTotal !== undefined} error={errors.totalPrice}>
-              <EntryReading
-                label={`Total price, ${currency}`}
-                value={draft.totalPrice}
-                calculated={calculatedTotal}
-                prefix={prefix}
-                editable={!pending}
-                onChange={(totalPrice) => setDraft({ totalPrice })}
-              />
-            </EntryField>
-
-            <EntryField label="Price per gallon" calculated={calculatedPrice !== undefined} error={errors.pricePerGallon}>
-              <EntryReading
-                label={`Price per gallon, ${currency}`}
-                value={draft.pricePerGallon}
-                calculated={calculatedPrice}
-                prefix={prefix}
-                editable={!pending}
-                onChange={(pricePerGallon) => setDraft({ pricePerGallon })}
-              />
-              {warning && refuel && recentPrice !== undefined && (
-                <View
-                  className="flex-row items-start gap-[10px] rounded-[12px] border bg-warning-fill px-[14px] py-[12px] dark:bg-warning-fill-dark"
-                  style={{ borderColor: `${colors.warning}59` }}
-                >
-                  <LineIcon path="M12 3.5l9.5 16.5h-19L12 3.5zM12 10v4.5M12 17.5h.01" color={colors.warning} size={20} strokeWidth={1.9} />
-                  <Text accessibilityLiveRegion="polite" className="flex-1 font-app-body text-sm text-warning-text dark:text-warning-text-dark">
-                    {`${formatRefuelPrice(refuel.pricePerGallon, currency)} per gallon is far ${warning} your recent ${formatRefuelPrice(recentPrice, currency)}. Check the amounts. You can still save it as it is.`}
-                  </Text>
-                </View>
-              )}
-            </EntryField>
-          </View>
-
-          <View className="mt-auto gap-[8px]">
-            {save.isError && <EntryMessage message="Couldn’t save this Refuel. Try again." />}
-            <FlowButton label={save.isPending ? "Saving refuel…" : "Save refuel"} onPress={saveRefuel} disabled={pending} />
-            {original && <DeleteEntryButton kind="refuel" pending={remove.isPending} disabled={pending} onPress={requestDelete} />}
-          </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+      {warning && refuel && recentPrice !== undefined && (
+        <Banner
+          title="Check the total price"
+          message={`${formatRefuelPrice(refuel.pricePerGallon, currency)} per gallon is far ${warning} your recent ${formatRefuelPrice(recentPrice, currency)}. You can still save it as it is.`}
+        />
+      )}
+    </Screen>
   );
 }

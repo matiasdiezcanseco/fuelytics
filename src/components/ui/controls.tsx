@@ -129,7 +129,7 @@ export function SegmentedControl<Value extends string>({
   options, value, onChange, accessibilityLabel, variant = "panel", disabled,
 }: {
   options: readonly SegmentOption<Value>[];
-  value: Value;
+  value: Value | undefined;
   onChange: (value: Value) => void;
   accessibilityLabel: string;
   variant?: "panel" | "inline";
