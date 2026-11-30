@@ -4,6 +4,7 @@ import {
   Banner,
   BottomSheet,
   Button,
+  ChartLegend,
   ChoiceCard,
   Divider,
   Fill,
@@ -39,7 +40,6 @@ const typography = {
   vehicle: "Corolla",
   heading: "Display units",
   body: "Consumption",
-  value: "L/100 km",
   secondary: "Last drive today",
   caption: "Calculated",
   footnote: "Per gallon",
@@ -137,7 +137,6 @@ export default function UiGallery() {
           <Panel variant="outline" padding="list">
             <ListRow variant="outline" label="Fuel used on this drive" status="good" trailing={<ValueWithUnit variant="result" value="3.3" unit="L" />} />
           </Panel>
-          <Panel variant="raised"><Text>Raised panel</Text></Panel>
         </Stack>
       </Section>
 
@@ -174,11 +173,11 @@ export default function UiGallery() {
           </Inline>
           <Inline>
             <ValueWithUnit value="8.9" unit="L/100 km" />
-            <ValueWithUnit variant="record" value="7.6" unit="L/100 km" stacked />
           </Inline>
           <ProgressBar fraction={0.74} tone="ac" accessibilityLabel="AC on" />
           <ProgressBar fraction={0.6} tone="muted" accessibilityLabel="AC off" />
           <ProgressBar fraction={0.9} accessibilityLabel="Under 30 kilometres per hour" />
+          <ChartLegend label="Daily average against the month average of 8.1 L/100 km" />
         </Stack>
       </Section>
 

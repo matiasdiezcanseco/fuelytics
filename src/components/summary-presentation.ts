@@ -1,14 +1,6 @@
 import { consumptionToLitresPer100Km, type ConsumptionUnit, type DrivingSummary } from "../domain";
 
 const scaleMax = 20;
-const shortDate = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", year: "numeric" });
-const shortTime = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
-
-export function formatLastDrive(recordedAt: Date | undefined, now: Date) {
-  if (!recordedAt) return undefined;
-  const day = recordedAt.toDateString() === now.toDateString() ? "today" : shortDate.format(recordedAt);
-  return `Last drive ${day} at ${shortTime.format(recordedAt)}`;
-}
 
 export function getConsumptionRangeReadings(
   average: DrivingSummary["averageConsumption"],

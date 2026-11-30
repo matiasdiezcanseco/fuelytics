@@ -1,10 +1,7 @@
 import type { DrivingSummary, PeriodType, Units } from "../domain";
+import { formatConsumption } from "./drive-format";
 import { Divider, Fill, Icon, Inline, ListRow, Panel, ProgressBar, Section, Stack, StatusDot, Text, ValueWithUnit } from "./ui";
 
-const readingFormat = new Intl.NumberFormat(undefined, {
-  minimumFractionDigits: 1,
-  maximumFractionDigits: 1,
-});
 const percentFormat = new Intl.NumberFormat(undefined, { style: "percent", maximumFractionDigits: 1 });
 
 export function AcComparison({
@@ -30,7 +27,7 @@ export function AcComparison({
       comparisonText = `Driving used about the same fuel per distance with AC on and off this ${periodType}.`;
     } else {
       const amount = metric
-        ? `${readingFormat.format(difference)} ${unit}`
+        ? `${formatConsumption(difference)} ${unit}`
         : percentFormat.format(Math.abs(relativeFuelUseChange));
       const direction = relativeFuelUseChange > 0 ? "more" : "less";
       const perDistance = metric ? "" : " per distance";
@@ -53,7 +50,7 @@ export function AcComparison({
                   </Text>
                 </Inline>
                 <ValueWithUnit
-                  value={averageConsumption === null ? "—" : readingFormat.format(averageConsumption)}
+                  value={averageConsumption === null ? "—" : formatConsumption(averageConsumption)}
                   unit={averageConsumption === null ? undefined : unit}
                 />
               </Inline>
@@ -107,7 +104,7 @@ export function SpeedBands({
               labelTone={best ? "primary" : "value"}
               labelWeight={best ? "medium" : "regular"}
               middle={<ProgressBar fraction={(averageConsumption ?? 0) / scale} tone={best ? "highlight" : "neutral"} />}
-              value={averageConsumption === null ? "—" : readingFormat.format(averageConsumption)}
+              value={averageConsumption === null ? "—" : formatConsumption(averageConsumption)}
               status={best ? "good" : undefined}
               divider={index < bands.length - 1}
             />

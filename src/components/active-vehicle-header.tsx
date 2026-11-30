@@ -3,19 +3,11 @@ import { useState } from "react";
 import { useSelectActiveVehicle, useVehicleLastDrivesQuery, useVehiclesQuery } from "../state/app-queries";
 import { useAppStore } from "../state/app-store";
 import { AddEntryButton } from "./add-entry-button";
+import { formatLastDrive } from "./drive-format";
 import {
   Banner, BottomSheet, Button, Fill, Inline, ListRow, LoadingIndicator, Panel,
   ScreenHeaderInset, SelectionIndicator, Stack, Text, VehicleTrigger,
 } from "./ui";
-
-const dayFormat = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" });
-const olderDayFormat = new Intl.DateTimeFormat(undefined, { year: "numeric", month: "short", day: "numeric" });
-
-function lastDriveLabel(date: Date, today: Date) {
-  if (date.toDateString() === today.toDateString()) return "Last drive today";
-  const format = date.getFullYear() === today.getFullYear() ? dayFormat : olderDayFormat;
-  return `Last drive ${format.format(date)}`;
-}
 
 export function ActiveVehicleHeader({ title, detail }: { title?: string; detail?: string }) {
   const [visible, setVisible] = useState(false);
@@ -58,7 +50,7 @@ export function ActiveVehicleHeader({ title, detail }: { title?: string; detail?
                 {trigger}
               </Stack>
             </Fill>
-            <AddEntryButton variant="inline" />
+            <AddEntryButton />
           </Inline>
         </ScreenHeaderInset>
       ) : trigger}
@@ -79,7 +71,7 @@ export function ActiveVehicleHeader({ title, detail }: { title?: string; detail?
                   variant="choice"
                   label={vehicle.name}
                   labelWeight="medium"
-                  detail={lastDrive && lastDriveLabel(lastDrive, today)}
+                  detail={formatLastDrive(lastDrive, today, { includeTime: false })}
                   divider={index < available.length - 1}
                   selected={selected}
                   trailing={<SelectionIndicator selected={selected} />}

@@ -26,4 +26,26 @@ export const radius = {
   panel: 18,
   pill: 999,
   sheet: 28,
+  tabBar: 32,
+} as const;
+
+export const interactionOpacity = 0.55;
+
+export const trendChart = {
+  plotInset: 6,
+  height: 100,
+  lineColor: colors.primary,
+  lineThickness: 1.75,
+  pointRadius: 3,
+  axisThickness: 1,
+  axisLabelHeight: 12,
+  gridColor: colors.border,
+  referenceLine: {
+    color: colors.tertiary,
+    type: "dashed",
+    dashWidth: 3,
+    dashGap: 5,
+    thickness: 1.25,
+  },
+  legend: { width: 16, height: 2, thickness: 1.5, dashGap: 2 },
 } as const;

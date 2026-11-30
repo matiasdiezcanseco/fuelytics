@@ -3,6 +3,7 @@ import {
   consumptionFromLitresPer100Km, distanceFromKm, volumeFromLitres,
   type Drive, type Refuel, type Settings, type Units,
 } from "../domain";
+import { durationLong, formatConsumption } from "./drive-format";
 import { formatRefuelPrice } from "./refuel-price";
 import { ListRow } from "./ui";
 
@@ -15,7 +16,7 @@ type RowActions = Pick<ComponentProps<typeof ListRow>,
   "accessibilityHint" | "accessibilityActions" | "onAccessibilityAction"
 >;
 
-const readingFormat = new Intl.NumberFormat(undefined, {
+const distanceFormat = new Intl.NumberFormat(undefined, {
   minimumFractionDigits: 1,
   maximumFractionDigits: 1,
 });
@@ -23,17 +24,7 @@ const volumeFormat = new Intl.NumberFormat(undefined, {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
 });
-const minutesFormat = new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 });
-const paddedMinutesFormat = new Intl.NumberFormat(undefined, { minimumIntegerDigits: 2 });
 const timeFormat = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
-
-function formatDuration(minutes: number) {
-  const rounded = Math.round(minutes);
-  if (rounded === 0) return `${minutesFormat.format(minutes)} min`;
-  const hours = Math.floor(rounded / 60);
-  if (hours === 0) return `${rounded.toLocaleString()} min`;
-  return `${hours.toLocaleString()} h ${paddedMinutesFormat.format(rounded % 60)} min`;
-}
 
 export function HistoryRow({ entry, units, currency, ...actions }: RowActions & {
   entry: HistoryEntry;
@@ -51,10 +42,10 @@ export function HistoryRow({ entry, units, currency, ...actions }: RowActions & 
         {...actions}
         variant="record"
         icon="drive"
-        label={`${readingFormat.format(distance)} ${units.distance} in ${formatDuration(drive.durationMinutes)}`}
+        label={`${distanceFormat.format(distance)} ${units.distance} in ${durationLong(drive.durationMinutes)}`}
         detail={`Drive at ${time}, ${drive.acOn ? "AC on" : "AC off"}`}
         detailIcon={drive.acOn ? "acOn" : undefined}
-        value={consumption === null ? "—" : readingFormat.format(consumption)}
+        value={consumption === null ? "—" : formatConsumption(consumption)}
         valueDetail={units.consumption}
       />
     );

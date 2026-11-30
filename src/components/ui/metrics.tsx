@@ -1,5 +1,6 @@
 import { StyleSheet, View } from "react-native";
 import { colors, radius, space } from "../../theme";
+import { Inline } from "./layout";
 import { Text } from "./text";
 
 const statusColors = { good: colors.good, archived: colors.tertiary, warning: colors.warning, error: colors.destructive };
@@ -23,32 +24,31 @@ export function StatusDot({ tone = "good", accessibilityLabel }: {
   );
 }
 
-export function ValueWithUnit({ value, unit, variant = "body", stacked = false }: {
+export function ValueWithUnit({ value, unit, variant = "body" }: {
   value: number | string;
   unit?: string;
-  variant?: "hero" | "tile" | "body" | "record" | "result";
-  stacked?: boolean;
+  variant?: "hero" | "tile" | "body" | "result";
 }) {
+  if (variant === "hero") return (
+    <Inline align="baseline" gap="medium" wrap>
+      <Text variant="hero" numberOfLines={1}>{value}</Text>
+      {unit && <Text variant="heroUnit">{unit}</Text>}
+    </Inline>
+  );
+
   const valueVariant = {
-    hero: "hero", tile: "tile", body: "body", record: "heading", result: "sheetTitle",
+    tile: "tile", body: "body", result: "sheetTitle",
   } as const;
   const unitVariant = {
-    hero: "heroUnit", tile: "secondary", body: "caption", record: "footnote", result: "secondary",
+    tile: "secondary", body: "caption", result: "secondary",
   } as const;
-
-  if (stacked) return (
-    <View style={styles.stackedValue}>
-      <Text variant={valueVariant[variant]}>{value}</Text>
-      {unit && <Text variant={unitVariant[variant]}>{unit}</Text>}
-    </View>
-  );
 
   return (
     <Text variant={valueVariant[variant]} numberOfLines={1}>
       {value}
       {unit && (
         <Text variant={unitVariant[variant]}>
-          {variant === "hero" ? "\u2002" : "\u00a0"}{unit}
+          {"\u00a0"}{unit}
         </Text>
       )}
     </Text>
@@ -106,7 +106,6 @@ export function RangeBar({ band, marker, accessibilityLabel }: {
 
 const styles = StyleSheet.create({
   dot: { width: 8, height: 8, borderRadius: 4 },
-  stackedValue: { alignItems: "flex-end" },
   tile: { flex: 1, gap: 14, padding: space.panel, borderRadius: radius.panel, backgroundColor: colors.panel },
   progressTrack: { height: 3, borderRadius: 2, backgroundColor: colors.track, overflow: "hidden" },
   progressFill: { height: "100%", borderRadius: 2 },

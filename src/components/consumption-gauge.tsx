@@ -1,21 +1,17 @@
 import type { ConsumptionUnit, DrivingSummary } from "../domain";
+import { formatConsumption } from "./drive-format";
 import { getConsumptionRangeReadings } from "./summary-presentation";
 import { Fill, Inline, RangeBar, Stack, Text, ValueWithUnit } from "./ui";
-
-const readingFormat = new Intl.NumberFormat(undefined, {
-  minimumFractionDigits: 1,
-  maximumFractionDigits: 1,
-});
 
 type ConsumptionGaugeProps = Pick<DrivingSummary, "averageConsumption" | "consumptionRange"> & {
   unit: ConsumptionUnit;
 };
 
 export function ConsumptionGauge({ averageConsumption, consumptionRange, unit }: ConsumptionGaugeProps) {
-  const average = averageConsumption === null ? "—" : readingFormat.format(averageConsumption);
+  const average = averageConsumption === null ? "—" : formatConsumption(averageConsumption);
   const { best, worst, band, marker } = getConsumptionRangeReadings(averageConsumption, consumptionRange, unit);
-  const bestLabel = best === undefined ? undefined : `Best drive ${readingFormat.format(best)}`;
-  const worstLabel = worst === undefined ? undefined : `Worst drive ${readingFormat.format(worst)}`;
+  const bestLabel = best === undefined ? undefined : `Best drive ${formatConsumption(best)}`;
+  const worstLabel = worst === undefined ? undefined : `Worst drive ${formatConsumption(worst)}`;
   const rangeLabel = averageConsumption === null
     ? "No average consumption for this Period"
     : `Average consumption ${average} ${unit}, weighted by distance.`;

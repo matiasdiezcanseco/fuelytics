@@ -2,6 +2,7 @@ import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
 import { useRef, useState, type ComponentRef } from "react";
 import { Keyboard, type ScrollView } from "react-native";
 import { createStore, useStore } from "zustand";
+import { formatConsumptionInput } from "../components/drive-format";
 import { confirmEntryDeletion, DeleteEntryButton, EntryFormHeader, EntryLoadState } from "../components/entry-actions";
 import { EntryDateTime } from "../components/entry-date-time";
 import { formatDraftReading, readDraftReading } from "../components/entry-readings";
@@ -82,7 +83,7 @@ function DriveForm({ original }: { original?: Drive }) {
       hours: originalInput.durationMinutes === undefined ? "" : String(Math.floor(originalInput.durationMinutes / 60)),
       minutes: formatDraftReading(originalInput.durationMinutes === undefined ? undefined : originalInput.durationMinutes % 60),
       speed: formatDraftReading(originalInput.speed),
-      consumption: formatDraftReading(originalInput.consumption),
+      consumption: formatConsumptionInput(originalInput.consumption),
       acOn: originalInput.acOn,
     })),
   );
@@ -104,7 +105,11 @@ function DriveForm({ original }: { original?: Drive }) {
         ? originalInput.durationMinutes
         : readDuration(draft.hours, draft.minutes),
       speed: readDraftReading(draft.speed, units.speed === initialDraft.units.speed ? originalInput.speed : undefined),
-      consumption: readDraftReading(draft.consumption, units.consumption === initialDraft.units.consumption ? originalInput.consumption : undefined),
+      consumption: readDraftReading(
+        draft.consumption,
+        units.consumption === initialDraft.units.consumption ? originalInput.consumption : undefined,
+        formatConsumptionInput,
+      ),
       acOn: draft.acOn,
     },
     units,

@@ -1,7 +1,7 @@
 import { Touchable } from "./touchable";
 import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { colors, space } from "../../theme";
+import { colors, interactionOpacity, radius, space } from "../../theme";
 import { Icon, type IconName } from "./icon";
 import { Text } from "./text";
 
@@ -61,7 +61,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    borderRadius: 32,
+    borderRadius: radius.tabBar,
     backgroundColor: colors.panel,
     borderWidth: 1,
     borderColor: colors.border,
@@ -82,5 +82,5 @@ const styles = StyleSheet.create({
     borderRadius: 24,
   },
   active: { flex: 0, flexShrink: 1, maxWidth: "65%", paddingHorizontal: 18, gap: 8, backgroundColor: colors.raised },
-  pressed: { opacity: 0.7 },
+  pressed: { opacity: interactionOpacity },
 });

@@ -1,4 +1,4 @@
-import { formatLastDrive, getConsumptionRangeReadings } from "./summary-presentation";
+import { getConsumptionRangeReadings } from "./summary-presentation";
 
 describe("Summary consumption range", () => {
   it("puts the best and worst drives on the existing fuel-use scale", () => {
@@ -27,23 +27,5 @@ describe("Summary consumption range", () => {
       band: undefined,
       marker: undefined,
     });
-  });
-});
-
-describe("Summary vehicle detail", () => {
-  const today = new Date(2026, 10, 2, 16);
-
-  it("calls a drive earlier on the current local date today", () => {
-    const drive = new Date(2026, 10, 2, 8, 15);
-
-    expect(formatLastDrive(drive, today)).toMatch(/^Last drive today at .+$/);
-  });
-
-  it("shows the date of an earlier drive and omits the detail for a vehicle without drives", () => {
-    const drive = new Date(2026, 10, 1, 8, 15);
-    const date = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", year: "numeric" }).format(drive);
-
-    expect(formatLastDrive(drive, today)).toContain(date);
-    expect(formatLastDrive(undefined, today)).toBeUndefined();
   });
 });
