@@ -5,6 +5,7 @@ import {
   listVehicles,
   loadSettings,
   selectActiveVehicle,
+  updateSettingsPreferences,
   type Settings,
 } from "../db/app-repository";
 import { createDatabase, type Database } from "../db/database";
@@ -53,4 +54,8 @@ export function useCompleteSetup() {
 
 export function useSelectActiveVehicle() {
   return useSettingsMutation(selectActiveVehicle);
+}
+
+export function useUpdateSettingsPreferences() {
+  return useSettingsMutation(updateSettingsPreferences);
 }
