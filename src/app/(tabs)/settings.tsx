@@ -10,6 +10,7 @@ import {
   useWindowDimensions,
 } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { BackupSection } from "../../components/backup-section";
 import { LineIcon, SelectionMark } from "../../components/flow-controls";
 import { SettingsPanel, SettingsSection } from "../../components/settings-section";
 import { VehiclesSection } from "../../components/vehicles-section";
@@ -200,6 +201,7 @@ export default function SettingsScreen() {
           </View>
           {!picker && update.isError && <SaveError />}
         </SettingsSection>
+        <BackupSection />
       </ScrollView>
 
       {picker && (

@@ -13,3 +13,4 @@ export * from "./drive";
 export * from "./summary";
 export * from "./refuel";
 export * from "./vehicle";
+export * from "./backup";
