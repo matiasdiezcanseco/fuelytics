@@ -4,9 +4,12 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { AddEntryButton } from "../../components/add-entry-button";
 import { ConsumptionGauge } from "../../components/consumption-gauge";
 import { FlowButton, LineIcon } from "../../components/flow-controls";
+import { SummaryReadout } from "../../components/summary-readout";
+import { SummarySpending } from "../../components/summary-spending";
 import { getPeriodBounds, summarize, type PeriodType } from "../../domain";
 import { useAppStore } from "../../state/app-store";
 import { useDrivesQuery } from "../../state/drive-queries";
+import { useRefuelsQuery } from "../../state/refuel-queries";
 import { useAppTheme } from "../../theme";
 
 const periodOptions = [
@@ -34,36 +37,14 @@ function formatDuration(durationMinutes: number) {
   return `${Math.floor(minutes / 60).toLocaleString()}:${paddedMinutesFormat.format(minutes % 60)}`;
 }
 
-function Readout({ label, value, unit }: { label: string; value: string; unit?: string }) {
-  return (
-    <View className="flex-1 gap-[2px] bg-panel px-[18px] py-[16px] dark:bg-panel-dark">
-      <View className="flex-row flex-wrap items-baseline gap-x-[5px]">
-        <Text
-          className="font-app-readout-semibold text-[30px] leading-[42px] text-primary dark:text-primary-dark"
-          style={{ fontVariant: ["tabular-nums"], includeFontPadding: false }}
-        >
-          {value}
-        </Text>
-        {unit && value !== "—" && (
-          <Text className="font-app-body text-[14px] text-secondary dark:text-secondary-dark">{unit}</Text>
-        )}
-      </View>
-      <Text
-        className="font-app-body text-[14px] leading-[20px] text-secondary dark:text-secondary-dark"
-        style={{ includeFontPadding: false }}
-      >
-        {label}
-      </Text>
-    </View>
-  );
-}
-
 export default function SummaryScreen() {
   const [periodType, setPeriodType] = useState<PeriodType>("month");
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const vehicleId = useAppStore((state) => state.activeVehicleId);
   const displayUnits = useAppStore((state) => state.displayUnits);
+  const currency = useAppStore((state) => state.currency);
   const drives = useDrivesQuery(vehicleId);
+  const refuels = useRefuelsQuery(vehicleId);
   const { colors } = useAppTheme();
 
   const now = new Date();
@@ -71,7 +52,7 @@ export default function SummaryScreen() {
   const { start, end } = getPeriodBounds(periodType, anchorDate);
   const currentStart = getPeriodBounds(periodType, now).start;
   const canGoNext = start < currentStart;
-  const stats = drives.data && summarize(drives.data, [], { periodType, anchorDate, displayUnits });
+  const stats = drives.data && summarize(drives.data, refuels.data ?? [], { periodType, anchorDate, displayUnits });
 
   return (
     <SafeAreaView edges={["left", "right"]} className="flex-1 bg-background dark:bg-background-dark">
@@ -131,12 +112,12 @@ export default function SummaryScreen() {
             />
             <View className="gap-px overflow-hidden rounded-[16px] border border-border bg-border dark:border-border-dark dark:bg-border-dark">
               <View className="flex-row gap-px">
-                <Readout label="Distance" value={stats.distance === null ? "—" : readingFormat.format(stats.distance)} unit={displayUnits.distance} />
-                <Readout label="Driving time" value={stats.durationMinutes === null ? "—" : formatDuration(stats.durationMinutes)} unit="h" />
+                <SummaryReadout label="Distance" value={stats.distance === null ? "—" : readingFormat.format(stats.distance)} unit={displayUnits.distance} />
+                <SummaryReadout label="Driving time" value={stats.durationMinutes === null ? "—" : formatDuration(stats.durationMinutes)} unit="h" />
               </View>
               <View className="flex-row gap-px">
-                <Readout label="Drives" value={stats.driveCount === null ? "—" : stats.driveCount.toLocaleString()} />
-                <Readout label="Fuel used" value={stats.fuelUsed === null ? "—" : readingFormat.format(stats.fuelUsed)} unit={displayUnits.volume} />
+                <SummaryReadout label="Drives" value={stats.driveCount === null ? "—" : stats.driveCount.toLocaleString()} />
+                <SummaryReadout label="Fuel used" value={stats.fuelUsed === null ? "—" : readingFormat.format(stats.fuelUsed)} unit={displayUnits.volume} />
               </View>
             </View>
           </>
@@ -145,6 +126,14 @@ export default function SummaryScreen() {
         ) : (
           <ActivityIndicator accessibilityLabel="Loading Drives" color={colors.accent} />
         )}
+
+        {stats && (refuels.data ? (
+          <SummarySpending spending={stats.spending} currency={currency} volumeUnit={displayUnits.volume} />
+        ) : refuels.isError ? (
+          <FlowButton label="Retry loading Refuels" variant="outline" onPress={() => void refuels.refetch()} />
+        ) : (
+          <ActivityIndicator accessibilityLabel="Loading Refuels" color={colors.accent} />
+        ))}
       </ScrollView>
       <AddEntryButton />
     </SafeAreaView>
