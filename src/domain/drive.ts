@@ -1,4 +1,12 @@
-import { consumptionToLitresPer100Km, distanceToKm, speedToKmh, type Units } from "./units";
+import {
+  consumptionFromLitresPer100Km,
+  consumptionToLitresPer100Km,
+  distanceFromKm,
+  distanceToKm,
+  speedFromKmh,
+  speedToKmh,
+  type Units,
+} from "./units";
 
 export type DriveTripField = "distance" | "duration" | "speed";
 
@@ -23,6 +31,16 @@ export type CompletedDrive = DriveTrip & {
 };
 
 type DriveErrorField = DriveTripField | "trip" | "consumption" | "acOn";
+
+export function driveInputForEdit(drive: CompletedDrive, units: Units): DriveInput {
+  return {
+    distance: drive.calculatedField === "distance" ? undefined : distanceFromKm(drive.distanceKm, units.distance),
+    durationMinutes: drive.calculatedField === "duration" ? undefined : drive.durationMinutes,
+    speed: drive.calculatedField === "speed" ? undefined : speedFromKmh(drive.speedKmh, units.speed),
+    consumption: consumptionFromLitresPer100Km(drive.consumptionLitresPer100Km, units.consumption) ?? undefined,
+    acOn: drive.acOn,
+  };
+}
 
 function isPositive(value: number | null | undefined): value is number {
   return typeof value === "number" && Number.isFinite(value) && value > 0;

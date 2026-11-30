@@ -30,3 +30,17 @@ export function createDrive(db: Database, input: NewDrive) {
       .run();
   });
 }
+
+export function updateDrive(db: Database, id: string, { vehicleId, ...changes }: NewDrive) {
+  const result = db.update(drives)
+    .set({ ...changes, updatedAt: new Date() })
+    .where(and(eq(drives.id, id), eq(drives.vehicleId, vehicleId)))
+    .run();
+  if (result.changes === 0) throw new Error("This Drive is unavailable.");
+}
+
+export function deleteDrive(db: Database, { id, vehicleId }: Pick<Drive, "id" | "vehicleId">) {
+  db.delete(drives)
+    .where(and(eq(drives.id, id), eq(drives.vehicleId, vehicleId)))
+    .run();
+}

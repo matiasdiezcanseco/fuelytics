@@ -30,3 +30,17 @@ export function createRefuel(db: Database, input: NewRefuel) {
       .run();
   });
 }
+
+export function updateRefuel(db: Database, id: string, { vehicleId, ...changes }: NewRefuel) {
+  const result = db.update(refuels)
+    .set({ ...changes, updatedAt: new Date() })
+    .where(and(eq(refuels.id, id), eq(refuels.vehicleId, vehicleId)))
+    .run();
+  if (result.changes === 0) throw new Error("This Refuel is unavailable.");
+}
+
+export function deleteRefuel(db: Database, { id, vehicleId }: Pick<Refuel, "id" | "vehicleId">) {
+  db.delete(refuels)
+    .where(and(eq(refuels.id, id), eq(refuels.vehicleId, vehicleId)))
+    .run();
+}

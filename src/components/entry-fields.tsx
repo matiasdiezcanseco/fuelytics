@@ -1,10 +1,28 @@
 import type { PropsWithChildren } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
+import { parseDecimal } from "../domain";
 import { useAppTheme } from "../theme";
 import { LineIcon } from "./flow-controls";
 
 const labelClass = "font-app-medium text-sm text-strong-muted dark:text-strong-muted-dark";
 const fieldClass = "min-h-[54px] flex-1 flex-row items-center rounded-[12px] border px-[14px]";
+
+const draftReadingFormat = new Intl.NumberFormat(undefined, {
+  useGrouping: false,
+  numberingSystem: "latn",
+  maximumSignificantDigits: 8,
+});
+
+export function formatDraftReading(value?: number) {
+  return value === undefined ? "" : draftReadingFormat.format(value);
+}
+
+export function readDraftReading(value: string, original?: number) {
+  if (value.trim() === "") return undefined;
+  // Keep the stored precision when the user leaves a prefilled reading alone.
+  if (original !== undefined && value === formatDraftReading(original)) return original;
+  return parseDecimal(value) ?? NaN;
+}
 
 export function EntryField({
   label,

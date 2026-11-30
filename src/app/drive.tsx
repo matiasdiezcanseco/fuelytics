@@ -1,4 +1,4 @@
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
 import { useRef, useState, type ComponentRef } from "react";
 import {
   Keyboard,
@@ -11,19 +11,28 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { createStore, useStore } from "zustand";
-import { EntryField, EntryMessage, EntryReading, EntryUnitToggle } from "../components/entry-fields";
+import { confirmEntryDeletion, DeleteEntryButton, EntryFormHeader, EntryLoadState } from "../components/entry-actions";
+import {
+  EntryField,
+  EntryMessage,
+  EntryReading,
+  EntryUnitToggle,
+  formatDraftReading,
+  readDraftReading,
+} from "../components/entry-fields";
 import { EntryDateTime } from "../components/entry-date-time";
 import { FlowButton, LineIcon } from "../components/flow-controls";
+import type { Drive } from "../db/drive-repository";
 import {
   completeDrive,
   distanceFromKm,
-  parseDecimal,
+  driveInputForEdit,
   speedFromKmh,
   volumeFromLitres,
   type Units,
 } from "../domain";
 import { useAppStore } from "../state/app-store";
-import { useCreateDrive } from "../state/drive-queries";
+import { useDeleteDrive, useDrivesQuery, useSaveDrive } from "../state/drive-queries";
 import { useAppTheme } from "../theme";
 
 type DriveDraft = {
@@ -47,13 +56,9 @@ function formatReading(value: number) {
   return (value > 0 && value < 0.1 ? smallReadingFormat : readingFormat).format(value);
 }
 
-function readDecimal(value: string) {
-  return value.trim() === "" ? undefined : (parseDecimal(value) ?? NaN);
-}
-
 function readDuration(hours: string, minutes: string) {
-  const hourValue = readDecimal(hours);
-  const minuteValue = readDecimal(minutes);
+  const hourValue = readDraftReading(hours);
+  const minuteValue = readDraftReading(minutes);
   if (hourValue === undefined && minuteValue === undefined) return undefined;
   const h = hourValue ?? 0;
   const min = minuteValue ?? 0;
@@ -61,37 +66,63 @@ function readDuration(hours: string, minutes: string) {
 }
 
 export default function DriveScreen() {
+  const { id } = useLocalSearchParams<{ id?: string }>();
+  const activeVehicleId = useAppStore((state) => state.activeVehicleId);
+  const drives = useDrivesQuery(id === undefined ? null : activeVehicleId);
+  const original = drives.data?.find((drive) => drive.id === id);
+  if (id !== undefined && !original) {
+    return (
+      <EntryLoadState
+        kind="drive"
+        pending={activeVehicleId !== null && drives.isPending}
+        retry={drives.isError ? () => void drives.refetch() : undefined}
+      />
+    );
+  }
+  return <DriveForm key={original?.id} original={original} />;
+}
+
+function DriveForm({ original }: { original?: Drive }) {
   const router = useRouter();
+  const navigation = useNavigation();
   const { colors } = useAppTheme();
   const inputUnits = useAppStore((state) => state.inputUnits);
   const fuelUnit = useAppStore((state) => state.displayUnits.volume);
-  const vehicleId = useAppStore((state) => state.activeVehicleId);
+  const activeVehicleId = useAppStore((state) => state.activeVehicleId);
+  const vehicleId = original?.vehicleId ?? activeVehicleId;
+  const [originalInput] = useState(() => original ? driveInputForEdit(original, inputUnits) : {});
   const [draftStore] = useState(() =>
     createStore<DriveDraft>(() => ({
-      recordedAt: new Date(),
+      recordedAt: original?.recordedAt ?? new Date(),
       units: inputUnits,
-      distance: "",
-      hours: "",
-      minutes: "",
-      speed: "",
-      consumption: "",
+      distance: formatDraftReading(originalInput.distance),
+      hours: originalInput.durationMinutes === undefined ? "" : String(Math.floor(originalInput.durationMinutes / 60)),
+      minutes: formatDraftReading(originalInput.durationMinutes === undefined ? undefined : originalInput.durationMinutes % 60),
+      speed: formatDraftReading(originalInput.speed),
+      consumption: formatDraftReading(originalInput.consumption),
+      acOn: originalInput.acOn,
     })),
   );
   const draft = useStore(draftStore);
   const setDraft = draftStore.setState;
   const { units } = draft;
-  const save = useCreateDrive();
-  const saving = useRef(false);
+  const initialDraft = draftStore.getInitialState();
+  const save = useSaveDrive();
+  const remove = useDeleteDrive();
+  const pending = save.isPending || remove.isPending;
+  const writing = useRef(false);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const [showErrors, setShowErrors] = useState(false);
   const [showConsumptionUnits, setShowConsumptionUnits] = useState(false);
 
   const result = completeDrive(
     {
-      distance: readDecimal(draft.distance),
-      durationMinutes: readDuration(draft.hours, draft.minutes),
-      speed: readDecimal(draft.speed),
-      consumption: readDecimal(draft.consumption),
+      distance: readDraftReading(draft.distance, units.distance === initialDraft.units.distance ? originalInput.distance : undefined),
+      durationMinutes: draft.hours === initialDraft.hours && draft.minutes === initialDraft.minutes
+        ? originalInput.durationMinutes
+        : readDuration(draft.hours, draft.minutes),
+      speed: readDraftReading(draft.speed, units.speed === initialDraft.units.speed ? originalInput.speed : undefined),
+      consumption: readDraftReading(draft.consumption, units.consumption === initialDraft.units.consumption ? originalInput.consumption : undefined),
       acOn: draft.acOn,
     },
     units,
@@ -109,13 +140,8 @@ export default function DriveScreen() {
   const hours = splitDuration === undefined ? undefined : Math.floor(splitDuration / 60);
   const minutes = splitDuration === undefined ? undefined : splitDuration % 60;
 
-  function close() {
-    if (router.canGoBack()) router.back();
-    else router.replace("/");
-  }
-
   function saveDrive() {
-    if (saving.current) return;
+    if (writing.current) return;
     Keyboard.dismiss();
     if (!drive || vehicleId === null) {
       setShowErrors(true);
@@ -125,37 +151,36 @@ export default function DriveScreen() {
       return;
     }
 
-    saving.current = true;
+    writing.current = true;
     save.mutate(
-      { ...drive, vehicleId, recordedAt: draft.recordedAt },
+      { ...drive, id: original?.id, vehicleId, recordedAt: draft.recordedAt },
       {
         onSuccess: () => router.dismissTo("/history"),
         onSettled: () => {
-          saving.current = false;
+          writing.current = false;
         },
       },
     );
   }
 
+  function requestDelete() {
+    if (!original || writing.current) return;
+    confirmEntryDeletion("drive", async () => {
+      if (writing.current) return;
+      writing.current = true;
+      try {
+        await remove.mutateAsync({ id: original.id, vehicleId: original.vehicleId });
+        if (navigation.isFocused()) router.dismissTo("/history");
+      } finally {
+        writing.current = false;
+      }
+    });
+  }
+
   return (
     <SafeAreaView className="flex-1 bg-background dark:bg-background-dark">
       <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        <View className="flex-row items-center justify-between gap-[8px] px-[20px] pt-[16px]">
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Close without saving"
-            accessibilityState={{ disabled: save.isPending }}
-            disabled={save.isPending}
-            onPress={close}
-            className="h-[44px] w-[44px] items-center justify-center rounded-full bg-surface dark:bg-surface-dark"
-          >
-            <LineIcon path="M6 6l12 12M18 6L6 18" color={colors.primary} size={18} strokeWidth={2} />
-          </Pressable>
-          <Text accessibilityRole="header" className="shrink text-center font-app-semibold text-[19px] text-primary dark:text-primary-dark">
-            New drive
-          </Text>
-          <View className="w-[44px]" />
-        </View>
+        <EntryFormHeader title={original ? "Edit drive" : "New drive"} disabled={pending} />
 
         <ScrollView
           ref={scroll}
@@ -163,7 +188,7 @@ export default function DriveScreen() {
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{ flexGrow: 1, gap: 24, paddingHorizontal: 20, paddingTop: 24, paddingBottom: 28 }}
         >
-          <EntryDateTime value={draft.recordedAt} onChange={(recordedAt) => setDraft({ recordedAt })} />
+          <EntryDateTime value={draft.recordedAt} onChange={(recordedAt) => setDraft({ recordedAt })} disabled={pending} />
 
           <View className="mt-[8px] gap-[18px] rounded-[18px] border border-border bg-panel px-[16px] pb-[18px] pt-[22px] dark:border-border-dark dark:bg-panel-dark">
             <Text accessibilityRole="header" className="absolute left-[16px] top-[-11px] bg-background px-[6px] font-app-semibold text-[15px] text-primary dark:bg-background-dark dark:text-primary-dark">
@@ -184,14 +209,14 @@ export default function DriveScreen() {
                   label="Distance"
                   value={draft.distance}
                   calculated={distance}
-                  editable={!save.isPending}
+                  editable={!pending}
                   onChange={(value) => setDraft({ distance: value })}
                 />
                 <EntryUnitToggle
                   label="Distance unit"
                   options={["km", "mi"]}
                   value={units.distance}
-                  disabled={save.isPending}
+                  disabled={pending}
                   onChange={(unit) => setDraft({ units: { ...units, distance: unit } })}
                 />
               </View>
@@ -208,7 +233,7 @@ export default function DriveScreen() {
                   value={draft.hours}
                   suffix="h"
                   calculated={hours === undefined ? undefined : formatReading(hours)}
-                  editable={!save.isPending}
+                  editable={!pending}
                   onChange={(value) => setDraft({ hours: value })}
                 />
                 <EntryReading
@@ -216,7 +241,7 @@ export default function DriveScreen() {
                   value={draft.minutes}
                   suffix="min"
                   calculated={minutes === undefined ? undefined : formatReading(minutes)}
-                  editable={!save.isPending}
+                  editable={!pending}
                   onChange={(value) => setDraft({ minutes: value })}
                 />
               </View>
@@ -232,14 +257,14 @@ export default function DriveScreen() {
                   label="Average speed"
                   value={draft.speed}
                   calculated={speed}
-                  editable={!save.isPending}
+                  editable={!pending}
                   onChange={(value) => setDraft({ speed: value })}
                 />
                 <EntryUnitToggle
                   label="Speed unit"
                   options={["km/h", "mph"]}
                   value={units.speed}
-                  disabled={save.isPending}
+                  disabled={pending}
                   onChange={(unit) => setDraft({ units: { ...units, speed: unit } })}
                 />
               </View>
@@ -252,15 +277,15 @@ export default function DriveScreen() {
               <EntryReading
                 label="Consumption shown by the car"
                 value={draft.consumption}
-                editable={!save.isPending}
+                editable={!pending}
                 onSurface
                 onChange={(value) => setDraft({ consumption: value })}
               />
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={`Change consumption unit, ${units.consumption}`}
-                accessibilityState={{ expanded: showConsumptionUnits, disabled: save.isPending }}
-                disabled={save.isPending}
+                accessibilityState={{ expanded: showConsumptionUnits, disabled: pending }}
+                disabled={pending}
                 onPress={() => setShowConsumptionUnits(!showConsumptionUnits)}
                 className="min-h-[54px] flex-row items-center gap-[6px] rounded-[12px] border border-control-border bg-surface px-[12px] dark:border-control-border-dark dark:bg-surface-dark"
               >
@@ -273,7 +298,7 @@ export default function DriveScreen() {
                 label="Consumption unit"
                 options={["L/100 km", "km/L", "mpg"]}
                 value={units.consumption}
-                disabled={save.isPending}
+                disabled={pending}
                 onChange={(consumption) => {
                   setDraft({ units: { ...units, consumption } });
                   setShowConsumptionUnits(false);
@@ -290,8 +315,8 @@ export default function DriveScreen() {
                   key={String(acOn)}
                   accessibilityRole="radio"
                   accessibilityLabel={acOn ? "AC on" : "AC off"}
-                  accessibilityState={{ checked: draft.acOn === acOn, disabled: save.isPending }}
-                  disabled={save.isPending}
+                  accessibilityState={{ checked: draft.acOn === acOn, disabled: pending }}
+                  disabled={pending}
                   onPress={() => setDraft({ acOn })}
                   className={`min-h-[52px] flex-1 flex-row items-center justify-center gap-[8px] rounded-[14px] ${
                     draft.acOn === acOn
@@ -319,7 +344,8 @@ export default function DriveScreen() {
 
           <View className="mt-auto gap-[8px]">
             {save.isError && <EntryMessage message="Couldn’t save this Drive. Try again." />}
-            <FlowButton label={save.isPending ? "Saving drive…" : "Save drive"} onPress={saveDrive} disabled={save.isPending} />
+            <FlowButton label={save.isPending ? "Saving drive…" : "Save drive"} onPress={saveDrive} disabled={pending} />
+            {original && <DeleteEntryButton kind="drive" pending={remove.isPending} disabled={pending} onPress={requestDelete} />}
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
