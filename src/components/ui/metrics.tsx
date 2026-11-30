@@ -1,5 +1,8 @@
+import { useEffect } from "react";
 import { StyleSheet, View } from "react-native";
-import { colors, radius, space } from "../../theme";
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import { colors, motion, radius, space } from "../../theme";
+import { timing } from "./motion";
 import { Inline } from "./layout";
 import { Text } from "./text";
 
@@ -71,11 +74,34 @@ const barColors = {
   ac: colors["ac-on"],
 };
 
+/** Eases a value towards `target`, starting from `initial` on the first render. */
+function useGlide(target: number, initial = target) {
+  const value = useSharedValue(initial);
+  useEffect(() => {
+    value.value = withTiming(target, timing(motion.slow));
+  }, [target, value]);
+  return value;
+}
+
+function useTrackWidth() {
+  const width = useSharedValue(0);
+  return {
+    width,
+    onLayout: ({ nativeEvent }: { nativeEvent: { layout: { width: number } } }) => {
+      width.value = nativeEvent.layout.width;
+    },
+  };
+}
+
 export function ProgressBar({ fraction, tone = "neutral", accessibilityLabel }: {
   fraction: number;
   tone?: keyof typeof barColors;
   accessibilityLabel?: string;
 }) {
+  // Fills from empty when it first appears, then glides between values.
+  const fill = useGlide(fraction, 0);
+  const fillStyle = useAnimatedStyle(() => ({ width: `${fill.value * 100}%` }));
+
   return (
     <View
       accessible={Boolean(accessibilityLabel)}
@@ -84,7 +110,7 @@ export function ProgressBar({ fraction, tone = "neutral", accessibilityLabel }: 
       accessibilityValue={{ min: 0, max: 100, now: Math.round(fraction * 100) }}
       style={styles.progressTrack}
     >
-      <View style={[styles.progressFill, { width: `${fraction * 100}%`, backgroundColor: barColors[tone] }]} />
+      <Animated.View style={[styles.progressFill, { backgroundColor: barColors[tone] }, fillStyle]} />
     </View>
   );
 }
@@ -94,15 +120,45 @@ export function RangeBar({ band, marker, accessibilityLabel }: {
   marker?: number;
   accessibilityLabel: string;
 }) {
+  // On first appearance the band opens out from its middle; later changes slide it.
+  const middle = marker ?? (band ? (band.start + band.end) / 2 : 0.5);
+  const start = useGlide(band?.start ?? middle, middle);
+  const end = useGlide(band?.end ?? middle, middle);
+  const markerAt = useGlide(marker ?? middle);
+  const bandShown = useGlide(band ? 1 : 0, 0);
+  const markerShown = useGlide(marker === undefined ? 0 : 1, 0);
+  const track = useTrackWidth();
+
+  const bandStyle = useAnimatedStyle(() => ({
+    opacity: bandShown.value,
+    left: start.value * track.width.value,
+    width: Math.max(0, end.value - start.value) * track.width.value,
+  }));
+  const markerStyle = useAnimatedStyle(() => ({
+    opacity: track.width.value > 0 ? markerShown.value : 0,
+    transform: [
+      { translateX: markerAt.value * track.width.value - MARKER / 2 },
+      { scale: 0.6 + markerShown.value * 0.4 },
+    ],
+  }));
+
   return (
-    <View accessible accessibilityRole="image" accessibilityLabel={accessibilityLabel} style={styles.range}>
+    <View
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel={accessibilityLabel}
+      onLayout={track.onLayout}
+      style={styles.range}
+    >
       <View style={styles.rangeTrack}>
-        {band && <View style={[styles.band, { left: `${band.start * 100}%`, right: `${(1 - band.end) * 100}%` }]} />}
+        <Animated.View style={[styles.band, bandStyle]} />
       </View>
-      {marker !== undefined && <View style={[styles.marker, { left: `${marker * 100}%` }]} />}
+      <Animated.View style={[styles.marker, markerStyle]} />
     </View>
   );
 }
+
+const MARKER = 16;
 
 const styles = StyleSheet.create({
   dot: { width: 8, height: 8, borderRadius: 4 },
@@ -115,10 +171,10 @@ const styles = StyleSheet.create({
   marker: {
     position: "absolute",
     top: 0,
-    width: 16,
-    height: 16,
-    borderRadius: 8,
-    marginLeft: -8,
+    left: 0,
+    width: MARKER,
+    height: MARKER,
+    borderRadius: MARKER / 2,
     borderWidth: 3,
     borderColor: colors.background,
     backgroundColor: colors.primary,

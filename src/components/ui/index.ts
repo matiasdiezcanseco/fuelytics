@@ -12,3 +12,4 @@ export { TabBar, type TabBarItem } from "./tab-bar";
 export { VehicleTrigger } from "./vehicle-trigger";
 export { Touchable, type TouchableProps } from "./touchable";
 export { ChartLegend } from "./chart-legend";
+export { Presence, Reveal, Swap } from "./motion";

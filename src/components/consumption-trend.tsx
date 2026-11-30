@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { View } from "react-native";
 import { LineChart } from "react-native-gifted-charts";
+import { useReducedMotion } from "react-native-reanimated";
 import type { DrivingSummary, PeriodType, Units } from "../domain";
-import { trendChart } from "../theme";
+import { motion, trendChart } from "../theme";
 import { formatConsumption } from "./drive-format";
 import { ChartLegend, Divider, Inline, Panel, Section, Stack, Text } from "./ui";
 
@@ -23,6 +24,7 @@ function TrendChart({
   periodType: PeriodType;
 }) {
   const [width, setWidth] = useState(0);
+  const reduceMotion = useReducedMotion();
   const dateFormat = periodType === "year" ? monthFormat : dayFormat;
   const interval = periodType === "year" ? "Monthly" : "Daily";
   const averageReading = `${formatConsumption(average)} ${unit}`;
@@ -56,6 +58,8 @@ function TrendChart({
               endSpacing={plotInset}
               spacing={(width - 2 * plotInset) / (trend.length - 1)}
               disableScroll
+              isAnimated={!reduceMotion}
+              animationDuration={motion.slow * 2}
               interpolateMissingValues={readings.length > 1}
               extrapolateMissingValues={false}
               color={trendChart.lineColor}

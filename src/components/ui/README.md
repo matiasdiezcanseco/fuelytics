@@ -10,7 +10,7 @@ render with tabular figures and values are displayed as supplied.
 | Component | Props |
 | --- | --- |
 | `Screen` | Scrolls `children` with V2 page padding. `variant="form"` uses the smaller top inset and keeps content and actions above the keyboard on Android and iOS. `gap` sets vertical spacing. `header` and `footer` pin content above and below the scroll area. Pass `scrollRef` to scroll programmatically (for example to validation feedback). `safeArea="tab"` leaves the bottom inset to the tab bar. Use `"sides"` when the navigator already handles the top and bottom. |
-| `ScreenList` | Virtualized list with V2 page padding and spacing between items. Supply `data`, `keyExtractor`, `renderItem` and optional list header and footer. Supports the same `safeArea` modes as `Screen`. |
+| `ScreenList` | Virtualized list with V2 page padding and spacing between items. Supply `data`, `keyExtractor`, `renderItem` and optional list header and footer. Supports the same `safeArea` modes as `Screen`. Set `animateItems` so items slide into a gap left by a removed item. Items on screen when the list opens appear without motion. |
 | `ScreenHeaderInset` | Adds the top and side safe-area insets and V2 page padding to a fixed navigator header. |
 | `CenteredScreen` | Fills the safe area and centers short loading or error content. |
 | `Stack` | Vertical `children`, optional `fill` and `gap`. |
@@ -18,7 +18,7 @@ render with tabular figures and values are displayed as supplied.
 | `Fill` | Gives a child an equal share of an `Inline` or fills remaining space in a column. Use it around paired sheet buttons. |
 | `Divider` | A V2 hairline separator. |
 | `LoadingIndicator` | A centered spinner with a required `accessibilityLabel` describing what's loading. |
-| `Panel` | Surface for `children`. `variant` is default, sheet or outline. `padding` is all, list (horizontal only) or none. Use list padding for `ListRow` and `InputRow`. Set `accessibilityRole="radiogroup"` for a group of radio rows. |
+| `Panel` | Surface for `children`. `variant` is default, sheet or outline. `padding` is all, list (horizontal only) or none. Use list padding for `ListRow` and `InputRow`. Set `accessibilityRole="radiogroup"` for a group of radio rows. Set `animateLayout` to ease size changes, such as a row being removed. |
 | `Section` | `heading`, optional `description` and `children`. `variant="group"` uses the muted History date heading. |
 | `Text` | `variant` is hero, title, vehicle, heading, body, secondary, caption, footnote, tile, input, subtitle, sheetTitle or heroUnit. Optional `tone`, `align`, `weight`, `numberOfLines` and accessibility text props. |
 | `Icon` | Named decorative glyph with `name`, optional `tone` and `size`. See exported `iconNames` for the available names. Label controls that use icons. |
@@ -32,7 +32,7 @@ secondary, muted, inverse, good, ac, warning and error tones.
 | Component | Props |
 | --- | --- |
 | `Button` | `label`, `onPress`, optional `variant` (primary, secondary, destructive, ghost), `size` (regular or compact), `icon`, `disabled` and `accessibilityLabel`. |
-| `Touchable` | Native press props with a static `style` or a callback that takes `{ pressed }`. Use this when building new pressable components. |
+| `Touchable` | Native press props with a static `style` or a callback that takes `{ pressed }`. Set `pressScale` to shrink a compact control slightly while pressed. Use this when building new pressable components. |
 | `IconButton` | Round action with `icon`, `onPress` and required `accessibilityLabel`. Optional `variant` (panel, sheet, ghost), glyph `size`, `align`, `expanded` and `disabled`. |
 | `ListRow` | `label` with optional `detail`, `detailIcon`, `labelTone`, `labelWeight`, leading `icon` and `iconTone`, right-aligned `value` and `valueDetail`, `status`, `chevron`, `divider`, `middle` and `trailing` slots. `variant` is default, record (History), choice (sheet), metric (speed bands), outline (calculated result) or control (embedded form control). `error` displays validation feedback below the row. Actionable rows take `onPress`, `onLongPress`, `disabled`, `busy`, radio `selected` and optional `accessibilityLabel`, `accessibilityHint` and `accessibilityValue` (text), `accessibilityActions` and `onAccessibilityAction` for alternate actions. Keep rows with interactive slots nonpressable. |
 | `SegmentedControl` | Controlled `value` and `onChange` with `options` (each a `label`, unique string `value` and optional `disabled`). Pass an undefined `value` for an unanswered field. Supply `accessibilityLabel`. `variant="inline"` fits inside a row. `disabled` disables the whole group. |
@@ -64,6 +64,27 @@ a split row. For an editable calculated suggestion, pass the draft as
 | `BottomSheet` | `onClose`, `children`, optional `title`, `visible` and `closeDisabled`. A title adds a close control. The scrim and Android back use the same close callback. Long content scrolls. |
 | `Dialog` | Centered modal with `title`, scrollable `children` and `onClose` for Android back. Set `dismissOnBackdrop` to close on an outside tap. Supply the dialog actions as children. |
 | `TabBar` | `activeKey` and ordered `items` with `key`, `label`, `icon`, `onPress` and optional `onLongPress`. Includes device insets by default. Set `safeArea={false}` for an embedded example. |
+
+## Motion
+
+Motion is short, eases out and never overshoots. Durations and distances
+live in `motion` in `src/theme`. Curves, transitions and the components
+below live in `motion.tsx`. Reanimated follows the Android "Remove
+animations" setting, so every animation completes instantly when it's on.
+
+Built-in motion: compact `Button`s, `IconButton`, `ChoiceCard` and tabs shrink
+slightly when pressed. `SegmentedControl` and `TabBar` slide a pill to the
+selection. `BottomSheet` slides up over a fading scrim and slides away
+before it unmounts, so keep it mounted and toggle `visible`. `Dialog`
+settles in from slightly smaller. `ProgressBar` and `RangeBar` fill on first
+appearance and glide between values. `Banner` and field errors drop in, and
+`SelectionIndicator` fills in.
+
+| Component | Props |
+| --- | --- |
+| `Reveal` | Fades and lifts `children` in when they first mount. Pass an `index` to stagger a column of cards. |
+| `Swap` | Replays `children` softly when `swapKey` changes. `direction` (-1, 0 or 1) slides them in from that side. `gap` spaces the children like `Stack`. Nothing animates on the first render. |
+| `Presence` | List item whose position changes glide. Set `enter` to fade it in on mount and `exit` to fade it out on removal. Leave `exit` off for content replaced in the same place. |
 
 ## Developer gallery
 

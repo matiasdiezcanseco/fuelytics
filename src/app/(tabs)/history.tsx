@@ -2,7 +2,9 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { useEntryDeletion } from "../../components/entry-actions";
 import { HistoryRow, type HistoryEntry } from "../../components/history-row";
-import { Button, LoadingIndicator, Panel, ScreenList, Section, SegmentedControl, Stack, Text } from "../../components/ui";
+import {
+  Button, LoadingIndicator, Panel, Presence, ScreenList, Section, SegmentedControl, Stack, Text,
+} from "../../components/ui";
 import { useAppStore } from "../../state/app-store";
 import { useDeleteDrive, useDrivesQuery } from "../../state/drive-queries";
 import { useDeleteRefuel, useRefuelsQuery } from "../../state/refuel-queries";
@@ -40,6 +42,8 @@ export default function HistoryScreen() {
   const units = useAppStore((state) => state.displayUnits);
   const currency = useAppStore((state) => state.currency);
   const [filter, setFilter] = useState<(typeof filters)[number]>("All");
+  // Only the entry being deleted fades out; a filter change swaps rows without exits.
+  const [removingKey, setRemovingKey] = useState<string | null>(null);
   const drives = useDrivesQuery(vehicleId);
   const refuels = useRefuelsQuery(vehicleId);
   const deleteDrive = useDeleteDrive();
@@ -66,27 +70,33 @@ export default function HistoryScreen() {
     const { kind, record } = entry;
     const remove = kind === "drive" ? deleteDrive : deleteRefuel;
     const deleting = remove.isPending && remove.variables?.id === record.id;
-    const requestDelete = () => confirmEntryDeletion(kind, () => remove.mutateAsync({
-      id: record.id,
-      vehicleId: record.vehicleId,
-    }));
+    const key = `${kind}:${record.id}`;
+    const requestDelete = () => confirmEntryDeletion(kind, () => {
+      setRemovingKey(key);
+      return remove.mutateAsync({ id: record.id, vehicleId: record.vehicleId }).catch((error: unknown) => {
+        // The row stays, so it must not fade out on a later filter change.
+        setRemovingKey((current) => current === key ? null : current);
+        throw error;
+      });
+    });
 
     return (
-      <HistoryRow
-        key={`${kind}:${record.id}`}
-        entry={entry}
-        units={units}
-        currency={currency}
-        divider={divider}
-        accessibilityHint={`Opens this ${kind} for editing`}
-        accessibilityActions={[{ name: "delete", label: `Delete ${kind}` }]}
-        onAccessibilityAction={({ nativeEvent }) => {
-          if (!deleting && nativeEvent.actionName === "delete") requestDelete();
-        }}
-        disabled={deleting}
-        onPress={() => router.push({ pathname: kind === "drive" ? "/drive" : "/refuel", params: { id: record.id } })}
-        onLongPress={requestDelete}
-      />
+      <Presence key={key} exit={key === removingKey}>
+        <HistoryRow
+          entry={entry}
+          units={units}
+          currency={currency}
+          divider={divider}
+          accessibilityHint={`Opens this ${kind} for editing`}
+          accessibilityActions={[{ name: "delete", label: `Delete ${kind}` }]}
+          onAccessibilityAction={({ nativeEvent }) => {
+            if (!deleting && nativeEvent.actionName === "delete") requestDelete();
+          }}
+          disabled={deleting}
+          onPress={() => router.push({ pathname: kind === "drive" ? "/drive" : "/refuel", params: { id: record.id } })}
+          onLongPress={requestDelete}
+        />
+      </Presence>
     );
   }
 
@@ -95,17 +105,21 @@ export default function HistoryScreen() {
       <ScreenList
         key={vehicleId}
         safeArea="sides"
+        animateItems
         data={groupByDay(entries)}
-        keyExtractor={(day) => day.key}
+        // A new filter remounts the days so they fade in together.
+        keyExtractor={(day) => `${filter}:${day.key}`}
         ListHeaderComponent={
           <SegmentedControl options={filterOptions} value={filter} onChange={setFilter} accessibilityLabel="Filter History" />
         }
         renderItem={({ item: day }) => (
-          <Section heading={day.title} variant="group">
-            <Panel padding="list">
-              {day.data.map((entry, index) => renderEntry(entry, index < day.data.length - 1))}
-            </Panel>
-          </Section>
+          <Presence enter>
+            <Section heading={day.title} variant="group">
+              <Panel padding="list" animateLayout>
+                {day.data.map((entry, index) => renderEntry(entry, index < day.data.length - 1))}
+              </Panel>
+            </Section>
+          </Presence>
         )}
         ListFooterComponent={loading || failed.length > 0 || entries.length === 0 ? (
           <Stack>
