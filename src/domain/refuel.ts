@@ -59,8 +59,8 @@ export function completeRefuel(
   let warning: "above" | "below" | null = null;
   if (refuel && isPositive(recentPricePerGallon)) {
     const ratio = refuel.pricePerGallon / recentPricePerGallon;
-    if (ratio > 1.5) warning = "above";
-    else if (ratio < 0.5) warning = "below";
+    if (ratio > 1.2) warning = "above";
+    else if (ratio < 0.8) warning = "below";
   }
 
   return { refuel, errors, warning };

@@ -14,13 +14,13 @@ test("summarizes fuel purchases and weights the average price by volume", () => 
   );
 
   expect(stats).toMatchObject({
-    spending: { refuelCount: 2, totalSpent: 80, costPerKm: null },
+    spending: { refuelCount: 2, totalSpent: 80, costPerDistanceUnit: null },
   });
   expect(stats.spending.fuelBought).toBeCloseTo(15.141647136);
   expect(stats.spending.averagePricePerGallon).toBeCloseTo(20);
 });
 
-test("uses the selected week's purchases and Drive kilometres for Cost per km in US Display units", () => {
+test("uses the selected week's purchases and Drive miles for cost per mile in US Display units", () => {
   const sunday = new Date(2026, 10, 29, 23, 59, 59, 999);
   const monday = new Date(2026, 10, 30);
   const drive = { distanceKm: 50, durationMinutes: 60, consumptionLitresPer100Km: 8 };
@@ -33,7 +33,8 @@ test("uses the selected week's purchases and Drive kilometres for Cost per km in
     { periodType: "week", anchorDate: sunday, displayUnits: unitsForPreset("us").displayUnits },
   );
 
-  expect(stats.spending).toMatchObject({ refuelCount: 1, totalSpent: 60, fuelBought: 2, costPerKm: 1.2 });
+  expect(stats.spending).toMatchObject({ refuelCount: 1, totalSpent: 60, fuelBought: 2 });
+  expect(stats.spending.costPerDistanceUnit).toBeCloseTo(1.9312128);
   expect(stats.spending.averagePricePerGallon).toBeCloseTo(30);
 });
 
@@ -49,6 +50,6 @@ test("a Period with Drives and no Refuels has no spending figures", () => {
     totalSpent: null,
     fuelBought: null,
     averagePricePerGallon: null,
-    costPerKm: null,
+    costPerDistanceUnit: null,
   });
 });

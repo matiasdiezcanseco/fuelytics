@@ -26,8 +26,22 @@ test("compares AC on and off with distance-weighted consumption and Drive counts
   expect(stats).toHaveProperty("acComparison", {
     on: { averageConsumption: 9, driveCount: 2 },
     off: { averageConsumption: 5, driveCount: 1 },
+    relativeFuelUseChange: 0.8,
   });
 });
+
+test.each(["L/100 km", "km/L", "mpg"] as const)(
+  "reports the change in fuel used per distance with AC on when displaying %s",
+  (consumption) => {
+    const options = { periodType: "month", anchorDate, displayUnits: { ...displayUnits, consumption } } as const;
+    const acOff = { ...trip, acOn: false, consumptionLitresPer100Km: 10 };
+    const moreFuel = summarize([{ ...trip, consumptionLitresPer100Km: 12 }, acOff], [], options);
+    const lessFuel = summarize([{ ...trip, consumptionLitresPer100Km: 8 }, acOff], [], options);
+
+    expect(moreFuel.acComparison).toHaveProperty("relativeFuelUseChange", 0.2);
+    expect(lessFuel.acComparison).toHaveProperty("relativeFuelUseChange", -0.2);
+  },
+);
 
 test("assigns Drives to round speed bands in km/h and mph", () => {
   const drives = [
@@ -44,8 +58,8 @@ test("assigns Drives to round speed bands in km/h and mph", () => {
   expect(summarize(drives, [], options)).toHaveProperty("speedBands", [
     { min: null, max: 30, averageConsumption: 8 },
     { min: 30, max: 60, averageConsumption: 9 },
-    { min: 60, max: 90, averageConsumption: 8 },
-    { min: 90, max: null, averageConsumption: 12 },
+    { min: 60, max: 90, averageConsumption: 7 },
+    { min: 90, max: null, averageConsumption: 10.5 },
   ]);
   expect(summarize(drives, [], { ...options, displayUnits: { ...displayUnits, speed: "mph" } }))
     .toHaveProperty("speedBands", [
@@ -105,6 +119,7 @@ test("leaves consumption breakdowns empty when the Period contains only Refuels"
   expect(stats.acComparison).toEqual({
     on: { averageConsumption: null, driveCount: null },
     off: { averageConsumption: null, driveCount: null },
+    relativeFuelUseChange: null,
   });
   expect(stats.speedBands.map((band) => band.averageConsumption)).toEqual([null, null, null, null]);
   expect(stats.trend).toHaveLength(30);

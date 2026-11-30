@@ -138,7 +138,7 @@ export default function SummaryScreen() {
         )}
 
         {stats && (refuels.data ? (
-          <SummarySpending spending={stats.spending} currency={currency} volumeUnit={displayUnits.volume} />
+          <SummarySpending spending={stats.spending} currency={currency} units={displayUnits} />
         ) : refuels.isError ? (
           <FlowButton label="Retry loading Refuels" variant="outline" onPress={() => void refuels.refetch()} />
         ) : (

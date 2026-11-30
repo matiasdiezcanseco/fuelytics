@@ -76,7 +76,8 @@ export function summarize(
   }
 
   const units = options.displayUnits;
-  const spending = summarizeSpending(periodRefuels, distanceKm, units.volume);
+  const distance = distanceFromKm(distanceKm, units.distance);
+  const spending = summarizeSpending(periodRefuels, distance, units.volume);
   if (driveCount === 0) {
     return {
       acComparison,
@@ -98,7 +99,7 @@ export function summarize(
     acComparison,
     speedBands,
     trend,
-    distance: distanceFromKm(distanceKm, units.distance),
+    distance,
     durationMinutes,
     driveCount,
     fuelUsed: volumeFromLitres(fuelUsedLitres, units.volume),
