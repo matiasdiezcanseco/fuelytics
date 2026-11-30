@@ -31,6 +31,17 @@ export const radius = {
 
 export const interactionOpacity = 0.55;
 
+/** Durations in milliseconds and distances in points for UI motion. */
+export const motion = {
+  fast: 150,
+  normal: 220,
+  slow: 320,
+  stagger: 50,
+  rise: 8,
+  swapDistance: 12,
+  pressScale: 0.97,
+} as const;
+
 export const trendChart = {
   plotInset: 6,
   height: 100,

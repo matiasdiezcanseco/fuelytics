@@ -2,6 +2,8 @@ import { StyleSheet, TextInput, View, type TextInputProps } from "react-native";
 import { colors, space } from "../../theme";
 import { UnitChip, type UnitChipProps } from "./controls";
 import { inputAccessibilityLabel } from "./field-accessibility";
+import Animated from "react-native-reanimated";
+import { dropIn, useMotion } from "./motion";
 import { Icon } from "./icon";
 import { Text, textVariants } from "./text";
 
@@ -31,6 +33,7 @@ type InputRowProps = {
 export function InputRow({
   label, field, fields, prefix, unit, calculated = false, error, warning, disabled, divider,
 }: InputRowProps) {
+  const messageIn = useMotion(dropIn);
   return (
     <View style={divider && styles.divided}>
       <View style={[styles.row, calculated && styles.calculatedRow]}>
@@ -77,10 +80,10 @@ export function InputRow({
         {unit && <UnitChip {...unit} unitName={unit.unitName ?? `${label} unit`} disabled={disabled} />}
       </View>
       {(error || warning) && (
-        <View style={styles.messages}>
+        <Animated.View entering={messageIn} style={styles.messages}>
           {warning && <Text variant="caption" tone="warning" accessibilityLiveRegion="polite">{warning}</Text>}
           {error && <Text variant="caption" tone="error" accessibilityRole="alert" accessibilityLiveRegion="polite">{error}</Text>}
-        </View>
+        </Animated.View>
       )}
     </View>
   );

@@ -74,6 +74,9 @@ export default function SettingsScreen() {
   const preferences = { displayUnits, inputUnits };
   const update = useUpdateSettingsPreferences();
   const [picker, setPicker] = useState<OpenPicker | null>(null);
+  // Keep the last picker's content while its sheet slides away.
+  const [shownPicker, setShownPicker] = useState<OpenPicker | null>(null);
+  if (picker && picker !== shownPicker) setShownPicker(picker);
 
   useEffect(() => {
     if (section === "vehicles") {
@@ -150,11 +153,12 @@ export default function SettingsScreen() {
         <BackupSection />
       </Screen>
 
-      {picker && (
+      {shownPicker && (
         <UnitPicker
-          title={unitFieldLabel(picker.group, picker.field)}
-          options={unitOptions[picker.field]}
-          value={preferences[picker.group][picker.field]}
+          visible={picker !== null}
+          title={unitFieldLabel(shownPicker.group, shownPicker.field)}
+          options={unitOptions[shownPicker.field]}
+          value={preferences[shownPicker.group][shownPicker.field]}
           pending={update.isPending}
           failed={update.isError}
           onClose={closePicker}
@@ -170,6 +174,7 @@ function SaveError() {
 }
 
 function UnitPicker({
+  visible,
   title,
   options,
   value,
@@ -178,6 +183,7 @@ function UnitPicker({
   onClose,
   onSelect,
 }: {
+  visible: boolean;
   title: string;
   options: readonly UnitValue[];
   value: UnitValue;
@@ -187,7 +193,7 @@ function UnitPicker({
   onSelect: (value: UnitValue) => void;
 }) {
   return (
-    <BottomSheet title={title} onClose={onClose} closeDisabled={pending}>
+    <BottomSheet visible={visible} title={title} onClose={onClose} closeDisabled={pending}>
       <Panel variant="sheet" padding="list" accessibilityRole="radiogroup">
         {options.map((option, index) => {
           const selected = value === option;

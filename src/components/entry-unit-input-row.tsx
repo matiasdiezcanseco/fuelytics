@@ -30,27 +30,25 @@ export function EntryUnitInputRow<Unit extends string>({
           },
         }}
       />
-      {open && (
-        <BottomSheet title={unitLabel} onClose={() => setOpen(false)}>
-          <Panel variant="sheet" padding="list">
-            {options.map((option, index) => (
-              <ListRow
-                key={option}
-                variant="choice"
-                label={option}
-                selected={option === unit}
-                trailing={<SelectionIndicator selected={option === unit} />}
-                divider={index < options.length - 1}
-                disabled={row.disabled}
-                onPress={() => {
-                  onUnitChange(option);
-                  setOpen(false);
-                }}
-              />
-            ))}
-          </Panel>
-        </BottomSheet>
-      )}
+      <BottomSheet visible={open} title={unitLabel} onClose={() => setOpen(false)}>
+        <Panel variant="sheet" padding="list">
+          {options.map((option, index) => (
+            <ListRow
+              key={option}
+              variant="choice"
+              label={option}
+              selected={option === unit}
+              trailing={<SelectionIndicator selected={option === unit} />}
+              divider={index < options.length - 1}
+              disabled={row.disabled}
+              onPress={() => {
+                onUnitChange(option);
+                setOpen(false);
+              }}
+            />
+          ))}
+        </Panel>
+      </BottomSheet>
     </>
   );
 }

@@ -1,7 +1,10 @@
 import type { ComponentRef, PropsWithChildren, ReactNode, Ref } from "react";
 import { ActivityIndicator, FlatList, KeyboardAvoidingView, ScrollView, StyleSheet, View, type FlatListProps } from "react-native";
+import Animated, { LayoutAnimationConfig } from "react-native-reanimated";
 import { SafeAreaView, type Edge } from "react-native-safe-area-context";
 import { colors, radius, space } from "../../theme";
+import { gaps, type Gap } from "./gaps";
+import { listLayoutTransition, useMotion } from "./motion";
 import { Text } from "./text";
 
 const screenEdges = {
@@ -10,9 +13,6 @@ const screenEdges = {
   sides: ["left", "right"],
 } satisfies Record<string, Edge[]>;
 type ScreenSafeArea = keyof typeof screenEdges;
-
-const gaps = { tight: 4, small: 8, medium: 10, normal: 12, panel: 18, form: 22, section: space.section } as const;
-type Gap = keyof typeof gaps;
 
 export function Stack({ children, gap = "normal", fill = false }: PropsWithChildren<{
   gap?: Gap;
@@ -105,19 +105,30 @@ export function Screen({
 }
 
 export function ScreenList<Item>({
-  safeArea = "all", ...list
+  safeArea = "all", animateItems = false, ...list
 }: Pick<FlatListProps<Item>, "data" | "keyExtractor" | "renderItem" | "ListHeaderComponent" | "ListFooterComponent"> & {
   safeArea?: ScreenSafeArea;
+  animateItems?: boolean;
 }) {
+  const itemLayout = useMotion(listLayoutTransition);
+  const props = {
+    ...list,
+    contentContainerStyle: [styles.screenContent, styles.listContent],
+    ListHeaderComponentStyle: styles.listHeader,
+    ListFooterComponentStyle: list.data?.length ? styles.listFooter : undefined,
+    ItemSeparatorComponent: ListSpacer,
+  };
+
   return (
     <SafeAreaView style={styles.screen} edges={screenEdges[safeArea]}>
-      <FlatList
-        {...list}
-        contentContainerStyle={[styles.screenContent, styles.listContent]}
-        ListHeaderComponentStyle={styles.listHeader}
-        ListFooterComponentStyle={list.data?.length ? styles.listFooter : undefined}
-        ItemSeparatorComponent={ListSpacer}
-      />
+      {animateItems ? (
+        // Items already on screen when the list opens appear without motion.
+        <LayoutAnimationConfig skipEntering>
+          <Animated.FlatList {...props} itemLayoutAnimation={itemLayout} />
+        </LayoutAnimationConfig>
+      ) : (
+        <FlatList {...props} />
+      )}
     </SafeAreaView>
   );
 }
@@ -136,13 +147,18 @@ const panelVariants = {
   outline: { borderWidth: 1, borderColor: colors.border },
 } as const;
 
-export function Panel({ children, variant = "default", padding = "all", accessibilityRole }: PropsWithChildren<{
+export function Panel({
+  children, variant = "default", padding = "all", accessibilityRole, animateLayout = false,
+}: PropsWithChildren<{
   variant?: keyof typeof panelVariants;
   padding?: "all" | "list" | "none";
   accessibilityRole?: "radiogroup";
+  animateLayout?: boolean;
 }>) {
+  const layout = useMotion(animateLayout ? listLayoutTransition : undefined);
   return (
-    <View
+    <Animated.View
+      layout={layout}
       accessibilityRole={accessibilityRole}
       style={[
         styles.panel,
@@ -152,7 +168,7 @@ export function Panel({ children, variant = "default", padding = "all", accessib
       ]}
     >
       {children}
-    </View>
+    </Animated.View>
   );
 }
 

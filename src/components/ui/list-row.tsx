@@ -2,6 +2,8 @@ import { Touchable } from "./touchable";
 import type { ReactNode } from "react";
 import { StyleSheet, View, type PressableProps } from "react-native";
 import { colors, interactionOpacity } from "../../theme";
+import Animated from "react-native-reanimated";
+import { dropIn, useMotion } from "./motion";
 import { Icon, type IconName, type IconTone } from "./icon";
 import { StatusDot, type StatusTone } from "./metrics";
 import { Text, type TextTone } from "./text";
@@ -37,6 +39,7 @@ export function ListRow({
   accessibilityValue?: string;
   error?: string;
 } & Pick<PressableProps, "accessibilityActions" | "onAccessibilityAction">) {
+  const messageIn = useMotion(dropIn);
   const config = variants[variant];
   const statusDot = status && <StatusDot tone={status} />;
   const content = (
@@ -109,11 +112,11 @@ export function ListRow({
   return (
     <View style={divider && styles.divided}>
       {row}
-      <View style={styles.message}>
+      <Animated.View entering={messageIn} style={styles.message}>
         <Text variant="caption" tone="error" accessibilityRole="alert" accessibilityLiveRegion="polite">
           {error}
         </Text>
-      </View>
+      </Animated.View>
     </View>
   );
 }

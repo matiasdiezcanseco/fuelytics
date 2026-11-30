@@ -1,7 +1,9 @@
-import type { PropsWithChildren } from "react";
+import { useEffect, useRef, useState, type PropsWithChildren } from "react";
 import { Modal, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
+import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
-import { colors, radius, space } from "../../theme";
+import { colors, motion, radius, space } from "../../theme";
+import { dropIn, easeIn, timing, useMotion } from "./motion";
 import { IconButton } from "./controls";
 import { Icon } from "./icon";
 import { StatusDot } from "./metrics";
@@ -19,25 +21,71 @@ export function BottomSheet({
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const close = closeDisabled ? undefined : onClose;
+  // Stay mounted after `visible` turns false until the sheet has slid away.
+  const [mounted, setMounted] = useState(visible);
+  const progress = useSharedValue(0);
+  const sheetHeight = useSharedValue(height);
+
+  // The open animation starts in onShow once the Modal window is on screen,
+  // unless the sheet is reopened while it's still sliding away.
+  const shown = useRef(false);
+  const hide = () => {
+    shown.current = false;
+    setMounted(false);
+  };
+
+  useEffect(() => {
+    if (visible) {
+      setMounted(true);
+      if (shown.current) progress.value = withTiming(1, timing(motion.slow));
+    } else {
+      progress.value = withTiming(0, timing(motion.normal, easeIn), (finished) => {
+        if (finished) runOnJS(hide)();
+      });
+    }
+  }, [visible, progress]);
+
+  const scrimStyle = useAnimatedStyle(() => ({ opacity: progress.value }));
+  const sheetStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: (1 - progress.value) * sheetHeight.value }],
+  }));
 
   return (
-    <Modal transparent visible={visible} animationType="fade" onRequestClose={close}>
-      <View style={styles.sheetHost}>
-        <Touchable
-          accessible={false}
-          importantForAccessibility="no"
-          onPress={close}
-          style={styles.scrim}
-        />
-        <View accessibilityViewIsModal style={[
-          styles.sheet,
-          {
-            maxHeight: height * 0.9,
-            paddingBottom: space.section + insets.bottom,
-            paddingLeft: space.screen + insets.left,
-            paddingRight: space.screen + insets.right,
-          },
-        ]}>
+    <Modal
+      transparent
+      visible={mounted}
+      animationType="none"
+      onRequestClose={close}
+      onShow={() => {
+        shown.current = true;
+        progress.value = withTiming(1, timing(motion.slow));
+      }}
+    >
+      <View style={styles.sheetHost} pointerEvents={visible ? "auto" : "none"}>
+        <Animated.View style={[styles.scrim, scrimStyle]}>
+          <Touchable
+            accessible={false}
+            importantForAccessibility="no"
+            onPress={close}
+            style={StyleSheet.absoluteFill}
+          />
+        </Animated.View>
+        <Animated.View
+          accessibilityViewIsModal
+          onLayout={({ nativeEvent }) => {
+            sheetHeight.value = nativeEvent.layout.height;
+          }}
+          style={[
+            styles.sheet,
+            {
+              maxHeight: height * 0.9,
+              paddingBottom: space.section + insets.bottom,
+              paddingLeft: space.screen + insets.left,
+              paddingRight: space.screen + insets.right,
+            },
+            sheetStyle,
+          ]}
+        >
           <View style={styles.handle} />
           {title && (
             <View style={styles.sheetHeader}>
@@ -62,7 +110,7 @@ export function BottomSheet({
           >
             {children}
           </ScrollView>
-        </View>
+        </Animated.View>
       </View>
     </Modal>
   );
@@ -73,6 +121,13 @@ export function Dialog({ title, onClose, children, dismissOnBackdrop = false }: 
   onClose: () => void;
   dismissOnBackdrop?: boolean;
 }>) {
+  // The Modal fades the backdrop; the card settles in from slightly smaller.
+  const scale = useSharedValue(0.96);
+  useEffect(() => {
+    scale.value = withTiming(1, timing(motion.slow));
+  }, [scale]);
+  const cardStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+
   return (
     <Modal transparent animationType="fade" onRequestClose={onClose}>
       <SafeAreaView style={styles.dialogHost}>
@@ -84,7 +139,7 @@ export function Dialog({ title, onClose, children, dismissOnBackdrop = false }: 
             style={StyleSheet.absoluteFill}
           />
         )}
-        <View accessibilityViewIsModal style={styles.dialog}>
+        <Animated.View accessibilityViewIsModal style={[styles.dialog, cardStyle]}>
           <ScrollView
             style={styles.sheetScroll}
             contentContainerStyle={styles.dialogContent}
@@ -93,7 +148,7 @@ export function Dialog({ title, onClose, children, dismissOnBackdrop = false }: 
             <Text variant="sheetTitle" accessibilityRole="header">{title}</Text>
             {children}
           </ScrollView>
-        </View>
+        </Animated.View>
       </SafeAreaView>
     </Modal>
   );
@@ -143,8 +198,10 @@ export function Banner({ title, message, tone = "warning" }: {
 }) {
   const warning = tone === "warning";
   const info = tone === "info";
+  const entering = useMotion(dropIn);
   return (
-    <View
+    <Animated.View
+      entering={entering}
       accessibilityRole={info ? undefined : "alert"}
       accessibilityLiveRegion={info ? undefined : "polite"}
       style={[styles.banner, info ? styles.infoBanner : !warning && styles.errorBanner]}
@@ -160,7 +217,7 @@ export function Banner({ title, message, tone = "warning" }: {
         {title && <Text tone={tone === "error" ? "error" : "primary"}>{title}</Text>}
         <Text variant="secondary" tone={info ? "value" : warning ? "secondary" : "error"}>{message}</Text>
       </View>
-    </View>
+    </Animated.View>
   );
 }
 
