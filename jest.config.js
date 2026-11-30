@@ -1,6 +1,6 @@
 module.exports = {
   testEnvironment: "node",
-  testMatch: ["<rootDir>/src/domain/**/*.test.ts", "<rootDir>/src/navigation/**/*.test.ts"],
+  testMatch: ["<rootDir>/src/db/**/*.test.ts", "<rootDir>/src/domain/**/*.test.ts", "<rootDir>/src/navigation/**/*.test.ts"],
   transform: {
     "^.+\\.ts$": [
       "babel-jest",

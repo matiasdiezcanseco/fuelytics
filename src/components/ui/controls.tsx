@@ -62,6 +62,7 @@ const iconButtonVariants = {
 
 export function IconButton({
   icon, onPress, disabled, accessibilityLabel, expanded, variant = "panel", size = 20, align = "center",
+  placement = "inline",
 }: Action & {
   icon: IconName;
   accessibilityLabel: string;
@@ -69,6 +70,7 @@ export function IconButton({
   variant?: keyof typeof iconButtonVariants;
   size?: 16 | 18 | 20 | 22 | 24;
   align?: "center" | "start";
+  placement?: "inline" | "floating";
 }) {
   return (
     <Pressable
@@ -81,6 +83,7 @@ export function IconButton({
         styles.iconButton,
         align === "start" && styles.iconButtonStart,
         iconButtonVariants[variant],
+        placement === "floating" && styles.floatingIconButton,
         (pressed || disabled) && { opacity: disabled ? 0.35 : 0.7 },
       ]}
     >
@@ -226,6 +229,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   iconButtonStart: { alignItems: "flex-start" },
+  floatingIconButton: { position: "absolute", bottom: space.screen, right: space.screen, elevation: 6 },
   chip: {
     minHeight: 32,
     minWidth: space.touch,

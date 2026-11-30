@@ -1,8 +1,15 @@
 import type { ComponentRef, PropsWithChildren, ReactNode, Ref } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "react-native";
+import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, type FlatListProps } from "react-native";
 import { SafeAreaView, type Edge } from "react-native-safe-area-context";
 import { colors, radius, space } from "../../theme";
 import { Text } from "./text";
+
+const screenEdges = {
+  all: ["top", "left", "bottom", "right"],
+  tab: ["top", "left", "right"],
+  sides: ["left", "right"],
+} satisfies Record<string, Edge[]>;
+type ScreenSafeArea = keyof typeof screenEdges;
 
 const gaps = { tight: 4, small: 8, medium: 10, normal: 12, panel: 18, form: 22, section: space.section } as const;
 type Gap = keyof typeof gaps;
@@ -61,16 +68,10 @@ export function Screen({
   footer?: ReactNode;
   scrollRef?: Ref<ComponentRef<typeof ScrollView>>;
   gap?: Gap;
-  safeArea?: "all" | "tab" | "sides";
+  safeArea?: ScreenSafeArea;
   variant?: "page" | "form";
   avoidKeyboard?: boolean;
 }>) {
-  const edges: Record<typeof safeArea, Edge[]> = {
-    all: ["top", "left", "bottom", "right"],
-    tab: ["top", "left", "right"],
-    sides: ["left", "right"],
-  };
-
   const content = (
     <>
       {header && <View style={styles.screenHeader}>{header}</View>}
@@ -91,7 +92,7 @@ export function Screen({
 
   const keyboardAvoiding = avoidKeyboard || (variant === "form" && Platform.OS === "ios");
   return (
-    <SafeAreaView style={styles.screen} edges={edges[safeArea]}>
+    <SafeAreaView style={styles.screen} edges={screenEdges[safeArea]}>
       {keyboardAvoiding ? (
         <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === "ios" ? "padding" : undefined}>
           {content}
@@ -99,6 +100,32 @@ export function Screen({
       ) : content}
     </SafeAreaView>
   );
+}
+
+export function ScreenList<Item>({
+  safeArea = "all", ...list
+}: Pick<FlatListProps<Item>, "data" | "keyExtractor" | "renderItem" | "ListHeaderComponent" | "ListFooterComponent"> & {
+  safeArea?: ScreenSafeArea;
+}) {
+  return (
+    <SafeAreaView style={styles.screen} edges={screenEdges[safeArea]}>
+      <FlatList
+        {...list}
+        contentContainerStyle={[styles.screenContent, styles.listContent]}
+        ListHeaderComponentStyle={styles.listHeader}
+        ListFooterComponentStyle={list.data?.length ? styles.listFooter : undefined}
+        ItemSeparatorComponent={ListSpacer}
+      />
+    </SafeAreaView>
+  );
+}
+
+function ListSpacer() {
+  return <View style={styles.listSpacer} />;
+}
+
+export function ScreenHeaderInset({ children }: PropsWithChildren) {
+  return <SafeAreaView style={styles.screenHeaderInset} edges={screenEdges.tab}>{children}</SafeAreaView>;
 }
 
 const panelVariants = {
@@ -154,6 +181,11 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   screenHeader: { paddingHorizontal: space.screen, paddingTop: space.screen },
   screenContent: { paddingHorizontal: space.screen, paddingTop: 28, paddingBottom: space.screen },
+  screenHeaderInset: { backgroundColor: colors.background, paddingHorizontal: space.screen, paddingTop: 28 },
+  listContent: { paddingTop: 18 },
+  listHeader: { marginBottom: 24 },
+  listFooter: { marginTop: 24 },
+  listSpacer: { height: 24 },
   formContent: { paddingTop: space.screen },
   footer: { paddingHorizontal: space.screen, paddingTop: 10, paddingBottom: 28 },
   panel: { borderRadius: radius.panel },

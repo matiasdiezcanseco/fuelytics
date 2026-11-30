@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View, type PressableProps } from "react-native";
 import { colors } from "../../theme";
 import { Icon, type IconName, type IconTone } from "./icon";
 import { StatusDot, type StatusTone } from "./metrics";
@@ -9,6 +9,7 @@ export function ListRow({
   label, detail, detailIcon, value, valueDetail, icon, iconTone = "secondary", labelTone,
   labelWeight, chevron, status, middle, trailing, onPress, onLongPress, disabled, selected, busy,
   divider = false, variant = "default", accessibilityLabel, accessibilityHint, accessibilityValue, error,
+  accessibilityActions, onAccessibilityAction,
 }: {
   label: string;
   detail?: string;
@@ -34,7 +35,7 @@ export function ListRow({
   accessibilityHint?: string;
   accessibilityValue?: string;
   error?: string;
-}) {
+} & Pick<PressableProps, "accessibilityActions" | "onAccessibilityAction">) {
   const content = (
     <>
       {icon && <Icon name={icon} tone={iconTone} size={20} />}
@@ -91,6 +92,8 @@ export function ListRow({
       accessibilityRole={selected === undefined ? "button" : "radio"}
       accessibilityLabel={accessibilityLabel}
       accessibilityHint={accessibilityHint}
+      accessibilityActions={accessibilityActions}
+      onAccessibilityAction={onAccessibilityAction}
       accessibilityValue={accessibilityValue === undefined ? undefined : { text: accessibilityValue }}
       accessibilityState={{ checked: selected, disabled, busy }}
       disabled={disabled}

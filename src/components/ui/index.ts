@@ -3,7 +3,7 @@ export { Icon, iconNames, type IconName, type IconTone } from "./icon";
 export {
   Button, IconButton, UnitChip, SegmentedControl, SelectionIndicator, ChoiceCard, type SegmentOption,
 } from "./controls";
-export { Divider, Fill, Inline, LoadingIndicator, Panel, Screen, Section, Stack } from "./layout";
+export { Divider, Fill, Inline, LoadingIndicator, Panel, Screen, ScreenHeaderInset, ScreenList, Section, Stack } from "./layout";
 export { ListRow } from "./list-row";
 export { MetricTile, ProgressBar, RangeBar, StatusDot, ValueWithUnit, type StatusTone } from "./metrics";
 export { InputRow, type InputField } from "./input-row";

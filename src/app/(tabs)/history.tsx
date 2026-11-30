@@ -1,22 +1,14 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { ActivityIndicator, Pressable, SectionList, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { AddEntryButton } from "../../components/add-entry-button";
-import { DriveHistoryRow } from "../../components/drive-history-row";
 import { confirmEntryDeletion } from "../../components/entry-actions";
-import { FlowButton } from "../../components/flow-controls";
-import { RefuelHistoryRow } from "../../components/refuel-history-row";
-import type { Drive, Refuel } from "../../domain";
+import { HistoryRow, type HistoryEntry } from "../../components/history-row";
+import { Button, LoadingIndicator, Panel, ScreenList, Section, SegmentedControl, Stack, Text } from "../../components/ui";
 import { useAppStore } from "../../state/app-store";
 import { useDeleteDrive, useDrivesQuery } from "../../state/drive-queries";
 import { useDeleteRefuel, useRefuelsQuery } from "../../state/refuel-queries";
-import { useAppTheme } from "../../theme";
 
 const filters = ["All", "Drives", "Refuels"] as const;
-type HistoryEntry =
-  | { kind: "drive"; record: Drive }
-  | { kind: "refuel"; record: Refuel };
+const filterOptions = filters.map((value) => ({ label: value, value }));
 type HistoryDay = { key: string; title: string; data: HistoryEntry[] };
 
 const dayFormat = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "short", day: "numeric" });
@@ -52,7 +44,6 @@ export default function HistoryScreen() {
   const refuels = useRefuelsQuery(vehicleId);
   const deleteDrive = useDeleteDrive();
   const deleteRefuel = useDeleteRefuel();
-  const { colors } = useAppTheme();
   const queries = filter === "All" ? [drives, refuels] : [filter === "Drives" ? drives : refuels];
   const loading = vehicleId !== null && queries.some((query) => query.isPending);
   const failed = queries.filter((query) => query.isError);
@@ -70,94 +61,65 @@ export default function HistoryScreen() {
   );
   const emptyLabel = filter === "All" ? "No drives or refuels yet" : `No ${filter.toLowerCase()} yet`;
 
-  return (
-    <SafeAreaView edges={["left", "right"]} className="flex-1 bg-background dark:bg-background-dark">
-      <SectionList
-        key={vehicleId}
-        sections={groupByDay(entries)}
-        keyExtractor={(entry) => `${entry.kind}:${entry.record.id}`}
-        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 20, paddingBottom: 92 }}
-        stickySectionHeadersEnabled={false}
-        ListHeaderComponent={
-          <View className="flex-row flex-wrap gap-[8px]" accessibilityLabel="Filter History">
-            {filters.map((option) => {
-              const selected = filter === option;
-              return (
-                <Pressable
-                  key={option}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected }}
-                  onPress={() => setFilter(option)}
-                  className={`min-h-[44px] items-center justify-center rounded-full border px-[18px] ${
-                    selected
-                      ? "border-primary bg-primary dark:border-primary-dark dark:bg-primary-dark"
-                      : "border-control-border dark:border-control-border-dark"
-                  }`}
-                >
-                  <Text className={selected
-                    ? "font-app-semibold text-base text-background dark:text-background-dark"
-                    : "font-app-medium text-base text-strong-muted dark:text-strong-muted-dark"}>
-                    {option}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
-        }
-        renderSectionHeader={({ section }) => (
-          <Text accessibilityRole="header" className="mb-[6px] mt-[20px] font-app-semibold text-[15px] text-secondary dark:text-secondary-dark">
-            {section.title}
-          </Text>
-        )}
-        renderItem={({ item }) => {
-          const { kind, record } = item;
-          const entry = { id: record.id, vehicleId: record.vehicleId };
-          const remove = kind === "drive" ? deleteDrive : deleteRefuel;
-          const deleting = remove.isPending && remove.variables?.id === record.id;
-          const requestDelete = () => confirmEntryDeletion(kind, () => remove.mutateAsync(entry));
-          return (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityHint={`Opens this ${kind} for editing`}
-              accessibilityState={{ disabled: deleting }}
-              accessibilityActions={[{ name: "delete", label: `Delete ${kind}` }]}
-              onAccessibilityAction={({ nativeEvent }) => {
-                if (!deleting && nativeEvent.actionName === "delete") requestDelete();
-              }}
-              disabled={deleting}
-              onPress={() => router.push({ pathname: kind === "drive" ? "/drive" : "/refuel", params: { id: record.id } })}
-              onLongPress={requestDelete}
-              className="active:opacity-80"
-            >
-              {kind === "drive"
-                ? <DriveHistoryRow drive={record} units={units} />
-                : <RefuelHistoryRow refuel={record} currency={currency} />}
-            </Pressable>
-          );
+  function renderEntry(entry: HistoryEntry, divider: boolean) {
+    const { kind, record } = entry;
+    const remove = kind === "drive" ? deleteDrive : deleteRefuel;
+    const deleting = remove.isPending && remove.variables?.id === record.id;
+    const requestDelete = () => confirmEntryDeletion(kind, () => remove.mutateAsync({
+      id: record.id,
+      vehicleId: record.vehicleId,
+    }));
+
+    return (
+      <HistoryRow
+        key={`${kind}:${record.id}`}
+        entry={entry}
+        units={units}
+        currency={currency}
+        divider={divider}
+        accessibilityHint={`Opens this ${kind} for editing`}
+        accessibilityActions={[{ name: "delete", label: `Delete ${kind}` }]}
+        onAccessibilityAction={({ nativeEvent }) => {
+          if (!deleting && nativeEvent.actionName === "delete") requestDelete();
         }}
-        ListFooterComponent={
-          <View className="items-center gap-[12px]">
-            {loading && (
-              <View className="pt-[32px]">
-                <ActivityIndicator accessibilityLabel="Loading History" color={colors.accent} />
-              </View>
-            )}
-            {failed.length > 0 && (
-              <View className="pt-[20px]">
-                <FlowButton
-                  label="Retry loading History"
-                  variant="outline"
-                  onPress={() => void Promise.all(failed.map((query) => query.refetch()))}
-                />
-              </View>
-            )}
-            {!loading && failed.length === 0 && entries.length === 0 && (
-              <Text className="pt-[32px] font-app-body text-base text-secondary dark:text-secondary-dark">{emptyLabel}</Text>
-            )}
-          </View>
-        }
+        disabled={deleting}
+        onPress={() => router.push({ pathname: kind === "drive" ? "/drive" : "/refuel", params: { id: record.id } })}
+        onLongPress={requestDelete}
       />
-      <AddEntryButton />
-    </SafeAreaView>
+    );
+  }
+
+  return (
+    <ScreenList
+      key={vehicleId}
+      safeArea="sides"
+      data={groupByDay(entries)}
+      keyExtractor={(day) => day.key}
+      ListHeaderComponent={
+        <SegmentedControl options={filterOptions} value={filter} onChange={setFilter} accessibilityLabel="Filter History" />
+      }
+      renderItem={({ item: day }) => (
+        <Section heading={day.title} variant="group">
+          <Panel padding="list">
+            {day.data.map((entry, index) => renderEntry(entry, index < day.data.length - 1))}
+          </Panel>
+        </Section>
+      )}
+      ListFooterComponent={loading || failed.length > 0 || entries.length === 0 ? (
+        <Stack>
+          {loading && <LoadingIndicator accessibilityLabel="Loading History" />}
+          {failed.length > 0 && (
+            <Button
+              label="Retry loading History"
+              variant="secondary"
+              onPress={() => void Promise.all(failed.map((query) => query.refetch()))}
+            />
+          )}
+          {!loading && failed.length === 0 && entries.length === 0 && (
+            <Text variant="secondary" align="center">{emptyLabel}</Text>
+          )}
+        </Stack>
+      ) : undefined}
+    />
   );
 }
