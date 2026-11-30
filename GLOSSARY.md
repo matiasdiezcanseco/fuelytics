@@ -36,7 +36,7 @@ One purchase of fuel for a Vehicle. It records how much fuel was bought, the tot
 
 ## Cost per km
 
-Money spent on Refuels in a period ÷ distance of the Drives in that same period.
+Money spent on Refuels in a period ÷ distance of the Drives in that same period, per km. When the Display distance unit is miles it is shown as cost per mile.
 
 ## Period
 
