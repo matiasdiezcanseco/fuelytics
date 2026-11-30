@@ -1,16 +1,24 @@
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
 import { useRef, useState, type ComponentRef } from "react";
-import { Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { createStore, useStore } from "zustand";
+import { confirmEntryDeletion, DeleteEntryButton, EntryFormHeader, EntryLoadState } from "../components/entry-actions";
 import { EntryDateTime } from "../components/entry-date-time";
-import { EntryField, EntryMessage, EntryReading, EntryUnitToggle } from "../components/entry-fields";
+import {
+  EntryField,
+  EntryMessage,
+  EntryReading,
+  EntryUnitToggle,
+  formatDraftReading,
+  readDraftReading,
+} from "../components/entry-fields";
 import { FlowButton, LineIcon } from "../components/flow-controls";
 import { currencySymbol, formatRefuelPrice } from "../components/refuel-price";
 import type { Refuel } from "../db/refuel-repository";
-import { completeRefuel, parseDecimal, volumeFromLitres, type VolumeUnit } from "../domain";
+import { completeRefuel, refuelInputForEdit, volumeFromLitres, type VolumeUnit } from "../domain";
 import { useAppStore } from "../state/app-store";
-import { useCreateRefuel, useRefuelsQuery } from "../state/refuel-queries";
+import { useDeleteRefuel, useRefuelsQuery, useSaveRefuel } from "../state/refuel-queries";
 import { useAppTheme } from "../theme";
 
 type RefuelDraft = {
@@ -35,15 +43,11 @@ function formatReading(value: number) {
   return (value < 0.01 ? smallReadingFormat : readingFormat).format(value);
 }
 
-function readDecimal(value: string) {
-  return value.trim() === "" ? undefined : (parseDecimal(value) ?? NaN);
-}
-
-function recentPricePerGallon(refuels: readonly Refuel[], recordedAt: Date) {
+function recentPricePerGallon(refuels: readonly Refuel[], recordedAt: Date, editedId?: string) {
   // The repository supplies the Active Vehicle's Refuels newest first.
   const prices: number[] = [];
   for (const refuel of refuels) {
-    if (refuel.recordedAt > recordedAt) continue;
+    if (refuel.id === editedId || refuel.recordedAt > recordedAt) continue;
     prices.push(refuel.pricePerGallon);
     if (prices.length === 5) break;
   }
@@ -57,34 +61,56 @@ function recentPricePerGallon(refuels: readonly Refuel[], recordedAt: Date) {
 }
 
 export default function RefuelScreen() {
+  const { id } = useLocalSearchParams<{ id?: string }>();
+  const activeVehicleId = useAppStore((state) => state.activeVehicleId);
+  const refuels = useRefuelsQuery(activeVehicleId);
+  const original = refuels.data?.find((refuel) => refuel.id === id);
+  if (id !== undefined && !original) {
+    return (
+      <EntryLoadState
+        kind="refuel"
+        pending={activeVehicleId !== null && refuels.isPending}
+        retry={refuels.isError ? () => void refuels.refetch() : undefined}
+      />
+    );
+  }
+  return <RefuelForm key={original?.id} original={original} refuels={refuels.data ?? []} />;
+}
+
+function RefuelForm({ original, refuels }: { original?: Refuel; refuels: readonly Refuel[] }) {
   const router = useRouter();
+  const navigation = useNavigation();
   const { colors } = useAppTheme();
   const inputVolumeUnit = useAppStore((state) => state.inputUnits.volume);
   const currency = useAppStore((state) => state.currency);
-  const vehicleId = useAppStore((state) => state.activeVehicleId);
+  const activeVehicleId = useAppStore((state) => state.activeVehicleId);
+  const vehicleId = original?.vehicleId ?? activeVehicleId;
+  const [originalInput] = useState(() => original ? refuelInputForEdit(original, { volume: inputVolumeUnit }) : {});
   const [draftStore] = useState(() =>
     createStore<RefuelDraft>(() => ({
-      recordedAt: new Date(),
+      recordedAt: original?.recordedAt ?? new Date(),
       volumeUnit: inputVolumeUnit,
-      volume: "",
-      totalPrice: "",
-      pricePerGallon: "",
+      volume: formatDraftReading(originalInput.volume),
+      totalPrice: formatDraftReading(originalInput.totalPrice),
+      pricePerGallon: formatDraftReading(originalInput.pricePerGallon),
     })),
   );
   const draft = useStore(draftStore);
   const setDraft = draftStore.setState;
-  const refuels = useRefuelsQuery(vehicleId);
-  const save = useCreateRefuel();
-  const saving = useRef(false);
+  const initialDraft = draftStore.getInitialState();
+  const save = useSaveRefuel();
+  const remove = useDeleteRefuel();
+  const pending = save.isPending || remove.isPending;
+  const writing = useRef(false);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const [showErrors, setShowErrors] = useState(false);
 
-  const recentPrice = recentPricePerGallon(refuels.data ?? [], draft.recordedAt);
+  const recentPrice = recentPricePerGallon(refuels, draft.recordedAt, original?.id);
   const result = completeRefuel(
     {
-      volume: readDecimal(draft.volume),
-      totalPrice: readDecimal(draft.totalPrice),
-      pricePerGallon: readDecimal(draft.pricePerGallon),
+      volume: readDraftReading(draft.volume, draft.volumeUnit === initialDraft.volumeUnit ? originalInput.volume : undefined),
+      totalPrice: readDraftReading(draft.totalPrice, originalInput.totalPrice),
+      pricePerGallon: readDraftReading(draft.pricePerGallon, originalInput.pricePerGallon),
     },
     { volume: draft.volumeUnit },
     recentPrice,
@@ -98,13 +124,8 @@ export default function RefuelScreen() {
   const calculatedPrice = refuel?.calculatedField === "pricePerGallon" ? formatReading(refuel.pricePerGallon) : undefined;
   const prefix = currencySymbol(currency);
 
-  function close() {
-    if (router.canGoBack()) router.back();
-    else router.replace("/");
-  }
-
   function saveRefuel() {
-    if (saving.current) return;
+    if (writing.current) return;
     Keyboard.dismiss();
     if (!refuel || vehicleId === null) {
       setShowErrors(true);
@@ -112,37 +133,36 @@ export default function RefuelScreen() {
       return;
     }
 
-    saving.current = true;
+    writing.current = true;
     save.mutate(
-      { ...refuel, vehicleId, recordedAt: draft.recordedAt },
+      { ...refuel, id: original?.id, vehicleId, recordedAt: draft.recordedAt },
       {
         onSuccess: () => router.dismissTo("/history"),
         onSettled: () => {
-          saving.current = false;
+          writing.current = false;
         },
       },
     );
   }
 
+  function requestDelete() {
+    if (!original || writing.current) return;
+    confirmEntryDeletion("refuel", async () => {
+      if (writing.current) return;
+      writing.current = true;
+      try {
+        await remove.mutateAsync({ id: original.id, vehicleId: original.vehicleId });
+        if (navigation.isFocused()) router.dismissTo("/history");
+      } finally {
+        writing.current = false;
+      }
+    });
+  }
+
   return (
     <SafeAreaView className="flex-1 bg-background dark:bg-background-dark">
       <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        <View className="flex-row items-center justify-between gap-[8px] px-[20px] pt-[16px]">
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Close without saving"
-            accessibilityState={{ disabled: save.isPending }}
-            disabled={save.isPending}
-            onPress={close}
-            className="h-[44px] w-[44px] items-center justify-center rounded-full bg-surface dark:bg-surface-dark"
-          >
-            <LineIcon path="M6 6l12 12M18 6L6 18" color={colors.primary} size={18} strokeWidth={2} />
-          </Pressable>
-          <Text accessibilityRole="header" className="shrink text-center font-app-semibold text-[19px] text-primary dark:text-primary-dark">
-            New refuel
-          </Text>
-          <View className="w-[44px]" />
-        </View>
+        <EntryFormHeader title={original ? "Edit refuel" : "New refuel"} disabled={pending} />
 
         <ScrollView
           ref={scroll}
@@ -150,7 +170,7 @@ export default function RefuelScreen() {
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{ flexGrow: 1, gap: 24, paddingHorizontal: 20, paddingTop: 24, paddingBottom: 28 }}
         >
-          <EntryDateTime value={draft.recordedAt} onChange={(recordedAt) => setDraft({ recordedAt })} />
+          <EntryDateTime value={draft.recordedAt} onChange={(recordedAt) => setDraft({ recordedAt })} disabled={pending} />
 
           <View className="mt-[8px] gap-[18px] rounded-[18px] border border-border bg-panel px-[16px] pb-[18px] pt-[22px] dark:border-border-dark dark:bg-panel-dark">
             <Text accessibilityRole="header" className="absolute left-[16px] top-[-11px] bg-background px-[6px] font-app-semibold text-[15px] text-primary dark:bg-background-dark dark:text-primary-dark">
@@ -167,7 +187,7 @@ export default function RefuelScreen() {
                   label={`Fuel added, ${draft.volumeUnit}`}
                   value={draft.volume}
                   calculated={calculatedVolume}
-                  editable={!save.isPending}
+                  editable={!pending}
                   onChange={(volume) => setDraft({ volume })}
                 />
                 <EntryUnitToggle
@@ -175,7 +195,7 @@ export default function RefuelScreen() {
                   options={["gal", "L"]}
                   value={draft.volumeUnit}
                   onChange={(volumeUnit) => setDraft({ volumeUnit })}
-                  disabled={save.isPending}
+                  disabled={pending}
                 />
               </View>
             </EntryField>
@@ -186,7 +206,7 @@ export default function RefuelScreen() {
                 value={draft.totalPrice}
                 calculated={calculatedTotal}
                 prefix={prefix}
-                editable={!save.isPending}
+                editable={!pending}
                 onChange={(totalPrice) => setDraft({ totalPrice })}
               />
             </EntryField>
@@ -197,7 +217,7 @@ export default function RefuelScreen() {
                 value={draft.pricePerGallon}
                 calculated={calculatedPrice}
                 prefix={prefix}
-                editable={!save.isPending}
+                editable={!pending}
                 onChange={(pricePerGallon) => setDraft({ pricePerGallon })}
               />
               {warning && refuel && recentPrice !== undefined && (
@@ -216,7 +236,8 @@ export default function RefuelScreen() {
 
           <View className="mt-auto gap-[8px]">
             {save.isError && <EntryMessage message="Couldn’t save this Refuel. Try again." />}
-            <FlowButton label={save.isPending ? "Saving refuel…" : "Save refuel"} onPress={saveRefuel} disabled={save.isPending} />
+            <FlowButton label={save.isPending ? "Saving refuel…" : "Save refuel"} onPress={saveRefuel} disabled={pending} />
+            {original && <DeleteEntryButton kind="refuel" pending={remove.isPending} disabled={pending} onPress={requestDelete} />}
           </View>
         </ScrollView>
       </KeyboardAvoidingView>

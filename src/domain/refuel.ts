@@ -10,6 +10,14 @@ export type CompletedRefuel = {
   calculatedField: RefuelPurchaseField | null;
 };
 
+export function refuelInputForEdit(refuel: CompletedRefuel, units: Pick<Units, "volume">): RefuelInput {
+  return {
+    volume: refuel.calculatedField === "volume" ? undefined : volumeFromLitres(refuel.volumeLitres, units.volume),
+    totalPrice: refuel.calculatedField === "totalPrice" ? undefined : refuel.totalPrice,
+    pricePerGallon: refuel.calculatedField === "pricePerGallon" ? undefined : refuel.pricePerGallon,
+  };
+}
+
 function isPositive(value: number | undefined): value is number {
   return value !== undefined && Number.isFinite(value) && value > 0;
 }

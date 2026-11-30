@@ -1,15 +1,17 @@
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import { ActivityIndicator, Pressable, SectionList, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { AddEntryButton } from "../../components/add-entry-button";
 import { DriveHistoryRow } from "../../components/drive-history-row";
+import { confirmEntryDeletion } from "../../components/entry-actions";
 import { FlowButton } from "../../components/flow-controls";
 import { RefuelHistoryRow } from "../../components/refuel-history-row";
 import type { Drive } from "../../db/drive-repository";
 import type { Refuel } from "../../db/refuel-repository";
 import { useAppStore } from "../../state/app-store";
-import { useDrivesQuery } from "../../state/drive-queries";
-import { useRefuelsQuery } from "../../state/refuel-queries";
+import { useDeleteDrive, useDrivesQuery } from "../../state/drive-queries";
+import { useDeleteRefuel, useRefuelsQuery } from "../../state/refuel-queries";
 import { useAppTheme } from "../../theme";
 
 const filters = ["All", "Drives", "Refuels"] as const;
@@ -42,12 +44,15 @@ function groupByDay(entries: HistoryEntry[]): HistoryDay[] {
 }
 
 export default function HistoryScreen() {
+  const router = useRouter();
   const vehicleId = useAppStore((state) => state.activeVehicleId);
   const units = useAppStore((state) => state.displayUnits);
   const currency = useAppStore((state) => state.currency);
   const [filter, setFilter] = useState<(typeof filters)[number]>("All");
   const drives = useDrivesQuery(vehicleId);
   const refuels = useRefuelsQuery(vehicleId);
+  const deleteDrive = useDeleteDrive();
+  const deleteRefuel = useDeleteRefuel();
   const { colors } = useAppTheme();
   const queries = filter === "All" ? [drives, refuels] : [filter === "Drives" ? drives : refuels];
   const loading = vehicleId !== null && queries.some((query) => query.isPending);
@@ -105,11 +110,32 @@ export default function HistoryScreen() {
             {section.title}
           </Text>
         )}
-        renderItem={({ item }) =>
-          item.kind === "drive"
-            ? <DriveHistoryRow drive={item.record} units={units} />
-            : <RefuelHistoryRow refuel={item.record} volumeUnit={units.volume} currency={currency} />
-        }
+        renderItem={({ item }) => {
+          const { kind, record } = item;
+          const entry = { id: record.id, vehicleId: record.vehicleId };
+          const remove = kind === "drive" ? deleteDrive : deleteRefuel;
+          const deleting = remove.isPending && remove.variables?.id === record.id;
+          const requestDelete = () => confirmEntryDeletion(kind, () => remove.mutateAsync(entry));
+          return (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityHint={`Opens this ${kind} for editing`}
+              accessibilityState={{ disabled: deleting }}
+              accessibilityActions={[{ name: "delete", label: `Delete ${kind}` }]}
+              onAccessibilityAction={({ nativeEvent }) => {
+                if (!deleting && nativeEvent.actionName === "delete") requestDelete();
+              }}
+              disabled={deleting}
+              onPress={() => router.push({ pathname: kind === "drive" ? "/drive" : "/refuel", params: { id: record.id } })}
+              onLongPress={requestDelete}
+              className="active:opacity-80"
+            >
+              {kind === "drive"
+                ? <DriveHistoryRow drive={record} units={units} />
+                : <RefuelHistoryRow refuel={record} volumeUnit={units.volume} currency={currency} />}
+            </Pressable>
+          );
+        }}
         ListFooterComponent={
           <View className="items-center gap-[12px]">
             {loading && (

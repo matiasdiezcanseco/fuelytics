@@ -1,6 +1,22 @@
-import { completeRefuel, unitsForPreset } from "./index";
+import { completeRefuel, refuelInputForEdit, unitsForPreset } from "./index";
 
 const gallons = unitsForPreset("metric").inputUnits;
+
+test("editing a Refuel in Gallons recalculates its previously calculated total", () => {
+  const original = {
+    volumeLitres: 15.141647136,
+    totalPrice: 74,
+    pricePerGallon: 18.5,
+    calculatedField: "totalPrice",
+  } as const;
+  const edit = refuelInputForEdit(original, gallons);
+  expect(edit.volume).toBeCloseTo(4);
+  expect(completeRefuel({ ...edit, pricePerGallon: 20 }, gallons).refuel).toEqual({
+    ...original,
+    totalPrice: 80,
+    pricePerGallon: 20,
+  });
+});
 
 test("works out the price per Gallon from the pump volume and total", () => {
   expect(completeRefuel({ volume: 4, totalPrice: 74 }, gallons).refuel).toEqual({

@@ -10,7 +10,15 @@ const dateFormat = new Intl.DateTimeFormat(undefined, { month: "short", day: "nu
 const otherYearFormat = new Intl.DateTimeFormat(undefined, { year: "numeric", month: "short", day: "numeric" });
 const timeFormat = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
 
-export function EntryDateTime({ value, onChange }: { value: Date; onChange: (date: Date) => void }) {
+export function EntryDateTime({
+  value,
+  onChange,
+  disabled = false,
+}: {
+  value: Date;
+  onChange: (date: Date) => void;
+  disabled?: boolean;
+}) {
   const { colors, isDark } = useAppTheme();
   const [mode, setMode] = useState<PickerMode | null>(null);
   const now = new Date();
@@ -48,6 +56,8 @@ export function EntryDateTime({ value, onChange }: { value: Date; onChange: (dat
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`Date, ${dateLabel}`}
+          accessibilityState={{ disabled }}
+          disabled={disabled}
           onPress={() => openPicker("date")}
           className="min-h-[48px] flex-[3] flex-row items-center gap-[10px] rounded-[14px] border border-control-border bg-surface px-[12px] dark:border-control-border-dark dark:bg-surface-dark"
         >
@@ -57,6 +67,8 @@ export function EntryDateTime({ value, onChange }: { value: Date; onChange: (dat
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`Time, ${timeLabel}`}
+          accessibilityState={{ disabled }}
+          disabled={disabled}
           onPress={() => openPicker("time")}
           className="min-h-[48px] flex-[2] flex-row items-center gap-[10px] rounded-[14px] border border-control-border bg-surface px-[12px] dark:border-control-border-dark dark:bg-surface-dark"
         >
@@ -64,7 +76,7 @@ export function EntryDateTime({ value, onChange }: { value: Date; onChange: (dat
           <Text className="shrink font-app-medium text-base tabular-nums text-primary dark:text-primary-dark">{timeLabel}</Text>
         </Pressable>
       </View>
-      {Platform.OS === "ios" && mode && (
+      {Platform.OS === "ios" && mode && !disabled && (
         <>
           <DateTimePicker
             key={mode}

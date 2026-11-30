@@ -52,6 +52,14 @@ const buttonStyles = {
   accent: "bg-accent dark:bg-accent-dark",
   outline: "border border-control-border dark:border-control-border-dark",
   raised: "bg-raised dark:bg-raised-dark",
+  destructive: "border border-[#A82929] dark:border-[#FF9C9C]",
+};
+
+const buttonTextStyles: Record<keyof typeof buttonStyles, string> = {
+  accent: "font-app-semibold text-on-accent dark:text-on-accent-dark",
+  outline: "font-app-medium text-primary dark:text-primary-dark",
+  raised: "font-app-medium text-primary dark:text-primary-dark",
+  destructive: "font-app-semibold text-[#A82929] dark:text-[#FF9C9C]",
 };
 
 export function FlowButton({
@@ -78,13 +86,7 @@ export function FlowButton({
       } ${disabled ? "opacity-50" : "active:opacity-80"}`}
     >
       {icon}
-      <Text
-        className={`shrink text-center text-[17px] ${
-          variant === "accent"
-            ? "font-app-semibold text-on-accent dark:text-on-accent-dark"
-            : "font-app-medium text-primary dark:text-primary-dark"
-        }`}
-      >
+      <Text className={`shrink text-center text-[17px] ${buttonTextStyles[variant]}`}>
         {label}
       </Text>
     </Pressable>

@@ -1,6 +1,23 @@
-import { completeDrive, unitsForPreset } from "./index";
+import { completeDrive, driveInputForEdit, unitsForPreset } from "./index";
 
 const metric = unitsForPreset("metric").inputUnits;
+
+test("editing distance recalculates a Drive's previously calculated average speed", () => {
+  const original = {
+    distanceKm: 42,
+    durationMinutes: 60,
+    speedKmh: 42,
+    consumptionLitresPer100Km: 8,
+    acOn: false,
+    calculatedField: "speed",
+  } as const;
+  const edit = driveInputForEdit(original, metric);
+  expect(completeDrive({ ...edit, distance: 50 }, metric).drive).toEqual({
+    ...original,
+    distanceKm: 50,
+    speedKmh: 50,
+  });
+});
 
 test.each([
   [{ distance: 42, durationMinutes: 60 }, "speed"],
