@@ -8,6 +8,8 @@ export function createDatabase(sqlite: SQLiteDatabase) {
   return drizzle(sqlite, { schema });
 }
 
+export type Database = ReturnType<typeof createDatabase>;
+
 export async function initializeDatabase(sqlite: SQLiteDatabase) {
   await sqlite.execAsync("PRAGMA foreign_keys = ON;");
   await migrate(createDatabase(sqlite), migrations);

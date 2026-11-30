@@ -1,18 +1,21 @@
 import { createContext, useContext, useState, type PropsWithChildren } from "react";
 import { createStore, useStore, type StoreApi } from "zustand";
+import type { Settings } from "../db/app-repository";
 
-type AppState = {
-  activeVehicleId: string | null;
-  setActiveVehicleId: (id: string | null) => void;
+type AppState = Settings & {
+  applySettings: (settings: Settings) => void;
 };
 
 const AppStoreContext = createContext<StoreApi<AppState> | null>(null);
 
-export function AppStoreProvider({ children }: PropsWithChildren) {
+export function AppStoreProvider({
+  children,
+  initialSettings,
+}: PropsWithChildren<{ initialSettings: Settings }>) {
   const [store] = useState(() =>
     createStore<AppState>((set) => ({
-      activeVehicleId: null,
-      setActiveVehicleId: (id) => set({ activeVehicleId: id }),
+      ...initialSettings,
+      applySettings: (settings) => set(settings),
     })),
   );
 
@@ -26,6 +29,5 @@ export function useAppStore<T>(selector: (state: AppState) => T): T {
   if (!store) {
     throw new Error("useAppStore requires AppStoreProvider");
   }
-
   return useStore(store, selector);
 }
