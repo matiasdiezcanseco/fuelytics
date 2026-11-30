@@ -1,7 +1,6 @@
 import DateTimePicker, { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
 import { useState } from "react";
 import { Keyboard, Platform } from "react-native";
-import { useAppTheme } from "../theme";
 import { Button, ListRow, Panel, Stack } from "./ui";
 
 type PickerMode = "date" | "time";
@@ -19,7 +18,6 @@ export function EntryDateTime({
   onChange: (date: Date) => void;
   disabled?: boolean;
 }) {
-  const { isDark } = useAppTheme();
   const [mode, setMode] = useState<PickerMode | null>(null);
   const now = new Date();
   const dateLabel = value.toDateString() === now.toDateString()
@@ -78,7 +76,7 @@ export function EntryDateTime({
             value={value}
             mode={mode}
             display="spinner"
-            themeVariant={isDark ? "dark" : "light"}
+            themeVariant="dark"
             onValueChange={(_, selected) => applySelection(mode, selected)}
           />
           <Button label="Done" variant="secondary" onPress={() => setMode(null)} />

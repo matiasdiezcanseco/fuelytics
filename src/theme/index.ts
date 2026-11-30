@@ -1,13 +1,6 @@
 import tokens from "./tokens.json";
 
-const palette = tokens.colors;
-
-// Keep the old utility names available while the V1 screens migrate.
-const legacyColors = Object.fromEntries(
-  Object.entries(tokens.legacyColors).map(([alias, role]) => [alias, palette[role as keyof typeof palette]]),
-) as Record<keyof typeof tokens.legacyColors, string>;
-
-export const colors = { ...palette, ...legacyColors };
+export const colors = tokens.colors;
 export const fonts = tokens.fonts;
 
 export const tones = {
@@ -34,7 +27,3 @@ export const radius = {
   pill: 999,
   sheet: 28,
 } as const;
-
-export function useAppTheme() {
-  return { isDark: true, colors };
-}

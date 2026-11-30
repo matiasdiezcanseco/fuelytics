@@ -1,6 +1,7 @@
 module.exports = {
   testEnvironment: "node",
   testMatch: [
+    "<rootDir>/scripts/**/*.test.cjs",
     "<rootDir>/src/db/**/*.test.ts",
     "<rootDir>/src/domain/**/*.test.ts",
     "<rootDir>/src/navigation/**/*.test.ts",

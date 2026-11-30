@@ -14,6 +14,7 @@ and set up a USB-debugging device or an emulator.
 npm ci
 npm test -- --runInBand
 npx tsc --noEmit
+npm run check:ui
 ```
 
 Build and install the local development app with a connected device or running
@@ -27,6 +28,19 @@ For subsequent JavaScript changes, run `npm start` and open the installed
 development app. Re-run the Android build after changing native dependencies
 or configuration. To check the Android JavaScript bundle without a device,
 run `npx expo export --platform android`.
+
+## Design system
+
+Build screens and feature components with `src/components/ui`. Start with the
+[V2 design references](docs/design/README.md) and the
+[component guide](src/components/ui/README.md). To add a component, put it in
+`src/components/ui`, use the shared tokens in `src/theme`, export it from
+`src/components/ui/index.ts`, and add a usage example to the developer gallery
+at `fuelytics://ui-gallery`.
+
+`npm run check:ui` flags raw hex colours in screens and feature components.
+Use `Touchable` for press feedback. The check reserves React Native's
+`Pressable` for the `Touchable` implementation.
 
 ## Project layout
 

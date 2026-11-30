@@ -161,11 +161,10 @@ export function SegmentedControl<Value extends string>({
               (pressed || isDisabled) && styles.dimmed,
             ]}
           >
-            <View style={[styles.segmentPill, variant === "inline" && styles.inlineSegmentPill, checked && styles.checked]}>
-              <Text variant="secondary" align="center" tone={checked ? "inverse" : "secondary"} weight={checked ? "semibold" : "medium"}>
-                {option.label}
-              </Text>
-            </View>
+            {checked && <View style={[styles.segmentPill, variant === "inline" && styles.inlineSegmentPill]} />}
+            <Text variant="secondary" align="center" tone={checked ? "inverse" : "secondary"} weight={checked ? "semibold" : "medium"}>
+              {option.label}
+            </Text>
           </Touchable>
         );
       })}
@@ -253,18 +252,17 @@ const styles = StyleSheet.create({
     backgroundColor: colors.panel,
   },
   inlineSegments: { backgroundColor: colors.background, gap: 2, paddingHorizontal: 3, paddingVertical: 0 },
-  segment: { minHeight: space.touch, justifyContent: "center" },
+  segment: { minHeight: space.touch, justifyContent: "center", paddingHorizontal: 4, paddingVertical: 6 },
   equalSegment: { flex: 1 },
-  inlineSegment: { minWidth: space.touch },
+  inlineSegment: { minWidth: space.touch, paddingHorizontal: 16, paddingVertical: 7 },
   segmentPill: {
-    minHeight: 40,
+    ...StyleSheet.absoluteFill,
+    top: 2,
+    bottom: 2,
     borderRadius: radius.pill,
-    justifyContent: "center",
-    paddingHorizontal: 4,
-    paddingVertical: 4,
+    backgroundColor: colors.accent,
   },
-  inlineSegmentPill: { minHeight: 38, paddingHorizontal: 16 },
-  checked: { backgroundColor: colors.accent },
+  inlineSegmentPill: { top: 3, bottom: 3 },
   selection: {
     width: 22,
     height: 22,

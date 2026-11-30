@@ -1,5 +1,5 @@
 import type { ComponentRef, PropsWithChildren, ReactNode, Ref } from "react";
-import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, type FlatListProps } from "react-native";
+import { ActivityIndicator, FlatList, KeyboardAvoidingView, ScrollView, StyleSheet, View, type FlatListProps } from "react-native";
 import { SafeAreaView, type Edge } from "react-native-safe-area-context";
 import { colors, radius, space } from "../../theme";
 import { Text } from "./text";
@@ -61,6 +61,10 @@ export function LoadingIndicator({ accessibilityLabel }: { accessibilityLabel: s
   );
 }
 
+export function CenteredScreen({ children }: PropsWithChildren) {
+  return <SafeAreaView style={[styles.screen, styles.centeredScreen]}>{children}</SafeAreaView>;
+}
+
 export function Screen({
   children, header, footer, gap = "section", safeArea = "all", variant = "page", scrollRef, avoidKeyboard = false,
 }: PropsWithChildren<{
@@ -90,11 +94,11 @@ export function Screen({
     </>
   );
 
-  const keyboardAvoiding = avoidKeyboard || (variant === "form" && Platform.OS === "ios");
+  const keyboardAvoiding = avoidKeyboard || variant === "form";
   return (
     <SafeAreaView style={styles.screen} edges={screenEdges[safeArea]}>
       {keyboardAvoiding ? (
-        <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+        <KeyboardAvoidingView style={styles.fill} behavior="padding">
           {content}
         </KeyboardAvoidingView>
       ) : content}
@@ -179,6 +183,7 @@ const styles = StyleSheet.create({
   divider: { height: 1, backgroundColor: colors.border },
   loading: { paddingVertical: space.panel },
   screen: { flex: 1, backgroundColor: colors.background },
+  centeredScreen: { alignItems: "center", justifyContent: "center", gap: space.panel, paddingHorizontal: space.screen },
   screenHeader: { paddingHorizontal: space.screen, paddingTop: space.screen },
   screenContent: { paddingHorizontal: space.screen, paddingTop: 28, paddingBottom: space.screen },
   screenHeaderInset: { backgroundColor: colors.background, paddingHorizontal: space.screen, paddingTop: 28 },

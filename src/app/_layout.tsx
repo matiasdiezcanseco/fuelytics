@@ -1,4 +1,3 @@
-import "../../global.css";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Manrope_300Light } from "@expo-google-fonts/manrope/300Light";
 import { Manrope_400Regular } from "@expo-google-fonts/manrope/400Regular";
@@ -9,16 +8,14 @@ import { DarkTheme, Stack, ThemeProvider } from "expo-router";
 import { SQLiteProvider } from "expo-sqlite";
 import { StatusBar } from "expo-status-bar";
 import { Suspense, useState } from "react";
-import { ActivityIndicator, View } from "react-native";
-import { Button, Text } from "../components/ui";
+import { Button, CenteredScreen, LoadingIndicator, Text } from "../components/ui";
 import { initializeDatabase } from "../db/database";
 import { useSettingsQuery } from "../state/app-queries";
 import { AppStoreProvider, useAppStore } from "../state/app-store";
-import { fonts, useAppTheme } from "../theme";
+import { colors, fonts } from "../theme";
 
 export default function RootLayout() {
   const [queryClient] = useState(() => new QueryClient());
-  const { colors } = useAppTheme();
   const [fontsLoaded, fontError] = useFonts({
     [fonts.light]: Manrope_300Light,
     [fonts.body]: Manrope_400Regular,
@@ -57,9 +54,8 @@ export default function RootLayout() {
 }
 
 function OpeningApp({ retry }: { retry?: () => void }) {
-  const { colors } = useAppTheme();
   return (
-    <View className="flex-1 items-center justify-center gap-4 bg-background px-5 dark:bg-background-dark">
+    <CenteredScreen>
       {retry ? (
         <>
           <Text accessibilityRole="alert" align="center">
@@ -68,9 +64,9 @@ function OpeningApp({ retry }: { retry?: () => void }) {
           <Button label="Try again" variant="secondary" onPress={retry} />
         </>
       ) : (
-        <ActivityIndicator accessibilityLabel="Opening Fuelytics" color={colors.accent} />
+        <LoadingIndicator accessibilityLabel="Opening Fuelytics" />
       )}
-    </View>
+    </CenteredScreen>
   );
 }
 
