@@ -36,6 +36,7 @@ secondary, muted, inverse, good, ac, warning and error tones.
 | `SelectionIndicator` | Decorative circle with a check when `selected` is true. |
 | `InputRow` | `label` and either one `field` or a pair of `fields`. Optional `prefix` (currency), `unit` (UnitChip props), `calculated`, `calculatedHint`, `error`, `warning`, `disabled` and `divider`. Calculated input stays editable so the caller can let the user override it. |
 | `Banner` | `message`, optional `title` and `tone` (warning or error). |
+| `LoadingIndicator` | Themed spinner with a required `accessibilityLabel`. |
 
 An `InputField` takes controlled `value` and `onChangeText`, standard
 keyboard and focus props, optional `suffix` and `size` (short, regular,

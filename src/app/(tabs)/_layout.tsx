@@ -15,8 +15,6 @@ export default function TabLayout() {
     <Tabs tabBar={NavigatorTabBar} screenOptions={{ headerShown: false }}>
       <Tabs.Screen name="index" options={{
         title: tabs.index.label,
-        headerShown: true,
-        header: () => <ActiveVehicleHeader />,
       }} />
       <Tabs.Screen name="history" options={{
         title: tabs.history.label,

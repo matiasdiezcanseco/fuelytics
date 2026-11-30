@@ -7,6 +7,6 @@ export { Divider, Fill, Inline, Panel, Screen, Section, Stack } from "./layout";
 export { ListRow } from "./list-row";
 export { MetricTile, ProgressBar, RangeBar, StatusDot, ValueWithUnit, type StatusTone } from "./metrics";
 export { InputRow, type InputField } from "./input-row";
-export { Banner, BottomSheet, ScreenHeader } from "./surfaces";
+export { Banner, BottomSheet, LoadingIndicator, ScreenHeader } from "./surfaces";
 export { TabBar, type TabBarItem } from "./tab-bar";
 export { VehicleTrigger } from "./vehicle-trigger";

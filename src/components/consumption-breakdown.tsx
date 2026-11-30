@@ -1,24 +1,11 @@
-import { Text, View } from "react-native";
 import type { DrivingSummary, PeriodType, Units } from "../domain";
-import { useAppTheme } from "../theme";
-import { LineIcon } from "./flow-controls";
+import { Divider, Fill, Icon, Inline, ListRow, Panel, ProgressBar, Section, Stack, StatusDot, Text, ValueWithUnit } from "./ui";
 
 const readingFormat = new Intl.NumberFormat(undefined, {
   minimumFractionDigits: 1,
   maximumFractionDigits: 1,
 });
 const percentFormat = new Intl.NumberFormat(undefined, { style: "percent", maximumFractionDigits: 1 });
-const snowflake = "M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7";
-
-function DataBar({ value, scale, color }: { value: number | null; scale: number; color: string }) {
-  return (
-    <View className="h-[8px] flex-1 rounded-full bg-track dark:bg-track-dark">
-      {value !== null && (
-        <View className="h-full rounded-full" style={{ backgroundColor: color, width: `${value / scale * 100}%` }} />
-      )}
-    </View>
-  );
-}
 
 export function AcComparison({
   comparison,
@@ -29,13 +16,12 @@ export function AcComparison({
   unit: Units["consumption"];
   periodType: PeriodType;
 }) {
-  const { colors } = useAppTheme();
   const { on, off, relativeFuelUseChange } = comparison;
   const scale = Math.max(1, on.averageConsumption ?? 0, off.averageConsumption ?? 0) / 0.9;
   const rows = [
-    { label: "AC on", icon: snowflake, color: colors["ac-on"], ...on },
-    { label: "AC off", icon: `${snowflake}M3 3l18 18`, color: colors["strong-muted"], ...off },
-  ];
+    { label: "AC on", icon: "acOn", iconTone: "ac", barTone: "ac", ...on },
+    { label: "AC off", icon: "acOff", iconTone: "secondary", barTone: "muted", ...off },
+  ] as const;
   let comparisonText: string | null = null;
   if (relativeFuelUseChange !== null && on.averageConsumption !== null && off.averageConsumption !== null) {
     const metric = unit === "L/100 km";
@@ -53,39 +39,36 @@ export function AcComparison({
   }
 
   return (
-    <View className="gap-[14px]">
-      <Text accessibilityRole="header" className="font-app-semibold text-[18px] text-primary dark:text-primary-dark">AC on vs off</Text>
-      {rows.map(({ label, icon, color, averageConsumption, driveCount }) => (
-        <View key={label} className="gap-[6px]">
-          <View className="flex-row flex-wrap items-baseline justify-between gap-x-[8px]">
-            <View className="flex-row items-center gap-[8px]">
-              <LineIcon size={18} color={color} path={icon} />
-              <Text className="font-app-medium text-base text-primary dark:text-primary-dark">{label}</Text>
-              <Text className="font-app-body text-[14px] text-secondary dark:text-secondary-dark">
-                {driveCount === null ? "—" : `${driveCount.toLocaleString()} ${driveCount === 1 ? "drive" : "drives"}`}
-              </Text>
-            </View>
-            <View className="flex-row items-baseline gap-[4px]">
-              <Text
-                className="font-app-readout-semibold text-[20px] text-primary dark:text-primary-dark"
-                style={{ fontVariant: ["tabular-nums"] }}
-              >
-                {averageConsumption === null ? "—" : readingFormat.format(averageConsumption)}
-              </Text>
-              {averageConsumption !== null && (
-                <Text className="font-app-body text-[13px] text-secondary dark:text-secondary-dark">{unit}</Text>
-              )}
-            </View>
-          </View>
-          <View className="flex-row">
-            <DataBar value={averageConsumption} scale={scale} color={color} />
-          </View>
-        </View>
-      ))}
-      {comparisonText && (
-        <Text className="font-app-body text-[14px] leading-[20px] text-secondary dark:text-secondary-dark">{comparisonText}</Text>
-      )}
-    </View>
+    <Section heading="AC on vs off">
+      <Panel>
+        <Stack gap="panel">
+          {rows.map(({ label, icon, iconTone, barTone, averageConsumption, driveCount }) => (
+            <Stack key={label} gap="medium">
+              <Inline align="baseline" justify="between" wrap gap="small">
+                <Inline gap="small">
+                  <Icon name={icon} tone={iconTone} size={16} />
+                  <Text>{label}</Text>
+                  <Text variant="caption">
+                    {driveCount === null ? "—" : `${driveCount.toLocaleString()} ${driveCount === 1 ? "drive" : "drives"}`}
+                  </Text>
+                </Inline>
+                <ValueWithUnit
+                  value={averageConsumption === null ? "—" : readingFormat.format(averageConsumption)}
+                  unit={averageConsumption === null ? undefined : unit}
+                />
+              </Inline>
+              <ProgressBar fraction={(averageConsumption ?? 0) / scale} tone={barTone} />
+            </Stack>
+          ))}
+          {comparisonText && (
+            <Stack>
+              <Divider />
+              <Text variant="secondary">{comparisonText}</Text>
+            </Stack>
+          )}
+        </Stack>
+      </Panel>
+    </Section>
   );
 }
 
@@ -102,7 +85,6 @@ export function SpeedBands({
   bands: DrivingSummary["speedBands"];
   units: Units;
 }) {
-  const { colors } = useAppTheme();
   const scale = Math.max(1, ...bands.map((band) => band.averageConsumption ?? 0)) / 0.9;
   const readings = bands.flatMap(({ averageConsumption }) => averageConsumption === null ? [] : [averageConsumption]);
   const bestReading = units.consumption === "L/100 km" ? Math.min(...readings) : Math.max(...readings);
@@ -113,28 +95,33 @@ export function SpeedBands({
     : "";
 
   return (
-    <View className="gap-[14px]">
-      <Text accessibilityRole="header" className="font-app-semibold text-[18px] text-primary dark:text-primary-dark">By average speed</Text>
-      {bands.map(({ min, max, averageConsumption }) => {
-        const best = averageConsumption === bestReading;
-        return (
-          <View key={min ?? "under"} className="flex-row items-center gap-[12px]">
-            <Text className={`w-[96px] text-[15px] ${best ? "font-app-medium text-primary dark:text-primary-dark" : "font-app-body text-secondary dark:text-secondary-dark"}`}>
-              {speedBandLabel(min, max)}
-            </Text>
-            <DataBar value={averageConsumption} scale={scale} color={best ? colors.accent : colors["neutral-bar"]} />
-            <Text
-              className="min-w-[40px] text-right font-app-readout-semibold text-base"
-              style={{ color: best ? colors.accent : colors.primary, fontVariant: ["tabular-nums"] }}
-            >
-              {averageConsumption === null ? "—" : readingFormat.format(averageConsumption)}
-            </Text>
-          </View>
-        );
-      })}
-      <Text className="font-app-body text-[14px] leading-[20px] text-secondary dark:text-secondary-dark">
-        {units.speed}, consumption in {units.consumption}.{bestDescription}
-      </Text>
-    </View>
+    <Section heading="By average speed">
+      <Panel padding="list">
+        {bands.map(({ min, max, averageConsumption }, index) => {
+          const best = averageConsumption === bestReading;
+          return (
+            <ListRow
+              key={min ?? "under"}
+              variant="metric"
+              label={speedBandLabel(min, max)}
+              labelTone={best ? "primary" : "value"}
+              labelWeight={best ? "medium" : "regular"}
+              middle={<ProgressBar fraction={(averageConsumption ?? 0) / scale} tone={best ? "highlight" : "neutral"} />}
+              value={averageConsumption === null ? "—" : readingFormat.format(averageConsumption)}
+              status={best ? "good" : undefined}
+              divider={index < bands.length - 1}
+            />
+          );
+        })}
+      </Panel>
+      <Inline gap="small">
+        {bestDescription && <StatusDot />}
+        <Fill>
+          <Text variant="secondary">
+            {units.speed}, consumption in {units.consumption}.{bestDescription}
+          </Text>
+        </Fill>
+      </Inline>
+    </Section>
   );
 }
