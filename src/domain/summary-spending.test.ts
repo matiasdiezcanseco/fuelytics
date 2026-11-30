@@ -34,7 +34,7 @@ test("uses the selected week's purchases and Drive miles for cost per mile in US
   );
 
   expect(stats.spending).toMatchObject({ refuelCount: 1, totalSpent: 60, fuelBought: 2 });
-  expect(stats.spending.costPerDistanceUnit).toBeCloseTo(1.9312128);
+  expect(stats.spending.costPerDistanceUnit).toBeCloseTo(1.0203417);
   expect(stats.spending.averagePricePerGallon).toBeCloseTo(30);
 });
 
@@ -52,4 +52,15 @@ test("a Period with Drives and no Refuels has no spending figures", () => {
     averagePricePerGallon: null,
     costPerDistanceUnit: null,
   });
+});
+
+test("cost per km prices the fuel the Drives used, not the whole tank bought", () => {
+  const stats = summarize(
+    [{ recordedAt: anchorDate, distanceKm: 38.7, durationMinutes: 117, consumptionLitresPer100Km: 9.4 }],
+    [{ recordedAt: anchorDate, volumeLitres: 37.2, totalPrice: 188.68 }],
+    { periodType: "month", anchorDate, displayUnits },
+  );
+
+  // S/ 5.07 per litre × 9.4 L/100 km, not S/ 188.68 ÷ 38.7 km.
+  expect(stats.spending.costPerDistanceUnit).toBeCloseTo((188.68 / 37.2) * 0.094);
 });

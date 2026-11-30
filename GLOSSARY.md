@@ -36,7 +36,7 @@ One purchase of fuel for a Vehicle. It records how much fuel was bought, the tot
 
 ## Cost per km
 
-Money spent on Refuels in a period ÷ distance of the Drives in that same period, per km. When the Display distance unit is miles it is shown as cost per mile.
+The cost of the fuel the Drives in a period burned, per km: the average price per litre of the Refuels in that period × the fuel used ÷ the distance driven. It needs at least one Refuel in the period for a price. It does not divide total spending by distance, because a full tank bought in one period is mostly driven in later ones. When the Display distance unit is miles it is shown as cost per mile.
 
 ## Period
 
