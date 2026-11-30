@@ -1,10 +1,9 @@
 import { and, desc, eq, sql } from "drizzle-orm";
-import type { CompletedDrive } from "../domain";
+import type { Drive } from "../domain";
 import type { Database } from "./database";
 import { drives, vehicles } from "./schema";
 
-export type Drive = typeof drives.$inferSelect;
-export type NewDrive = CompletedDrive & Pick<Drive, "vehicleId" | "recordedAt">;
+export type NewDrive = Omit<Drive, "id" | "createdAt" | "updatedAt">;
 
 export function listDrives(db: Database, vehicleId: string) {
   return db

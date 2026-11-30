@@ -1,7 +1,5 @@
 import { Text, View } from "react-native";
-import type { Settings } from "../db/app-repository";
-import type { Refuel } from "../db/refuel-repository";
-import { volumeFromLitres } from "../domain";
+import { volumeFromLitres, type Refuel, type Settings } from "../domain";
 import { useAppTheme } from "../theme";
 import { LineIcon } from "./flow-controls";
 import { formatRefuelPrice } from "./refuel-price";

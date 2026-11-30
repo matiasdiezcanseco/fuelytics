@@ -2,15 +2,13 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { getDocumentAsync } from "expo-document-picker";
 import { File, Paths } from "expo-file-system";
 import { isAvailableAsync, shareAsync } from "expo-sharing";
-import { useSQLiteContext } from "expo-sqlite";
 import {
   countBackupRecords,
   readBackupData,
   replaceBackupData,
-  type BackupCounts,
 } from "../db/backup-repository";
-import { createDatabase } from "../db/database";
-import { parseBackup, serializeBackup } from "../domain";
+import { useDatabase } from "../db/database";
+import { parseBackup, serializeBackup, type BackupCounts } from "../domain";
 import { useAppStore } from "./app-store";
 
 const jsonMimeType = "application/json";
@@ -23,7 +21,7 @@ function backupFilename(date: Date) {
 }
 
 export function useExportBackup() {
-  const db = createDatabase(useSQLiteContext());
+  const db = useDatabase();
 
   return useMutation({
     mutationFn: async () => {
@@ -67,7 +65,7 @@ async function pickBackupContents() {
 }
 
 export function useImportBackup() {
-  const db = createDatabase(useSQLiteContext());
+  const db = useDatabase();
   const queryClient = useQueryClient();
   const applySettings = useAppStore((state) => state.applySettings);
 

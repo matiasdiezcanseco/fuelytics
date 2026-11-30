@@ -1,4 +1,4 @@
-import type { Settings } from "../db/app-repository";
+import type { Settings } from "../domain";
 
 const priceFormat = new Intl.NumberFormat(undefined, {
   minimumFractionDigits: 2,

@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { ActivityIndicator, Modal, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { VehicleEntryCountsChangedError, type Vehicle } from "../db/vehicle-repository";
+import { VehicleEntryCountsChangedError, type Vehicle } from "../domain";
 import { useDeleteVehicle, useVehicleEntryCountsQuery } from "../state/app-queries";
 import { useAppTheme } from "../theme";
 import { EntryMessage } from "./entry-fields";

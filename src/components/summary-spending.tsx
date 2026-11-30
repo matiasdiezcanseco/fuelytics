@@ -1,6 +1,5 @@
 import { Text, View } from "react-native";
-import type { Settings } from "../db/app-repository";
-import type { SpendingSummary, Units } from "../domain";
+import type { Settings, SpendingSummary, Units } from "../domain";
 import { formatRefuelPrice } from "./refuel-price";
 import { SummaryReadout } from "./summary-readout";
 

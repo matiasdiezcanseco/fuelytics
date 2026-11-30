@@ -1,5 +1,5 @@
 import { Alert, Pressable, Text, View } from "react-native";
-import type { BackupCounts } from "../db/backup-repository";
+import type { BackupCounts } from "../domain";
 import { useExportBackup, useImportBackup } from "../state/backup-queries";
 import { useAppTheme } from "../theme";
 import { LineIcon } from "./flow-controls";

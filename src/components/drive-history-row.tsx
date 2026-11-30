@@ -1,7 +1,6 @@
 import { Text, View } from "react-native";
 import Svg, { Circle, Path } from "react-native-svg";
-import type { Drive } from "../db/drive-repository";
-import { consumptionFromLitresPer100Km, distanceFromKm, type Units } from "../domain";
+import { consumptionFromLitresPer100Km, distanceFromKm, type Drive, type Units } from "../domain";
 import { useAppTheme } from "../theme";
 import { LineIcon } from "./flow-controls";
 

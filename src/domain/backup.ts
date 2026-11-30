@@ -1,37 +1,17 @@
-import type { CompletedDrive } from "./drive";
-import type { CompletedRefuel } from "./refuel";
-import type { UnitPreferences, Units } from "./units";
-
-type BackupVehicle = {
-  id: string;
-  name: string;
-  make: string | null;
-  model: string | null;
-  year: number | null;
-  plate: string | null;
-  archived: boolean;
-  createdAt: Date;
-};
-
-type BackupEntry = {
-  id: string;
-  vehicleId: string;
-  recordedAt: Date;
-  createdAt: Date;
-  updatedAt: Date;
-};
-
-type BackupSettings = UnitPreferences & {
-  currency: "PEN" | "USD";
-  activeVehicleId: string | null;
-};
+import type { Drive } from "./drive";
+import type { Refuel } from "./refuel";
+import type { Settings } from "./settings";
+import type { Units } from "./units";
+import type { Vehicle } from "./vehicle";
 
 export type BackupData = {
-  vehicles: BackupVehicle[];
-  drives: (BackupEntry & CompletedDrive)[];
-  refuels: (BackupEntry & CompletedRefuel)[];
-  settings: BackupSettings;
+  vehicles: Vehicle[];
+  drives: Drive[];
+  refuels: Refuel[];
+  settings: Settings;
 };
+
+export type BackupCounts = Record<"vehicles" | "drives" | "refuels", number>;
 
 const VERSION = 1;
 type Backup = BackupData & { version: typeof VERSION; exportedAt: Date };
@@ -72,7 +52,7 @@ const isPositive: Check<number> = (value): value is number =>
 const isInteger: Check<number> = (value): value is number => Number.isSafeInteger(value);
 const isDate: Check<Date> = (value): value is Date => value instanceof Date;
 
-const isVehicle = recordOf<BackupVehicle>({
+const isVehicle = recordOf<Vehicle>({
   id: isNonBlank,
   name: isNonBlank,
   make: nullable(isString),
@@ -91,7 +71,7 @@ const entryFields = {
   updatedAt: isDate,
 };
 
-const isDrive = recordOf<BackupEntry & CompletedDrive>({
+const isDrive = recordOf<Drive>({
   ...entryFields,
   distanceKm: isPositive,
   durationMinutes: isPositive,
@@ -101,7 +81,7 @@ const isDrive = recordOf<BackupEntry & CompletedDrive>({
   calculatedField: nullable(oneOf("distance", "duration", "speed")),
 });
 
-const isRefuel = recordOf<BackupEntry & CompletedRefuel>({
+const isRefuel = recordOf<Refuel>({
   ...entryFields,
   volumeLitres: isPositive,
   totalPrice: isPositive,
@@ -122,7 +102,7 @@ const isBackup = recordOf<Backup>({
   vehicles: arrayOf(isVehicle),
   drives: arrayOf(isDrive),
   refuels: arrayOf(isRefuel),
-  settings: recordOf<BackupSettings>({
+  settings: recordOf<Settings>({
     displayUnits: isUnits,
     inputUnits: isUnits,
     currency: oneOf("PEN", "USD"),

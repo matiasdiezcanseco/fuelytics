@@ -9,6 +9,7 @@ export function parseDecimal(input: string): number | null {
 }
 
 export * from "./units";
+export * from "./settings";
 export * from "./drive";
 export * from "./summary";
 export * from "./refuel";

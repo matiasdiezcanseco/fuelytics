@@ -13,8 +13,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Circle, Path } from "react-native-svg";
 import { FlowButton, LineIcon, SelectionMark } from "../components/flow-controls";
-import type { SetupInput } from "../db/app-repository";
-import type { UnitPreset } from "../domain";
+import type { SetupInput, UnitPreset } from "../domain";
 import { useCompleteSetup } from "../state/app-queries";
 import { useAppStore } from "../state/app-store";
 import { useAppTheme } from "../theme";

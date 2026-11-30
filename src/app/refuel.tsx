@@ -15,8 +15,7 @@ import {
 } from "../components/entry-fields";
 import { FlowButton, LineIcon } from "../components/flow-controls";
 import { currencySymbol, formatRefuelPrice } from "../components/refuel-price";
-import type { Refuel } from "../db/refuel-repository";
-import { completeRefuel, refuelInputForEdit, volumeFromLitres, type VolumeUnit } from "../domain";
+import { completeRefuel, refuelInputForEdit, volumeFromLitres, type VolumeUnit, type Refuel } from "../domain";
 import { useAppStore } from "../state/app-store";
 import { useDeleteRefuel, useRefuelsQuery, useSaveRefuel } from "../state/refuel-queries";
 import { useAppTheme } from "../theme";

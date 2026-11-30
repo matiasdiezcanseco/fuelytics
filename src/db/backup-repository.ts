@@ -1,5 +1,5 @@
 import { count } from "drizzle-orm";
-import type { BackupData } from "../domain";
+import type { BackupCounts, BackupData } from "../domain";
 import { listVehicles, loadSettings } from "./app-repository";
 import type { Database } from "./database";
 import { drives, refuels, settings, vehicles } from "./schema";
@@ -13,15 +13,13 @@ export function readBackupData(db: Database): BackupData {
   }));
 }
 
-export function countBackupRecords(db: Database) {
+export function countBackupRecords(db: Database): BackupCounts {
   return db.transaction((tx) => ({
     vehicles: tx.select({ total: count() }).from(vehicles).get()?.total ?? 0,
     drives: tx.select({ total: count() }).from(drives).get()?.total ?? 0,
     refuels: tx.select({ total: count() }).from(refuels).get()?.total ?? 0,
   }));
 }
-
-export type BackupCounts = ReturnType<typeof countBackupRecords>;
 
 function* recordBatches<T>(records: T[]) {
   // Keep each insert below SQLite's bind parameter limit for wide records.

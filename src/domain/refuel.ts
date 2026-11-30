@@ -1,3 +1,4 @@
+import type { RecordedEntry } from "./recorded-entry";
 import { volumeFromLitres, volumeToLitres, type Units } from "./units";
 
 export type RefuelPurchaseField = "volume" | "totalPrice" | "pricePerGallon";
@@ -9,6 +10,8 @@ export type CompletedRefuel = {
   pricePerGallon: number;
   calculatedField: RefuelPurchaseField | null;
 };
+
+export type Refuel = CompletedRefuel & RecordedEntry;
 
 export function refuelInputForEdit(refuel: CompletedRefuel, units: Pick<Units, "volume">): RefuelInput {
   return {

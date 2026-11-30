@@ -1,3 +1,4 @@
+import type { RecordedEntry } from "./recorded-entry";
 import {
   consumptionFromLitresPer100Km,
   consumptionToLitresPer100Km,
@@ -29,6 +30,8 @@ export type CompletedDrive = DriveTrip & {
   acOn: boolean;
   calculatedField: DriveTripField | null;
 };
+
+export type Drive = CompletedDrive & RecordedEntry;
 
 type DriveErrorField = DriveTripField | "trip" | "consumption" | "acOn";
 

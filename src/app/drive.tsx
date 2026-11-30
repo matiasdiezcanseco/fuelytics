@@ -22,13 +22,13 @@ import {
 } from "../components/entry-fields";
 import { EntryDateTime } from "../components/entry-date-time";
 import { FlowButton, LineIcon } from "../components/flow-controls";
-import type { Drive } from "../db/drive-repository";
 import {
   completeDrive,
   distanceFromKm,
   driveInputForEdit,
   speedFromKmh,
   volumeFromLitres,
+  type Drive,
   type Units,
 } from "../domain";
 import { useAppStore } from "../state/app-store";

@@ -6,8 +6,7 @@ import { createStore, useStore } from "zustand";
 import { EntryField, EntryMessage } from "../components/entry-fields";
 import { FlowButton } from "../components/flow-controls";
 import { VehicleDeleteDialog } from "../components/vehicle-delete-dialog";
-import type { Vehicle } from "../db/vehicle-repository";
-import { completeVehicleDetails, type VehicleDraft } from "../domain";
+import { completeVehicleDetails, type Vehicle, type VehicleDraft } from "../domain";
 import { useSaveVehicle, useSetVehicleArchived, useVehiclesQuery } from "../state/app-queries";
 import { useAppTheme } from "../theme";
 

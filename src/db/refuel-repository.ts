@@ -1,10 +1,9 @@
 import { and, desc, eq, sql } from "drizzle-orm";
-import type { CompletedRefuel } from "../domain";
+import type { Refuel } from "../domain";
 import type { Database } from "./database";
 import { refuels, vehicles } from "./schema";
 
-export type Refuel = typeof refuels.$inferSelect;
-export type NewRefuel = CompletedRefuel & Pick<Refuel, "vehicleId" | "recordedAt">;
+export type NewRefuel = Omit<Refuel, "id" | "createdAt" | "updatedAt">;
 
 export function listRefuels(db: Database, vehicleId: string) {
   return db
