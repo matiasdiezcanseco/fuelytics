@@ -4,15 +4,35 @@ import { Manrope_400Regular } from "@expo-google-fonts/manrope/400Regular";
 import { Manrope_500Medium } from "@expo-google-fonts/manrope/500Medium";
 import { Manrope_600SemiBold } from "@expo-google-fonts/manrope/600SemiBold";
 import { useFonts } from "expo-font";
-import { DarkTheme, Stack, ThemeProvider } from "expo-router";
+import {
+  DarkTheme,
+  ErrorBoundary as RouterErrorBoundary,
+  type ErrorBoundaryProps,
+  Stack,
+  ThemeProvider,
+} from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
 import { SQLiteProvider } from "expo-sqlite";
 import { StatusBar } from "expo-status-bar";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { Button, CenteredScreen, LoadingIndicator, Text } from "../components/ui";
 import { initializeDatabase } from "../db/database";
 import { useSettingsQuery } from "../state/app-queries";
 import { AppStoreProvider, useAppStore } from "../state/app-store";
 import { colors, fonts } from "../theme";
+
+// Keep the native splash up while the database, fonts and settings load,
+// instead of showing the in-app loading spinner.
+void SplashScreen.preventAutoHideAsync();
+
+// An uncaught error (e.g. opening the database) must not stay hidden behind the splash.
+export function ErrorBoundary(props: ErrorBoundaryProps) {
+  useEffect(() => {
+    SplashScreen.hide();
+  }, []);
+
+  return <RouterErrorBoundary {...props} />;
+}
 
 export default function RootLayout() {
   const [queryClient] = useState(() => new QueryClient());
@@ -54,6 +74,10 @@ export default function RootLayout() {
 }
 
 function OpeningApp({ retry }: { retry?: () => void }) {
+  useEffect(() => {
+    if (retry) SplashScreen.hide();
+  }, [retry]);
+
   return (
     <CenteredScreen>
       {retry ? (
@@ -85,6 +109,10 @@ function AppNavigation() {
 
 function AppStack() {
   const hasActiveVehicle = useAppStore((state) => state.activeVehicleId !== null);
+
+  useEffect(() => {
+    SplashScreen.hide();
+  }, []);
 
   return (
     <Stack screenOptions={{ headerTitleStyle: { fontFamily: fonts.semibold } }}>
