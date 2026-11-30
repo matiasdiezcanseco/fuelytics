@@ -7,8 +7,8 @@ import { Text, type TextTone } from "./text";
 
 export function ListRow({
   label, detail, detailIcon, value, valueDetail, icon, iconTone = "secondary", labelTone,
-  labelWeight, chevron, status, middle, trailing, onPress, onLongPress, disabled, selected,
-  divider = false, variant = "default", accessibilityLabel,
+  labelWeight, chevron, status, middle, trailing, onPress, onLongPress, disabled, selected, busy,
+  divider = false, variant = "default", accessibilityLabel, accessibilityHint, accessibilityValue,
 }: {
   label: string;
   detail?: string;
@@ -26,10 +26,13 @@ export function ListRow({
   onPress?: () => void;
   onLongPress?: () => void;
   disabled?: boolean;
+  busy?: boolean;
   selected?: boolean;
   divider?: boolean;
   variant?: "default" | "record" | "choice" | "metric" | "outline";
   accessibilityLabel?: string;
+  accessibilityHint?: string;
+  accessibilityValue?: string;
 }) {
   const content = (
     <>
@@ -85,7 +88,9 @@ export function ListRow({
     <Pressable
       accessibilityRole={selected === undefined ? "button" : "radio"}
       accessibilityLabel={accessibilityLabel}
-      accessibilityState={{ checked: selected, disabled }}
+      accessibilityHint={accessibilityHint}
+      accessibilityValue={accessibilityValue === undefined ? undefined : { text: accessibilityValue }}
+      accessibilityState={{ checked: selected, disabled, busy }}
       disabled={disabled}
       onPress={onPress}
       onLongPress={onLongPress}

@@ -1,11 +1,7 @@
-import { Alert, Pressable, Text, View } from "react-native";
+import { Alert } from "react-native";
 import type { BackupCounts } from "../domain";
 import { useExportBackup, useImportBackup } from "../state/backup-queries";
-import { useAppTheme } from "../theme";
-import { LineIcon } from "./flow-controls";
-import { SettingsPanel, SettingsSection } from "./settings-section";
-
-const tray = "M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6";
+import { ListRow, Panel, Section } from "./ui";
 
 function confirmImport(counts: BackupCounts) {
   const records = [
@@ -36,14 +32,15 @@ export function BackupSection() {
   const busy = exportBackup.isPending || importBackup.isPending;
 
   return (
-    <SettingsSection
-      title="Backup"
-      description="Your data lives only on this phone. Export a backup to keep a copy or move to a new phone."
-    >
-      <SettingsPanel>
-        <BackupAction
+    <Section heading="Backup" description="Your data lives only on this phone.">
+      <Panel padding="list">
+        <ListRow
           label="Export backup"
-          path={`M12 15V3M7 8l5-5 5 5 ${tray}`}
+          accessibilityLabel="Export backup"
+          detail="Save a copy or move to a new phone"
+          accessibilityHint="Save a copy or move to a new phone"
+          icon="export"
+          iconTone="value"
           busy={exportBackup.isPending}
           disabled={busy}
           divider
@@ -51,10 +48,13 @@ export function BackupSection() {
             onError: (error) => Alert.alert("Couldn’t export backup", error.message),
           })}
         />
-        <BackupAction
+        <ListRow
           label="Import backup"
+          accessibilityLabel="Import backup"
           detail="Replaces all data on this phone"
-          path={`M12 3v12M7 10l5 5 5-5 ${tray}`}
+          accessibilityHint="Replaces all data on this phone"
+          icon="import"
+          iconTone="value"
           busy={importBackup.isPending}
           disabled={busy}
           onPress={() => importBackup.mutate(confirmImport, {
@@ -64,47 +64,7 @@ export function BackupSection() {
             onError: (error) => Alert.alert("Couldn’t import backup", error.message),
           })}
         />
-      </SettingsPanel>
-    </SettingsSection>
-  );
-}
-
-function BackupAction({
-  label, detail, path, busy, disabled, divider, onPress,
-}: {
-  label: string;
-  detail?: string;
-  path: string;
-  busy: boolean;
-  disabled: boolean;
-  divider?: boolean;
-  onPress: () => void;
-}) {
-  const { colors } = useAppTheme();
-
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityHint={detail}
-      accessibilityState={{ busy, disabled }}
-      disabled={disabled}
-      onPress={onPress}
-      className={`min-h-[64px] flex-row items-center gap-[14px] px-[16px] py-[8px] active:bg-raised dark:active:bg-raised-dark ${
-        divider ? "border-b border-border dark:border-border-dark" : ""
-      }`}
-    >
-      <LineIcon size={22} color={colors["strong-muted"]} path={path} />
-      <View className="flex-1">
-        <Text className="font-app-medium text-[16px] text-primary dark:text-primary-dark">
-          {label}
-        </Text>
-        {detail && (
-          <Text className="font-app-body text-[14px] text-secondary dark:text-secondary-dark">
-            {detail}
-          </Text>
-        )}
-      </View>
-    </Pressable>
+      </Panel>
+    </Section>
   );
 }

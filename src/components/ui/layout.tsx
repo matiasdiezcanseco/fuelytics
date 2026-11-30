@@ -1,5 +1,5 @@
-import type { PropsWithChildren, ReactNode } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import type { ComponentRef, PropsWithChildren, ReactNode, Ref } from "react";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView, type Edge } from "react-native-safe-area-context";
 import { colors, radius, space } from "../../theme";
 import { Text } from "./text";
@@ -46,13 +46,23 @@ export function Divider() {
   return <View style={styles.divider} />;
 }
 
+export function LoadingIndicator({ accessibilityLabel }: { accessibilityLabel: string }) {
+  return (
+    <View style={styles.loading}>
+      <ActivityIndicator accessibilityLabel={accessibilityLabel} color={colors.accent} />
+    </View>
+  );
+}
+
 export function Screen({
-  children, footer, gap = "section", safeArea = "all", variant = "page",
+  children, footer, gap = "section", safeArea = "all", variant = "page", scrollRef, avoidKeyboard = false,
 }: PropsWithChildren<{
   footer?: ReactNode;
   gap?: Gap;
   safeArea?: "all" | "tab" | "sides";
   variant?: "page" | "form";
+  scrollRef?: Ref<ComponentRef<typeof ScrollView>>;
+  avoidKeyboard?: boolean;
 }>) {
   const edges: Record<typeof safeArea, Edge[]> = {
     all: ["top", "left", "bottom", "right"],
@@ -60,9 +70,10 @@ export function Screen({
     sides: ["left", "right"],
   };
 
-  return (
-    <SafeAreaView style={styles.screen} edges={edges[safeArea]}>
+  const content = (
+    <>
       <ScrollView
+        ref={scrollRef}
         contentContainerStyle={[
           styles.screenContent,
           { gap: gaps[gap] },
@@ -73,6 +84,16 @@ export function Screen({
         {children}
       </ScrollView>
       {footer && <View style={styles.footer}>{footer}</View>}
+    </>
+  );
+
+  return (
+    <SafeAreaView style={styles.screen} edges={edges[safeArea]}>
+      {avoidKeyboard ? (
+        <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+          {content}
+        </KeyboardAvoidingView>
+      ) : content}
     </SafeAreaView>
   );
 }
@@ -84,17 +105,21 @@ const panelVariants = {
   outline: { borderWidth: 1, borderColor: colors.border },
 } as const;
 
-export function Panel({ children, variant = "default", padding = "all" }: PropsWithChildren<{
+export function Panel({ children, variant = "default", padding = "all", accessibilityRole }: PropsWithChildren<{
   variant?: keyof typeof panelVariants;
   padding?: "all" | "list" | "none";
+  accessibilityRole?: "radiogroup";
 }>) {
   return (
-    <View style={[
-      styles.panel,
-      panelVariants[variant],
-      padding !== "none" && styles.panelHorizontal,
-      padding === "all" && styles.panelVertical,
-    ]}>
+    <View
+      accessibilityRole={accessibilityRole}
+      style={[
+        styles.panel,
+        panelVariants[variant],
+        padding !== "none" && styles.panelHorizontal,
+        padding === "all" && styles.panelVertical,
+      ]}
+    >
       {children}
     </View>
   );
@@ -122,6 +147,7 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   inline: { flexDirection: "row" },
   divider: { height: 1, backgroundColor: colors.border },
+  loading: { paddingVertical: space.panel },
   screen: { flex: 1, backgroundColor: colors.background },
   screenContent: { paddingHorizontal: space.screen, paddingTop: 28, paddingBottom: space.screen },
   formContent: { paddingTop: space.screen },
