@@ -13,12 +13,13 @@ import { useAppStore } from "../state/app-store";
 import { useAppTheme } from "../theme";
 import { BottomSheet } from "./bottom-sheet";
 import { FlowButton, LineIcon, SelectionMark } from "./flow-controls";
+import { VehicleTrigger } from "./ui";
 
 const carPath =
   "M5 16h14M3 16v-3.5L5.2 7.6A2 2 0 0 1 7 6.4h10a2 2 0 0 1 1.8 1.2L21 12.5V16M3 12.5h18" +
   "M5.4 17a1.6 1.6 0 1 0 3.2 0 1.6 1.6 0 1 0-3.2 0M15.4 17a1.6 1.6 0 1 0 3.2 0 1.6 1.6 0 1 0-3.2 0";
 
-export function ActiveVehicleHeader({ title }: { title?: string }) {
+export function ActiveVehicleHeader({ title, detail }: { title?: string; detail?: string }) {
   const [visible, setVisible] = useState(false);
   const vehicles = useVehiclesQuery();
   const selection = useSelectActiveVehicle();
@@ -34,37 +35,52 @@ export function ActiveVehicleHeader({ title }: { title?: string }) {
     if (!selection.isPending) setVisible(false);
   }
 
+  function openSheet() {
+    selection.reset();
+    setVisible(true);
+  }
+
+  const triggerLabel = activeVehicle ? `Change Active Vehicle, ${activeVehicle.name}` : "Choose Active Vehicle";
+  const vehicleName = activeVehicle?.name ?? "Choose vehicle";
+
   return (
-    <SafeAreaView
-      edges={["top", "left", "right"]}
-      style={{ backgroundColor: colors.background }}
-    >
-      <View className="flex-row items-center justify-between gap-[12px] px-[20px] pt-[16px]">
-        {title && (
-          <Text accessibilityRole="header" className="font-app-semibold text-[28px] text-primary dark:text-primary-dark">
-            {title}
-          </Text>
-        )}
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={activeVehicle ? `Change Active Vehicle, ${activeVehicle.name}` : "Choose Active Vehicle"}
-          accessibilityState={{ expanded: visible }}
-          onPress={() => {
-            selection.reset();
-            setVisible(true);
-          }}
-          className="min-h-[44px] shrink flex-row items-center gap-[10px] rounded-full border border-control-border bg-surface py-[8px] pl-[10px] pr-[14px] dark:border-control-border-dark dark:bg-surface-dark"
+    <>
+      {title ? (
+        <SafeAreaView
+          edges={["top", "left", "right"]}
+          style={{ backgroundColor: colors.background }}
         >
-          <LineIcon size={22} color={colors.accent} path={carPath} />
-          <Text
-            className="shrink font-app-semibold text-[17px] text-primary dark:text-primary-dark"
-            numberOfLines={1}
-          >
-            {activeVehicle?.name ?? "Choose vehicle"}
-          </Text>
-          <LineIcon size={16} color={colors.secondary} path="m6 9 6 6 6-6" />
-        </Pressable>
-      </View>
+          <View className="flex-row items-center justify-between gap-[12px] px-[20px] pt-[16px]">
+            <Text accessibilityRole="header" className="font-app-semibold text-[28px] text-primary dark:text-primary-dark">
+              {title}
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={triggerLabel}
+              accessibilityState={{ expanded: visible }}
+              onPress={openSheet}
+              className="min-h-[44px] shrink flex-row items-center gap-[10px] rounded-full border border-control-border bg-surface py-[8px] pl-[10px] pr-[14px] dark:border-control-border-dark dark:bg-surface-dark"
+            >
+              <LineIcon size={22} color={colors.accent} path={carPath} />
+              <Text
+                className="shrink font-app-semibold text-[17px] text-primary dark:text-primary-dark"
+                numberOfLines={1}
+              >
+                {vehicleName}
+              </Text>
+              <LineIcon size={16} color={colors.secondary} path="m6 9 6 6 6-6" />
+            </Pressable>
+          </View>
+        </SafeAreaView>
+      ) : (
+        <VehicleTrigger
+          name={vehicleName}
+          detail={detail}
+          expanded={visible}
+          accessibilityLabel={detail ? `${triggerLabel}, ${detail}` : triggerLabel}
+          onPress={openSheet}
+        />
+      )}
 
       <BottomSheet visible={visible} onClose={closeSheet}>
         <View className="flex-row items-center justify-between gap-[12px]">
@@ -151,6 +167,6 @@ export function ActiveVehicleHeader({ title }: { title?: string }) {
           </View>
         </View>
       </BottomSheet>
-    </SafeAreaView>
+    </>
   );
 }
