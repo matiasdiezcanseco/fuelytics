@@ -2,7 +2,7 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { BottomSheet, Button, IconButton, ListRow, Panel } from "./ui";
 
-export function AddEntryButton({ variant = "floating" }: { variant?: "floating" | "inline" } = {}) {
+export function AddEntryButton() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
 
@@ -21,7 +21,6 @@ export function AddEntryButton({ variant = "floating" }: { variant?: "floating" 
         icon="plus"
         accessibilityLabel="Add a drive or refuel"
         expanded={open}
-        placement={variant}
         onPress={() => setOpen(true)}
       />
       <BottomSheet visible={open} title="Add entry" onClose={close}>

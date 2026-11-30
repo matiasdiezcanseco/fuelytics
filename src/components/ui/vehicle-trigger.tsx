@@ -1,6 +1,6 @@
 import { Touchable } from "./touchable";
 import { StyleSheet, View } from "react-native";
-import { space } from "../../theme";
+import { interactionOpacity, space } from "../../theme";
 import { Icon } from "./icon";
 import { Text } from "./text";
 
@@ -39,5 +39,5 @@ const styles = StyleSheet.create({
   trigger: { minHeight: space.touch, justifyContent: "center", gap: 2, flexShrink: 1 },
   name: { flexDirection: "row", alignItems: "center", gap: 8 },
   nameText: { flexShrink: 1 },
-  pressed: { opacity: 0.7 },
+  pressed: { opacity: interactionOpacity },
 });

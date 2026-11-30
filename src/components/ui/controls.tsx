@@ -1,6 +1,7 @@
 import { Touchable } from "./touchable";
 import { StyleSheet, View } from "react-native";
-import { colors, radius, space } from "../../theme";
+import { colors, interactionOpacity, radius, space } from "../../theme";
+import { unitChipAccessibilityLabel } from "./field-accessibility";
 import { Icon, type IconName } from "./icon";
 import { Text, type TextTone } from "./text";
 
@@ -37,7 +38,7 @@ export function Button({
         styles.button,
         size === "compact" && styles.buttonCompact,
         container,
-        (pressed || disabled) && { opacity: disabled ? 0.4 : 0.75 },
+        (pressed || disabled) && styles.dimmed,
       ]}
     >
       {icon && <Icon name={icon} size={18} tone={tone} />}
@@ -63,7 +64,6 @@ const iconButtonVariants = {
 
 export function IconButton({
   icon, onPress, disabled, accessibilityLabel, expanded, variant = "panel", size = 20, align = "center",
-  placement = "inline",
 }: Action & {
   icon: IconName;
   accessibilityLabel: string;
@@ -71,7 +71,6 @@ export function IconButton({
   variant?: keyof typeof iconButtonVariants;
   size?: 16 | 18 | 20 | 22 | 24;
   align?: "center" | "start";
-  placement?: "inline" | "floating";
 }) {
   return (
     <Touchable
@@ -84,8 +83,7 @@ export function IconButton({
         styles.iconButton,
         align === "start" && styles.iconButtonStart,
         iconButtonVariants[variant],
-        placement === "floating" && styles.floatingIconButton,
-        (pressed || disabled) && { opacity: disabled ? 0.35 : 0.7 },
+        (pressed || disabled) && styles.dimmed,
       ]}
     >
       <Icon name={icon} size={size} />
@@ -93,12 +91,14 @@ export function IconButton({
   );
 }
 
-export function UnitChip({ label, onPress, accessibilityLabel, disabled }: {
+export type UnitChipProps = {
   label: string;
   onPress?: () => void;
-  accessibilityLabel?: string;
+  unitName?: string;
   disabled?: boolean;
-}) {
+};
+
+export function UnitChip({ label, onPress, unitName, disabled }: UnitChipProps) {
   const content = (
     <>
       <Text variant="caption" tone="value">{label}</Text>
@@ -111,7 +111,7 @@ export function UnitChip({ label, onPress, accessibilityLabel, disabled }: {
   return (
     <Touchable
       accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel ?? `Change unit, ${label}`}
+      accessibilityLabel={unitChipAccessibilityLabel(label, unitName)}
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
@@ -229,7 +229,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   iconButtonStart: { alignItems: "flex-start" },
-  floatingIconButton: { position: "absolute", bottom: space.screen, right: space.screen, elevation: 6 },
   chip: {
     minHeight: 32,
     minWidth: space.touch,
@@ -242,7 +241,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     paddingHorizontal: 10,
   },
-  dimmed: { opacity: 0.55 },
+  dimmed: { opacity: interactionOpacity },
   segments: {
     flexDirection: "row",
     gap: 4,

@@ -66,7 +66,7 @@ export function CenteredScreen({ children }: PropsWithChildren) {
 }
 
 export function Screen({
-  children, header, footer, gap = "section", safeArea = "all", variant = "page", scrollRef, avoidKeyboard = false,
+  children, header, footer, gap = "section", safeArea = "all", variant = "page", scrollRef,
 }: PropsWithChildren<{
   header?: ReactNode;
   footer?: ReactNode;
@@ -74,7 +74,6 @@ export function Screen({
   gap?: Gap;
   safeArea?: ScreenSafeArea;
   variant?: "page" | "form";
-  avoidKeyboard?: boolean;
 }>) {
   const content = (
     <>
@@ -94,10 +93,9 @@ export function Screen({
     </>
   );
 
-  const keyboardAvoiding = avoidKeyboard || variant === "form";
   return (
     <SafeAreaView style={styles.screen} edges={screenEdges[safeArea]}>
-      {keyboardAvoiding ? (
+      {variant === "form" ? (
         <KeyboardAvoidingView style={styles.fill} behavior="padding">
           {content}
         </KeyboardAvoidingView>
@@ -135,7 +133,6 @@ export function ScreenHeaderInset({ children }: PropsWithChildren) {
 const panelVariants = {
   default: { backgroundColor: colors.panel },
   sheet: { backgroundColor: colors["sheet-option"] },
-  raised: { backgroundColor: colors.raised },
   outline: { borderWidth: 1, borderColor: colors.border },
 } as const;
 

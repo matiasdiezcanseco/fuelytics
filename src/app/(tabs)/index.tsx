@@ -4,7 +4,7 @@ import { AddEntryButton } from "../../components/add-entry-button";
 import { ConsumptionGauge } from "../../components/consumption-gauge";
 import { AcComparison, SpeedBands } from "../../components/consumption-breakdown";
 import { ConsumptionTrend } from "../../components/consumption-trend";
-import { formatLastDrive } from "../../components/summary-presentation";
+import { durationClock, formatLastDrive } from "../../components/drive-format";
 import { SummarySpending } from "../../components/summary-spending";
 import { Button, Fill, IconButton, Inline, LoadingIndicator, MetricTile, Screen, SegmentedControl, Stack, Text } from "../../components/ui";
 import { getPeriodBounds, summarize, type PeriodType } from "../../domain";
@@ -22,7 +22,6 @@ const monthFormat = new Intl.DateTimeFormat(undefined, { month: "long", year: "n
 const dayFormat = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" });
 const dayYearFormat = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", year: "numeric" });
 const readingFormat = new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 });
-const paddedMinutesFormat = new Intl.NumberFormat(undefined, { minimumIntegerDigits: 2, useGrouping: false });
 
 function periodLabel(type: PeriodType, start: Date, end: Date) {
   if (type === "year") return yearFormat.format(start);
@@ -30,11 +29,6 @@ function periodLabel(type: PeriodType, start: Date, end: Date) {
   const lastDay = new Date(end.getTime() - 1);
   const firstDayFormat = start.getFullYear() === lastDay.getFullYear() ? dayFormat : dayYearFormat;
   return `${firstDayFormat.format(start)} – ${dayYearFormat.format(lastDay)}`;
-}
-
-function formatDuration(durationMinutes: number) {
-  const minutes = Math.round(durationMinutes);
-  return `${Math.floor(minutes / 60).toLocaleString()}:${paddedMinutesFormat.format(minutes % 60)}`;
 }
 
 export default function SummaryScreen() {
@@ -57,7 +51,7 @@ export default function SummaryScreen() {
     <Screen safeArea="tab">
       <Inline align="start" justify="between" gap="normal">
         <ActiveVehicleHeader detail={formatLastDrive(drives.data?.[0]?.recordedAt, now)} />
-        <AddEntryButton variant="inline" />
+        <AddEntryButton />
       </Inline>
 
       <Stack>
@@ -100,7 +94,7 @@ export default function SummaryScreen() {
               />
               <MetricTile
                 label="Driving time"
-                value={stats.durationMinutes === null ? "—" : formatDuration(stats.durationMinutes)}
+                value={stats.durationMinutes === null ? "—" : durationClock(stats.durationMinutes)}
                 unit={stats.durationMinutes === null ? undefined : "h"}
               />
             </Inline>

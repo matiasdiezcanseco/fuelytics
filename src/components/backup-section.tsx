@@ -1,35 +1,51 @@
-import { Alert } from "react-native";
+import { useEffect, useRef, useState } from "react";
 import type { BackupCounts } from "../domain";
 import { useExportBackup, useImportBackup } from "../state/backup-queries";
-import { ListRow, Panel, Section } from "./ui";
+import { Button, Dialog, ListRow, Panel, Section, Text } from "./ui";
 
-function confirmImport(counts: BackupCounts) {
+function backupCountLines(counts: BackupCounts) {
   const records = [
     [counts.vehicles, "Vehicle"],
     [counts.drives, "Drive"],
     [counts.refuels, "Refuel"],
   ] as const;
-  const lines = records.map(([count, label]) =>
+  return records.map(([count, label]) =>
     `${count.toLocaleString()} ${label}${count === 1 ? "" : "s"}`,
-  );
-
-  return new Promise<boolean>((resolve) => {
-    Alert.alert(
-      "Replace all data?",
-      `Importing this Backup will replace your settings and all records on this phone.\n\n${lines.join("\n")}`,
-      [
-        { text: "Cancel", style: "cancel", onPress: () => resolve(false) },
-        { text: "Replace all data", style: "destructive", onPress: () => resolve(true) },
-      ],
-      { cancelable: true, onDismiss: () => resolve(false) },
-    );
-  });
+  ).join("\n");
 }
 
 export function BackupSection() {
   const exportBackup = useExportBackup();
   const importBackup = useImportBackup();
   const busy = exportBackup.isPending || importBackup.isPending;
+  const [confirmation, setConfirmation] = useState<BackupCounts | null>(null);
+  const [notice, setNotice] = useState<{ title: string; message?: string } | null>(null);
+  const mounted = useRef(false);
+  const resolveConfirmation = useRef<((confirmed: boolean) => void) | null>(null);
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      resolveConfirmation.current?.(false);
+      resolveConfirmation.current = null;
+    };
+  }, []);
+
+  function confirmImport(counts: BackupCounts) {
+    if (!mounted.current) return Promise.resolve(false);
+    return new Promise<boolean>((resolve) => {
+      resolveConfirmation.current = resolve;
+      setConfirmation(counts);
+    });
+  }
+
+  function finishConfirmation(confirmed: boolean) {
+    const resolve = resolveConfirmation.current;
+    resolveConfirmation.current = null;
+    setConfirmation(null);
+    resolve?.(confirmed);
+  }
 
   return (
     <Section heading="Backup" description="Your data lives only on this phone.">
@@ -45,7 +61,7 @@ export function BackupSection() {
           disabled={busy}
           divider
           onPress={() => exportBackup.mutate(undefined, {
-            onError: (error) => Alert.alert("Couldn’t export backup", error.message),
+            onError: (error) => setNotice({ title: "Couldn’t export backup", message: error.message }),
           })}
         />
         <ListRow
@@ -59,12 +75,26 @@ export function BackupSection() {
           disabled={busy}
           onPress={() => importBackup.mutate(confirmImport, {
             onSuccess: (settings) => {
-              if (settings) Alert.alert("Backup imported");
+              if (settings) setNotice({ title: "Backup imported" });
             },
-            onError: (error) => Alert.alert("Couldn’t import backup", error.message),
+            onError: (error) => setNotice({ title: "Couldn’t import backup", message: error.message }),
           })}
         />
       </Panel>
+      {confirmation && (
+        <Dialog title="Replace all data?" onClose={() => finishConfirmation(false)} dismissOnBackdrop>
+          <Text>Importing this Backup will replace your settings and all records on this phone.</Text>
+          <Text>{backupCountLines(confirmation)}</Text>
+          <Button label="Replace all data" variant="destructive" onPress={() => finishConfirmation(true)} />
+          <Button label="Cancel" variant="secondary" onPress={() => finishConfirmation(false)} />
+        </Dialog>
+      )}
+      {notice && (
+        <Dialog title={notice.title} onClose={() => setNotice(null)}>
+          {notice.message && <Text>{notice.message}</Text>}
+          <Button label="OK" onPress={() => setNotice(null)} />
+        </Dialog>
+      )}
     </Section>
   );
 }

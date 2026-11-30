@@ -1,8 +1,9 @@
 import { StyleSheet, TextInput, View, type TextInputProps } from "react-native";
-import { colors, fonts, space } from "../../theme";
-import { UnitChip } from "./controls";
+import { colors, space } from "../../theme";
+import { UnitChip, type UnitChipProps } from "./controls";
+import { inputAccessibilityLabel } from "./field-accessibility";
 import { Icon } from "./icon";
-import { Text } from "./text";
+import { Text, textVariants } from "./text";
 
 export type InputField = Pick<TextInputProps,
   "accessibilityLabel" | "autoCapitalize" | "inputMode" | "maxLength" | "onBlur" | "onFocus" |
@@ -16,9 +17,8 @@ export type InputField = Pick<TextInputProps,
 type InputRowProps = {
   label: string;
   prefix?: string;
-  unit?: { label: string; onPress?: () => void; accessibilityLabel?: string };
+  unit?: Omit<UnitChipProps, "disabled">;
   calculated?: boolean;
-  calculatedHint?: string;
   error?: string;
   warning?: string;
   disabled?: boolean;
@@ -29,7 +29,7 @@ type InputRowProps = {
 });
 
 export function InputRow({
-  label, field, fields, prefix, unit, calculated, calculatedHint, error, warning, disabled, divider,
+  label, field, fields, prefix, unit, calculated = false, error, warning, disabled, divider,
 }: InputRowProps) {
   return (
     <View style={divider && styles.divided}>
@@ -59,7 +59,7 @@ export function InputRow({
                   placeholderTextColor={calculated ? colors["strong-muted"] : colors.tertiary}
                   selectionColor={colors["strong-muted"]}
                   selectTextOnFocus
-                  accessibilityLabel={accessibilityLabel ?? label}
+                  accessibilityLabel={inputAccessibilityLabel(accessibilityLabel ?? label, inputProps.value, inputProps.placeholder, calculated)}
                   {...inputProps}
                   editable={!disabled}
                   style={[
@@ -74,11 +74,10 @@ export function InputRow({
             );
           })}
         </View>
-        {unit && <UnitChip {...unit} disabled={disabled} accessibilityLabel={unit.accessibilityLabel ?? `${label} unit: ${unit.label}. Change`} />}
+        {unit && <UnitChip {...unit} unitName={unit.unitName ?? `${label} unit`} disabled={disabled} />}
       </View>
-      {(error || warning || (calculated && calculatedHint)) && (
+      {(error || warning) && (
         <View style={styles.messages}>
-          {calculated && calculatedHint && <Text variant="caption">{calculatedHint}</Text>}
           {warning && <Text variant="caption" tone="warning" accessibilityLiveRegion="polite">{warning}</Text>}
           {error && <Text variant="caption" tone="error" accessibilityRole="alert" accessibilityLiveRegion="polite">{error}</Text>}
         </View>
@@ -91,7 +90,7 @@ const inputSizes = StyleSheet.create({
   short: { width: 34 },
   regular: { width: 96 },
   wide: { width: 110 },
-  name: { flex: 1, minWidth: 0, fontSize: 15 },
+  name: { flex: 1, minWidth: 0, fontSize: textVariants.body.fontSize },
 });
 
 const styles = StyleSheet.create({
@@ -109,9 +108,9 @@ const styles = StyleSheet.create({
     minHeight: space.touch,
     paddingHorizontal: 0,
     paddingVertical: 4,
-    fontFamily: fonts.body,
+    fontFamily: textVariants.input.fontFamily,
     fontVariant: ["tabular-nums"],
-    fontSize: 22,
+    fontSize: textVariants.input.fontSize,
     color: colors.primary,
     textAlign: "right",
   },

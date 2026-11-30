@@ -1,8 +1,8 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useRef, useState, type ComponentRef } from "react";
-import { Alert, Keyboard, type ScrollView } from "react-native";
+import { Keyboard, type ScrollView } from "react-native";
 import { createStore, useStore } from "zustand";
-import { Banner, Button, InputRow, LoadingIndicator, Panel, Screen, ScreenHeader, Stack } from "../components/ui";
+import { Banner, Button, Dialog, InputRow, LoadingIndicator, Panel, Screen, ScreenHeader, Stack, Text } from "../components/ui";
 import { VehicleDeleteDialog } from "../components/vehicle-delete-dialog";
 import { completeVehicleDetails, type Vehicle, type VehicleDraft } from "../domain";
 import { useSaveVehicle, useSetVehicleArchived, useVehiclesQuery } from "../state/app-queries";
@@ -87,6 +87,7 @@ function VehicleForm({
   const save = useSaveVehicle();
   const archive = useSetVehicleArchived();
   const [submitted, setSubmitted] = useState(false);
+  const [confirmArchive, setConfirmArchive] = useState(false);
   const writing = useRef(false);
   const busy = save.isPending || archive.isPending;
   const { details, errors } = completeVehicleDetails(draft);
@@ -108,34 +109,24 @@ function VehicleForm({
     });
   }
 
+  function applyArchiveChange(archived: boolean) {
+    if (!vehicle || writing.current) return;
+    writing.current = true;
+    setConfirmArchive(false);
+    save.reset();
+    archive.mutate({ id: vehicle.id, archived }, {
+      onSuccess: ({ activeVehicleId }) => {
+        if (activeVehicleId !== null) onClose();
+      },
+      onSettled: () => { writing.current = false; },
+    });
+  }
+
   function changeArchived() {
     if (!vehicle || writing.current) return;
-    const archived = !vehicle.archived;
     Keyboard.dismiss();
-
-    const applyChange = () => {
-      if (writing.current) return;
-      writing.current = true;
-      save.reset();
-      archive.mutate({ id: vehicle.id, archived }, {
-        onSuccess: ({ activeVehicleId }) => {
-          if (activeVehicleId !== null) onClose();
-        },
-        onSettled: () => { writing.current = false; },
-      });
-    };
-
-    if (!archived) {
-      applyChange();
-      return;
-    }
-
-    const setupMessage = hasOtherAvailableVehicle ? "" : " You’ll return to setup to add an Active Vehicle.";
-    Alert.alert(
-      `Archive ${vehicle.name}?`,
-      `Its Drives and Refuels will be kept. You can restore it in Settings.${setupMessage}`,
-      [{ text: "Cancel", style: "cancel" }, { text: "Archive vehicle", onPress: applyChange }],
-    );
+    if (vehicle.archived) applyArchiveChange(false);
+    else setConfirmArchive(true);
   }
 
   return (
@@ -180,6 +171,16 @@ function VehicleForm({
             }}
           />
         </Stack>
+      )}
+      {confirmArchive && vehicle && (
+        <Dialog title={`Archive ${vehicle.name}?`} onClose={() => setConfirmArchive(false)}>
+          <Text>
+            Its Drives and Refuels will be kept. You can restore it in Settings.
+            {!hasOtherAvailableVehicle && " You’ll return to setup to add an Active Vehicle."}
+          </Text>
+          <Button label="Archive vehicle" onPress={() => applyArchiveChange(true)} />
+          <Button label="Cancel" variant="secondary" onPress={() => setConfirmArchive(false)} />
+        </Dialog>
       )}
     </>
   );

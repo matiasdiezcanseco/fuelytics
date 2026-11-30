@@ -14,7 +14,6 @@ and set up a USB-debugging device or an emulator.
 npm ci
 npm test -- --runInBand
 npx tsc --noEmit
-npm run check:ui
 ```
 
 Build and install the local development app with a connected device or running
@@ -38,7 +37,9 @@ Build screens and feature components with `src/components/ui`. Start with the
 `src/components/ui/index.ts`, and add a usage example to the developer gallery
 at `fuelytics://ui-gallery`.
 
-`npm run check:ui` flags raw hex colours in screens and feature components.
+`npm test` runs the UI guard against the app source. Run `npm run check:ui`
+to check the source on its own. The guard flags raw hex colours in screens
+and feature components.
 Use `Touchable` for press feedback. The check reserves React Native's
 `Pressable` for the `Touchable` implementation.
 

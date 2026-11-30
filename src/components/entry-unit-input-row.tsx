@@ -23,7 +23,7 @@ export function EntryUnitInputRow<Unit extends string>({
         {...row}
         unit={{
           label: unit,
-          accessibilityLabel: `${unitLabel}: ${unit}. Change`,
+          unitName: unitLabel,
           onPress: () => {
             Keyboard.dismiss();
             setOpen(true);

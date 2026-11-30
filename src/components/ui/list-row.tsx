@@ -1,7 +1,7 @@
 import { Touchable } from "./touchable";
 import type { ReactNode } from "react";
 import { StyleSheet, View, type PressableProps } from "react-native";
-import { colors } from "../../theme";
+import { colors, interactionOpacity } from "../../theme";
 import { Icon, type IconName, type IconTone } from "./icon";
 import { StatusDot, type StatusTone } from "./metrics";
 import { Text, type TextTone } from "./text";
@@ -31,20 +31,22 @@ export function ListRow({
   busy?: boolean;
   selected?: boolean;
   divider?: boolean;
-  variant?: "default" | "record" | "choice" | "metric" | "outline" | "control";
+  variant?: keyof typeof variants;
   accessibilityLabel?: string;
   accessibilityHint?: string;
   accessibilityValue?: string;
   error?: string;
 } & Pick<PressableProps, "accessibilityActions" | "onAccessibilityAction">) {
+  const config = variants[variant];
+  const statusDot = status && <StatusDot tone={status} />;
   const content = (
     <>
       {icon && <Icon name={icon} tone={iconTone} size={20} />}
-      {variant === "outline" && status && <StatusDot tone={status} />}
-      <View style={variant === "metric" ? styles.metricLabel : styles.label}>
+      {config.statusPosition === "start" && statusDot}
+      <View style={config.labelStyle}>
         <Text
-          variant={variant === "choice" ? "subtitle" : "body"}
-          tone={labelTone ?? (variant === "outline" ? "value" : "primary")}
+          variant={config.labelVariant}
+          tone={labelTone ?? config.labelTone}
           weight={labelWeight}
         >
           {label}
@@ -57,21 +59,21 @@ export function ListRow({
         )}
       </View>
       {middle && <View style={styles.middle}>{middle}</View>}
-      {(value !== undefined || (variant === "metric" && status)) && (
-        <View style={variant === "metric" ? styles.metricValue : styles.value}>
+      {(value !== undefined || (config.statusPosition === "value" && status)) && (
+        <View style={config.valueStyle}>
           {value !== undefined && (
             <View style={styles.value}>
-              <Text variant={variant === "record" ? "heading" : variant === "metric" ? "body" : "value"} align="right">
+              <Text variant={config.valueVariant} tone={config.valueTone} align="right">
                 {value}
               </Text>
               {valueDetail && <Text variant="footnote" align="right">{valueDetail}</Text>}
             </View>
           )}
-          {variant === "metric" && status && <StatusDot tone={status} />}
+          {config.statusPosition === "value" && statusDot}
         </View>
       )}
       {trailing}
-      {variant !== "outline" && variant !== "metric" && status && <StatusDot tone={status} />}
+      {config.statusPosition === "end" && statusDot}
       {chevron && <Icon name="chevronRight" size={16} tone="muted" />}
     </>
   );
@@ -79,10 +81,7 @@ export function ListRow({
   const rowStyle = [
     styles.row,
     (detail || valueDetail) && styles.twoLine,
-    variant === "record" && styles.record,
-    variant === "choice" && styles.choice,
-    variant === "outline" && styles.outline,
-    variant === "control" && styles.control,
+    config.rowStyle,
     divider && !error && styles.divided,
   ];
 
@@ -135,5 +134,31 @@ const styles = StyleSheet.create({
   metricLabel: { flexBasis: 104, flexShrink: 1 },
   metricValue: { width: 56, flexDirection: "row", justifyContent: "flex-end", alignItems: "center", gap: 8 },
   middle: { flex: 1 },
-  dimmed: { opacity: 0.55 },
+  dimmed: { opacity: interactionOpacity },
 });
+
+const defaultVariant = {
+  rowStyle: undefined,
+  labelStyle: styles.label,
+  labelVariant: "body",
+  labelTone: "primary",
+  valueStyle: styles.value,
+  valueVariant: "body",
+  valueTone: "value",
+  statusPosition: "end",
+} as const;
+
+const variants = {
+  default: defaultVariant,
+  record: { ...defaultVariant, rowStyle: styles.record, valueVariant: "heading", valueTone: "primary" },
+  choice: { ...defaultVariant, rowStyle: styles.choice, labelVariant: "subtitle" },
+  metric: {
+    ...defaultVariant,
+    labelStyle: styles.metricLabel,
+    valueStyle: styles.metricValue,
+    valueTone: "primary",
+    statusPosition: "value",
+  },
+  outline: { ...defaultVariant, rowStyle: styles.outline, labelTone: "value", statusPosition: "start" },
+  control: { ...defaultVariant, rowStyle: styles.control },
+} as const;
