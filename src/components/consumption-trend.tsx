@@ -1,14 +1,15 @@
 import { useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { LineChart } from "react-native-gifted-charts";
 import type { DrivingSummary, PeriodType, Units } from "../domain";
-import { fonts, useAppTheme } from "../theme";
+import { trendChart } from "../theme";
+import { formatConsumption } from "./drive-format";
+import { ChartLegend, Divider, Inline, Panel, Section, Stack, Text } from "./ui";
 
 const dayFormat = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" });
 const monthFormat = new Intl.DateTimeFormat(undefined, { month: "short" });
-const readingFormat = new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 });
-const axisWidth = 34;
-const plotInset = 8;
+const { plotInset } = trendChart;
+const sections = 2;
 
 function TrendChart({
   trend,
@@ -21,18 +22,16 @@ function TrendChart({
   unit: Units["consumption"];
   periodType: PeriodType;
 }) {
-  const { colors } = useAppTheme();
   const [width, setWidth] = useState(0);
-  const plotWidth = width - axisWidth;
   const dateFormat = periodType === "year" ? monthFormat : dayFormat;
   const interval = periodType === "year" ? "Monthly" : "Daily";
+  const averageReading = `${formatConsumption(average)} ${unit}`;
   const readings = trend.flatMap(({ averageConsumption }) => averageConsumption === null ? [] : [averageConsumption]);
   const min = Math.min(...readings);
   const max = Math.max(...readings);
   const pad = Math.max(0.1, (max - min) * 0.1);
   const lower = Math.max(0, Math.floor((min - pad) * 10) / 10);
-  const step = Math.ceil((max + pad - lower) * 5) / 10;
-  const upper = lower + step * 2;
+  const step = Math.ceil((max + pad - lower) * (10 / sections)) / 10;
   const lastIndex = trend.findLastIndex(({ averageConsumption }) => averageConsumption !== null);
   const data = trend.map(({ averageConsumption }, index) => ({
     value: averageConsumption === null ? undefined : averageConsumption - lower,
@@ -40,61 +39,60 @@ function TrendChart({
   }));
 
   return (
-    <>
+    <Stack gap="medium">
       <View
         accessible
         accessibilityRole="image"
-        accessibilityLabel={`${interval} average consumption, from ${readingFormat.format(min)} to ${readingFormat.format(max)} ${unit}. Latest average: ${readingFormat.format(readings[readings.length - 1])} ${unit}.`}
+        accessibilityLabel={`${interval} average consumption, from ${formatConsumption(min)} to ${formatConsumption(max)} ${unit}. Latest average: ${formatConsumption(readings[readings.length - 1])} ${unit}.`}
         onLayout={({ nativeEvent }) => setWidth(nativeEvent.layout.width)}
       >
-        {plotWidth > plotInset * 2 && (
+        {width > plotInset * 2 && (
           <View pointerEvents="none" importantForAccessibility="no-hide-descendants">
             <LineChart
               data={data}
-              width={plotWidth}
-              height={100}
+              width={width}
+              height={trendChart.height}
               initialSpacing={plotInset}
               endSpacing={plotInset}
-              spacing={(plotWidth - 2 * plotInset) / (trend.length - 1)}
+              spacing={(width - 2 * plotInset) / (trend.length - 1)}
               disableScroll
               interpolateMissingValues={readings.length > 1}
               extrapolateMissingValues={false}
-              color={colors.primary}
-              thickness={2}
-              dataPointsColor={colors.accent}
-              dataPointsRadius={3.5}
-              noOfSections={2}
+              color={trendChart.lineColor}
+              thickness={trendChart.lineThickness}
+              dataPointsColor={trendChart.lineColor}
+              dataPointsRadius={trendChart.pointRadius}
+              noOfSections={sections}
               stepValue={step}
-              maxValue={step * 2}
-              yAxisLabelTexts={[lower, lower + step, upper].map((value) => readingFormat.format(value))}
-              yAxisLabelWidth={axisWidth}
-              yAxisTextStyle={{ color: colors.tertiary, fontFamily: fonts.body, fontSize: 12 }}
+              maxValue={step * sections}
+              hideYAxisText
+              yAxisLabelWidth={0}
               yAxisThickness={0}
-              xAxisLabelsHeight={6}
-              xAxisThickness={1}
-              xAxisColor={colors.border}
-              rulesColor={colors.border}
+              xAxisLabelsHeight={trendChart.axisLabelHeight}
+              xAxisThickness={trendChart.axisThickness}
+              xAxisColor={trendChart.gridColor}
+              rulesColor={trendChart.gridColor}
+              rulesType="solid"
               showReferenceLine1
               referenceLine1Position={average - lower}
-              referenceLine1Config={{ color: colors.accent, type: "dashed", dashWidth: 4, dashGap: 4, thickness: 1.5 }}
+              referenceLine1Config={trendChart.referenceLine}
             />
-            <View className="flex-row justify-between" style={{ marginLeft: axisWidth }}>
+            <Inline justify="between">
               {[0, Math.floor((trend.length - 1) / 2), trend.length - 1].map((index) => (
-                <Text key={index} className="font-app-body text-[12px] text-tertiary dark:text-tertiary-dark">
+                <Text key={index} variant="footnote">
                   {dateFormat.format(trend[index].start)}
                 </Text>
               ))}
-            </View>
+            </Inline>
           </View>
         )}
       </View>
-      <View className="flex-row items-center gap-[8px]">
-        <View className="w-[15px] border-t-2 border-dashed border-accent opacity-60 dark:border-accent-dark" />
-        <Text className="flex-1 font-app-body text-[14px] leading-[20px] text-secondary dark:text-secondary-dark">
-          {interval} average in {unit}. The dashed line is the {periodType} average.
-        </Text>
-      </View>
-    </>
+      <Divider />
+      <ChartLegend
+        label={`${interval} average against the ${periodType} average of ${averageReading}`}
+        accessibilityLabel={`${interval} average in ${unit}. The dashed line marks the ${periodType} average of ${averageReading}.`}
+      />
+    </Stack>
   );
 }
 
@@ -110,13 +108,14 @@ export function ConsumptionTrend({
   periodType: PeriodType;
 }) {
   return (
-    <View className="gap-[12px]">
-      <Text accessibilityRole="header" className="font-app-semibold text-[18px] text-primary dark:text-primary-dark">Trend</Text>
-      {averageConsumption !== null && trend.some(({ averageConsumption }) => averageConsumption !== null) ? (
-        <TrendChart trend={trend} average={averageConsumption} unit={unit} periodType={periodType} />
-      ) : (
-        <Text className="font-app-body text-[14px] text-secondary dark:text-secondary-dark">No consumption data for this {periodType}.</Text>
-      )}
-    </View>
+    <Section heading="Trend">
+      <Panel>
+        {averageConsumption !== null && trend.some(({ averageConsumption }) => averageConsumption !== null) ? (
+          <TrendChart trend={trend} average={averageConsumption} unit={unit} periodType={periodType} />
+        ) : (
+          <Text variant="secondary">No consumption data for this {periodType}.</Text>
+        )}
+      </Panel>
+    </Section>
   );
 }

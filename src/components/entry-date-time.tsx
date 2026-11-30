@@ -1,8 +1,7 @@
 import DateTimePicker, { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
 import { useState } from "react";
-import { Keyboard, Platform, Pressable, Text, View } from "react-native";
-import { useAppTheme } from "../theme";
-import { FlowButton, LineIcon } from "./flow-controls";
+import { Keyboard, Platform } from "react-native";
+import { Button, ListRow, Panel, Stack } from "./ui";
 
 type PickerMode = "date" | "time";
 
@@ -19,7 +18,6 @@ export function EntryDateTime({
   onChange: (date: Date) => void;
   disabled?: boolean;
 }) {
-  const { colors, isDark } = useAppTheme();
   const [mode, setMode] = useState<PickerMode | null>(null);
   const now = new Date();
   const dateLabel = value.toDateString() === now.toDateString()
@@ -51,31 +49,26 @@ export function EntryDateTime({
   }
 
   return (
-    <View className="gap-[8px]">
-      <View className="flex-row gap-[10px]">
-        <Pressable
-          accessibilityRole="button"
+    <Stack gap="small">
+      <Panel padding="list">
+        <ListRow
+          label="Date"
+          value={dateLabel}
           accessibilityLabel={`Date, ${dateLabel}`}
-          accessibilityState={{ disabled }}
+          chevron
+          divider
           disabled={disabled}
           onPress={() => openPicker("date")}
-          className="min-h-[48px] flex-[3] flex-row items-center gap-[10px] rounded-[14px] border border-control-border bg-surface px-[12px] dark:border-control-border-dark dark:bg-surface-dark"
-        >
-          <LineIcon path="M3 10h18M8 3v4M16 3v4M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z" color={colors.secondary} size={20} />
-          <Text className="shrink font-app-medium text-base text-primary dark:text-primary-dark">{dateLabel}</Text>
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
+        />
+        <ListRow
+          label="Time"
+          value={timeLabel}
           accessibilityLabel={`Time, ${timeLabel}`}
-          accessibilityState={{ disabled }}
+          chevron
           disabled={disabled}
           onPress={() => openPicker("time")}
-          className="min-h-[48px] flex-[2] flex-row items-center gap-[10px] rounded-[14px] border border-control-border bg-surface px-[12px] dark:border-control-border-dark dark:bg-surface-dark"
-        >
-          <LineIcon path="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7v5l3 2" color={colors.secondary} size={20} />
-          <Text className="shrink font-app-medium text-base tabular-nums text-primary dark:text-primary-dark">{timeLabel}</Text>
-        </Pressable>
-      </View>
+        />
+      </Panel>
       {Platform.OS === "ios" && mode && !disabled && (
         <>
           <DateTimePicker
@@ -83,12 +76,12 @@ export function EntryDateTime({
             value={value}
             mode={mode}
             display="spinner"
-            themeVariant={isDark ? "dark" : "light"}
+            themeVariant="dark"
             onValueChange={(_, selected) => applySelection(mode, selected)}
           />
-          <FlowButton label="Done" variant="outline" onPress={() => setMode(null)} />
+          <Button label="Done" variant="secondary" onPress={() => setMode(null)} />
         </>
       )}
-    </View>
+    </Stack>
   );
 }

@@ -1,11 +1,7 @@
 import { useRef } from "react";
-import { ActivityIndicator, Modal, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { VehicleEntryCountsChangedError, type Vehicle } from "../domain";
 import { useDeleteVehicle, useVehicleEntryCountsQuery } from "../state/app-queries";
-import { useAppTheme } from "../theme";
-import { EntryMessage } from "./entry-fields";
-import { FlowButton } from "./flow-controls";
+import { Banner, Button, Dialog, LoadingIndicator, Text } from "./ui";
 
 export function VehicleDeleteDialog({
   vehicle,
@@ -18,7 +14,6 @@ export function VehicleDeleteDialog({
   onCancel: () => void;
   onDeleted: () => void;
 }) {
-  const { colors } = useAppTheme();
   const counts = useVehicleEntryCountsQuery(vehicle.id);
   const remove = useDeleteVehicle();
   const deleting = useRef(false);
@@ -38,49 +33,36 @@ export function VehicleDeleteDialog({
   }
 
   return (
-    <Modal
-      transparent
-      animationType="fade"
-      onRequestClose={() => { if (!deleting.current) onCancel(); }}
-    >
-      <SafeAreaView
-        accessibilityViewIsModal
-        className="flex-1 justify-center px-[20px]"
-        style={{ backgroundColor: colors.scrim }}
-      >
-        <View className="gap-[14px] rounded-[18px] border border-control-border bg-surface p-[20px] dark:border-control-border-dark dark:bg-surface-dark">
-          <Text accessibilityRole="header" className="font-app-semibold text-[20px] text-primary dark:text-primary-dark">
-            Delete vehicle?
-          </Text>
-          {counts.isFetching ? (
-            <ActivityIndicator accessibilityLabel="Counting Drives and Refuels" color={colors.accent} />
-          ) : counts.isError ? (
-            <>
-              <EntryMessage message="Couldn’t count this Vehicle’s Drives and Refuels." />
-              <FlowButton label="Try again" variant="outline" onPress={() => void counts.refetch()} />
-            </>
-          ) : counts.data && (
-            <Text className="font-app-body text-[16px] text-primary dark:text-primary-dark">
-              {vehicle.name} and its {counts.data.drives.toLocaleString()} {counts.data.drives === 1 ? "Drive" : "Drives"} and{" "}
-              {counts.data.refuels.toLocaleString()} {counts.data.refuels === 1 ? "Refuel" : "Refuels"} will be permanently deleted.
-              {returnsToSetup && " You’ll return to setup to add an Active Vehicle."}
-            </Text>
-          )}
-          {remove.isError && (
-            <EntryMessage message={remove.error instanceof VehicleEntryCountsChangedError
-              ? remove.error.message
-              : "Couldn’t delete this Vehicle. Try again."}
-            />
-          )}
-          <FlowButton
-            label={remove.isPending ? "Deleting…" : "Delete permanently"}
-            variant="destructive"
-            disabled={remove.isPending || counts.isFetching || counts.isError || !counts.data}
-            onPress={confirmDelete}
-          />
-          <FlowButton label="Cancel" variant="outline" disabled={remove.isPending} onPress={onCancel} />
-        </View>
-      </SafeAreaView>
-    </Modal>
+    <Dialog title="Delete vehicle?" onClose={() => { if (!deleting.current) onCancel(); }}>
+      {counts.isFetching ? (
+        <LoadingIndicator accessibilityLabel="Counting Drives and Refuels" />
+      ) : counts.isError ? (
+        <>
+          <Banner tone="error" message="Couldn’t count this Vehicle’s Drives and Refuels." />
+          <Button label="Try again" variant="secondary" onPress={() => void counts.refetch()} />
+        </>
+      ) : counts.data && (
+        <Text>
+          {vehicle.name} and its {counts.data.drives.toLocaleString()} {counts.data.drives === 1 ? "Drive" : "Drives"} and{" "}
+          {counts.data.refuels.toLocaleString()} {counts.data.refuels === 1 ? "Refuel" : "Refuels"} will be permanently deleted.
+          {returnsToSetup && " You’ll return to setup to add an Active Vehicle."}
+        </Text>
+      )}
+      {remove.isError && (
+        <Banner
+          tone="error"
+          message={remove.error instanceof VehicleEntryCountsChangedError
+            ? remove.error.message
+            : "Couldn’t delete this Vehicle. Try again."}
+        />
+      )}
+      <Button
+        label={remove.isPending ? "Deleting…" : "Delete permanently"}
+        variant="destructive"
+        disabled={remove.isPending || counts.isFetching || counts.isError || !counts.data}
+        onPress={confirmDelete}
+      />
+      <Button label="Cancel" variant="secondary" disabled={remove.isPending} onPress={onCancel} />
+    </Dialog>
   );
 }

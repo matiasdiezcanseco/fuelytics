@@ -1,7 +1,6 @@
-import { Text, View } from "react-native";
 import type { Settings, SpendingSummary, Units } from "../domain";
 import { formatRefuelPrice } from "./refuel-price";
-import { SummaryReadout } from "./summary-readout";
+import { ListRow, Panel, Section } from "./ui";
 
 const volumeFormat = new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 });
 
@@ -21,20 +20,13 @@ export function SummarySpending({
   const price = (value: number | null) => value === null ? "—" : formatRefuelPrice(value, currency);
 
   return (
-    <View className="gap-[12px]">
-      <Text accessibilityRole="header" className="font-app-semibold text-[18px] text-primary dark:text-primary-dark">
-        Spending
-      </Text>
-      <View className="gap-px overflow-hidden rounded-[16px] border border-border bg-border dark:border-border-dark dark:bg-border-dark">
-        <View className="flex-row gap-px">
-          <SummaryReadout compact label={spentLabel} value={price(totalSpent)} />
-          <SummaryReadout compact label="Fuel bought" value={fuelBought === null ? "—" : volumeFormat.format(fuelBought)} unit={units.volume} />
-        </View>
-        <View className="flex-row gap-px">
-          <SummaryReadout compact label="Average price" value={price(averagePricePerGallon)} unit="/gal" />
-          <SummaryReadout compact label={units.distance === "mi" ? "Cost per mile" : "Cost per km"} value={price(costPerDistanceUnit)} unit={`/${units.distance}`} />
-        </View>
-      </View>
-    </View>
+    <Section heading="Spending">
+      <Panel padding="list">
+        <ListRow label={spentLabel} value={price(totalSpent)} divider />
+        <ListRow label="Fuel bought" value={fuelBought === null ? "—" : `${volumeFormat.format(fuelBought)} ${units.volume}`} divider />
+        <ListRow label="Average price" value={averagePricePerGallon === null ? "—" : `${price(averagePricePerGallon)} per gal`} divider />
+        <ListRow label={units.distance === "mi" ? "Cost per mile" : "Cost per km"} value={price(costPerDistanceUnit)} />
+      </Panel>
+    </Section>
   );
 }

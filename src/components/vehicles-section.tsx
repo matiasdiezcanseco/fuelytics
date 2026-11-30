@@ -1,72 +1,48 @@
 import { useRouter } from "expo-router";
-import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import { useVehiclesQuery } from "../state/app-queries";
 import { useAppStore } from "../state/app-store";
-import { useAppTheme } from "../theme";
-import { FlowButton, LineIcon } from "./flow-controls";
-import { SettingsPanel, SettingsSection } from "./settings-section";
+import { ListRow, LoadingIndicator, Panel, Section, Text } from "./ui";
 
 export function VehiclesSection() {
   const router = useRouter();
-  const { colors } = useAppTheme();
   const vehicles = useVehiclesQuery();
   const activeVehicleId = useAppStore((state) => state.activeVehicleId);
 
   return (
-    <SettingsSection title="Vehicles">
-      <SettingsPanel>
-        {vehicles.isPending && (
-          <ActivityIndicator accessibilityLabel="Loading Vehicles" color={colors.accent} className="my-[12px]" />
-        )}
+    <Section heading="Vehicles">
+      <Panel padding="list">
+        {vehicles.isPending && <LoadingIndicator accessibilityLabel="Loading Vehicles" />}
         {vehicles.isError && !vehicles.data && (
-          <FlowButton label="Retry loading Vehicles" variant="outline" onPress={() => void vehicles.refetch()} />
+          <ListRow label="Retry loading Vehicles" divider onPress={() => void vehicles.refetch()} />
         )}
         {vehicles.data?.map((vehicle) => {
-          const badge = vehicle.archived ? "Archived" : vehicle.id === activeVehicleId ? "Active" : undefined;
+          const status = vehicle.archived ? "archived" : vehicle.id === activeVehicleId ? "active" : undefined;
           return (
-            <Pressable
+            <ListRow
               key={vehicle.id}
-              accessibilityRole="button"
-              accessibilityLabel={badge ? `Edit ${vehicle.name}, ${badge}` : `Edit ${vehicle.name}`}
+              label={vehicle.name}
+              labelTone={vehicle.archived ? "secondary" : undefined}
+              trailing={status && (
+                <Text variant="secondary" tone={status === "active" ? "value" : "secondary"}>
+                  {status}
+                </Text>
+              )}
+              status={status === "active" ? "good" : status}
+              chevron={!status}
+              divider
+              accessibilityLabel={status ? `Edit ${vehicle.name}, ${status}` : `Edit ${vehicle.name}`}
               onPress={() => router.push({ pathname: "/vehicle", params: { id: vehicle.id } })}
-              className="min-h-[56px] flex-row items-center gap-[12px] border-b border-border px-[16px] py-[8px] active:bg-raised dark:border-border-dark dark:active:bg-raised-dark"
-            >
-              <Text className={`flex-1 font-app-medium text-[16px] ${
-                vehicle.archived ? "text-secondary dark:text-secondary-dark" : "text-primary dark:text-primary-dark"
-              }`}>
-                {vehicle.name}
-              </Text>
-              {badge && <VehicleBadge label={badge} />}
-              <LineIcon size={18} color={colors.tertiary} path="M9 18l6-6-6-6" strokeWidth={2} />
-            </Pressable>
+            />
           );
         })}
-        <Pressable
-          accessibilityRole="button"
+        <ListRow
+          label="Add vehicle"
+          labelWeight="medium"
+          icon="plus"
+          iconTone="primary"
           onPress={() => router.push("/vehicle")}
-          className="min-h-[56px] flex-row items-center gap-[10px] px-[16px] py-[8px] active:bg-raised dark:active:bg-raised-dark"
-        >
-          <LineIcon size={18} color={colors.accent} path="M12 5v14M5 12h14" strokeWidth={2.25} />
-          <Text className="font-app-semibold text-[16px] text-accent dark:text-accent-dark">
-            Add vehicle
-          </Text>
-        </Pressable>
-      </SettingsPanel>
-    </SettingsSection>
-  );
-}
-
-function VehicleBadge({ label }: { label: "Active" | "Archived" }) {
-  const { colors } = useAppTheme();
-  const active = label === "Active";
-  return (
-    <View
-      className="rounded-[10px] px-[10px] py-[2px]"
-      style={{ backgroundColor: active ? `${colors.accent}24` : colors.border }}
-    >
-      <Text className="font-app-semibold text-[13px]" style={{ color: active ? colors.calculated : colors.secondary }}>
-        {label}
-      </Text>
-    </View>
+        />
+      </Panel>
+    </Section>
   );
 }

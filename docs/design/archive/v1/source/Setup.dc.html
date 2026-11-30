@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Choose your units</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&amp;family=Barlow+Semi+Condensed:wght@500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FF9F43}a:hover{color:#FFB872}
+button{font:inherit;color:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 32px 20px 28px 20px; display: flex; flex-direction: column; gap: 28px; background: #0F141A; color: #E8ECF1; font-family: 'Barlow', system-ui, sans-serif; font-size: 16px; line-height: 1.4; font-variant-numeric: tabular-nums">
+
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <div role="progressbar" aria-label="Setup progress" aria-valuemin="1" aria-valuemax="3" aria-valuenow="3" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+      <div style="height: 4px; border-radius: 2px; background: #FF9F43"></div>
+      <div style="height: 4px; border-radius: 2px; background: #FF9F43"></div>
+      <div style="height: 4px; border-radius: 2px; background: #FF9F43"></div>
+    </div>
+    <span style="font-size: 14px; color: #9AA5B4">Step 3 of 3</span>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <h1 style="margin: 0; font-size: 30px; line-height: 1.15; font-weight: 600">Choose your units</h1>
+    <p style="margin: 0; color: #9AA5B4">This sets how numbers are shown and how forms ask for them. You can change each unit later in Settings.</p>
+  </div>
+
+  <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 12px">
+    <legend style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Unit preset</legend>
+
+    <label style="display: flex; align-items: center; gap: 16px; padding: 16px; background: #171D25; border: 2px solid #FF9F43; border-radius: 18px; cursor: pointer">
+      <input type="radio" name="preset" value="metric" checked style="position: absolute; opacity: 0; width: 1px; height: 1px">
+      <svg width="84" height="70" viewBox="0 0 84 70" aria-hidden="true">
+        <path d="{{mTrack}}" fill="none" stroke="#2A333F" stroke-width="5" stroke-linecap="round"></path>
+        <path d="{{mFill}}" fill="none" stroke="#FF9F43" stroke-width="5" stroke-linecap="round"></path>
+        <path d="{{mNeedle}}" stroke="#E8ECF1" stroke-width="2.5" stroke-linecap="round"></path>
+        <circle cx="42" cy="40" r="4" fill="#E8ECF1"></circle>
+      </svg>
+      <span style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1">
+        <span style="font-size: 19px; font-weight: 600">Metric</span>
+        <span style="font-size: 15px; color: #9AA5B4">km, litres, L/100 km, km/h</span>
+      </span>
+      <span aria-hidden="true" style="width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: #FF9F43">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1A1206" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+      </span>
+    </label>
+
+    <label style="display: flex; align-items: center; gap: 16px; padding: 16px; background: #171D25; border: 2px solid #2A333F; border-radius: 18px; cursor: pointer">
+      <input type="radio" name="preset" value="us" style="position: absolute; opacity: 0; width: 1px; height: 1px">
+      <svg width="84" height="70" viewBox="0 0 84 70" aria-hidden="true">
+        <path d="{{uTrack}}" fill="none" stroke="#2A333F" stroke-width="5" stroke-linecap="round"></path>
+        <path d="{{uFill}}" fill="none" stroke="#6B7889" stroke-width="5" stroke-linecap="round"></path>
+        <path d="{{uNeedle}}" stroke="#C9D1DB" stroke-width="2.5" stroke-linecap="round"></path>
+        <circle cx="42" cy="40" r="4" fill="#C9D1DB"></circle>
+      </svg>
+      <span style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1">
+        <span style="font-size: 19px; font-weight: 600">US</span>
+        <span style="font-size: 15px; color: #9AA5B4">miles, gallons, mpg, mph</span>
+      </span>
+      <span aria-hidden="true" style="width: 24px; height: 24px; box-sizing: border-box; border-radius: 12px; border: 2px solid #4A5564"></span>
+    </label>
+  </fieldset>
+
+  <div style="display: flex; gap: 12px; padding: 14px 16px; background: #151B22; border-radius: 14px">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FF9F43" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16"></path><path d="M3 21h12M4 10h10"></path><path d="M14 8h2a2 2 0 0 1 2 2v6a1.5 1.5 0 0 0 3 0V8l-3-3"></path></svg>
+    <p style="margin: 0; font-size: 15px; color: #C9D1DB">Refuels are entered in gallons either way, since that is what the pump shows. You can switch a single refuel to litres.</p>
+  </div>
+
+  <div style="flex-grow: 1"></div>
+
+  <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 12px">
+    <button type="button" style="height: 54px; border: 1px solid #2A333F; border-radius: 16px; background: transparent; font-size: 17px; font-weight: 500; cursor: pointer">Back</button>
+    <a href="Main.dc.html" style="height: 54px; display: flex; align-items: center; justify-content: center; border-radius: 16px; background: #FF9F43; color: #1A1206; text-decoration: none; font-size: 17px; font-weight: 600">Start tracking</a>
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var cx = 42, cy = 40;
+    function pt(r, deg) {
+      var a = deg * Math.PI / 180;
+      return [(cx + r * Math.cos(a)).toFixed(2), (cy + r * Math.sin(a)).toFixed(2)];
+    }
+    function arc(r, f0, f1) {
+      var a0 = 150 + 240 * f0, a1 = 150 + 240 * f1;
+      var s = pt(r, a0), e = pt(r, a1);
+      return 'M' + s[0] + ' ' + s[1] + ' A' + r + ' ' + r + ' 0 ' + ((a1 - a0) > 180 ? 1 : 0) + ' 1 ' + e[0] + ' ' + e[1];
+    }
+    function needle(f) {
+      var a = 150 + 240 * f;
+      var t = pt(26, a), b = pt(-6, a);
+      return 'M' + b[0] + ' ' + b[1] + 'L' + t[0] + ' ' + t[1];
+    }
+    var m = 8.1 / 20, u = 29 / 60;
+    return {
+      mTrack: arc(34, 0, 1), mFill: arc(34, 0, m), mNeedle: needle(m),
+      uTrack: arc(34, 0, 1), uFill: arc(34, 0, u), uNeedle: needle(u)
+    };
+  }
+}
+</script>
+</body>
+</html>
