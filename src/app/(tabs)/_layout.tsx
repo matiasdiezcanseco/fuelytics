@@ -1,7 +1,7 @@
 import { Tabs } from "expo-router/js-tabs";
 import type { ComponentProps } from "react";
 import { ActiveVehicleHeader } from "../../components/active-vehicle-header";
-import { TabBar } from "../../components/ui";
+import { ScreenHeaderInset, TabBar } from "../../components/ui";
 import { createTabBarItems, tabs } from "../../navigation/tab-navigation";
 
 type NavigatorBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>["tabBar"]>>[0];
@@ -16,7 +16,11 @@ export default function TabLayout() {
       <Tabs.Screen name="index" options={{
         title: tabs.index.label,
         headerShown: true,
-        header: () => <ActiveVehicleHeader />,
+        header: () => (
+          <ScreenHeaderInset>
+            <ActiveVehicleHeader />
+          </ScreenHeaderInset>
+        ),
       }} />
       <Tabs.Screen name="history" options={{
         title: tabs.history.label,

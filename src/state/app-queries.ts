@@ -7,6 +7,7 @@ import {
   updateSettingsPreferences,
 } from "../db/app-repository";
 import { useDatabase, type Database } from "../db/database";
+import { listVehicleLastDrives } from "../db/vehicle-last-drives";
 import { countVehicleEntries, deleteVehicle, saveVehicle, setVehicleArchived } from "../db/vehicle-repository";
 import type { Settings } from "../domain";
 import { useAppStore } from "./app-store";
@@ -23,6 +24,15 @@ export function useSettingsQuery() {
 export function useVehiclesQuery() {
   const db = useDatabase();
   return useQuery({ queryKey: vehiclesKey, queryFn: () => listVehicles(db) });
+}
+
+export function useVehicleLastDrivesQuery(enabled: boolean) {
+  const db = useDatabase();
+  return useQuery({
+    queryKey: [...vehiclesKey, "last-drives"],
+    queryFn: () => listVehicleLastDrives(db),
+    enabled,
+  });
 }
 
 export function useVehicleEntryCountsQuery(id: string) {

@@ -1,10 +1,14 @@
 import type { PropsWithChildren } from "react";
-import { Modal, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
+import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, radius, space } from "../../theme";
 import { IconButton } from "./controls";
 import { Icon } from "./icon";
 import { Text } from "./text";
+
+export function LoadingIndicator({ accessibilityLabel }: { accessibilityLabel: string }) {
+  return <ActivityIndicator accessibilityLabel={accessibilityLabel} color={colors.accent} />;
+}
 
 export function BottomSheet({
   visible = true, onClose, title, children, closeDisabled = false,

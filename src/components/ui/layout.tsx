@@ -1,11 +1,18 @@
 import type { PropsWithChildren, ReactNode } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { FlatList, ScrollView, StyleSheet, View, type FlatListProps } from "react-native";
 import { SafeAreaView, type Edge } from "react-native-safe-area-context";
 import { colors, radius, space } from "../../theme";
 import { Text } from "./text";
 
 const gaps = { tight: 4, small: 8, medium: 10, normal: 12, panel: 18, form: 22, section: space.section } as const;
 type Gap = keyof typeof gaps;
+
+const screenEdges = {
+  all: ["top", "left", "bottom", "right"],
+  tab: ["top", "left", "right"],
+  sides: ["left", "right"],
+} satisfies Record<string, Edge[]>;
+type ScreenSafeArea = keyof typeof screenEdges;
 
 export function Stack({ children, gap = "normal", fill = false }: PropsWithChildren<{
   gap?: Gap;
@@ -51,17 +58,11 @@ export function Screen({
 }: PropsWithChildren<{
   footer?: ReactNode;
   gap?: Gap;
-  safeArea?: "all" | "tab" | "sides";
+  safeArea?: ScreenSafeArea;
   variant?: "page" | "form";
 }>) {
-  const edges: Record<typeof safeArea, Edge[]> = {
-    all: ["top", "left", "bottom", "right"],
-    tab: ["top", "left", "right"],
-    sides: ["left", "right"],
-  };
-
   return (
-    <SafeAreaView style={styles.screen} edges={edges[safeArea]}>
+    <SafeAreaView style={styles.screen} edges={screenEdges[safeArea]}>
       <ScrollView
         contentContainerStyle={[
           styles.screenContent,
@@ -75,6 +76,32 @@ export function Screen({
       {footer && <View style={styles.footer}>{footer}</View>}
     </SafeAreaView>
   );
+}
+
+export function ScreenList<Item>({
+  safeArea = "all", ...list
+}: Pick<FlatListProps<Item>, "data" | "keyExtractor" | "renderItem" | "ListHeaderComponent" | "ListFooterComponent"> & {
+  safeArea?: ScreenSafeArea;
+}) {
+  return (
+    <SafeAreaView style={styles.screen} edges={screenEdges[safeArea]}>
+      <FlatList
+        {...list}
+        contentContainerStyle={[styles.screenContent, styles.listContent]}
+        ListHeaderComponentStyle={styles.listHeader}
+        ListFooterComponentStyle={list.data?.length ? styles.listFooter : undefined}
+        ItemSeparatorComponent={ListSpacer}
+      />
+    </SafeAreaView>
+  );
+}
+
+function ListSpacer() {
+  return <View style={styles.listSpacer} />;
+}
+
+export function ScreenHeaderInset({ children }: PropsWithChildren) {
+  return <SafeAreaView style={styles.screenHeaderInset} edges={screenEdges.tab}>{children}</SafeAreaView>;
 }
 
 const panelVariants = {
@@ -124,6 +151,11 @@ const styles = StyleSheet.create({
   divider: { height: 1, backgroundColor: colors.border },
   screen: { flex: 1, backgroundColor: colors.background },
   screenContent: { paddingHorizontal: space.screen, paddingTop: 28, paddingBottom: space.screen },
+  screenHeaderInset: { backgroundColor: colors.background, paddingHorizontal: space.screen, paddingTop: 28 },
+  listContent: { paddingTop: 18 },
+  listHeader: { marginBottom: 24 },
+  listFooter: { marginTop: 24 },
+  listSpacer: { height: 24 },
   formContent: { paddingTop: space.screen },
   footer: { paddingHorizontal: space.screen, paddingTop: 10, paddingBottom: 28 },
   panel: { borderRadius: radius.panel },

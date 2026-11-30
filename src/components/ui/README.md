@@ -10,6 +10,8 @@ render with tabular figures and values are displayed as supplied.
 | Component | Props |
 | --- | --- |
 | `Screen` | Scrolls `children` with V2 page padding. `variant="form"` uses the smaller top inset. `gap` sets vertical spacing. `footer` pins actions below the scroll content. `safeArea="tab"` leaves the bottom inset to the tab bar. Use `"sides"` when the navigator already handles the top and bottom. |
+| `ScreenList` | Virtualized list with V2 page padding and spacing between items. Supply `data`, `keyExtractor`, `renderItem` and optional list header and footer. Supports the same `safeArea` modes as `Screen`. |
+| `ScreenHeaderInset` | Adds the top and side safe-area insets and V2 page padding to a fixed navigator header. |
 | `Stack` | Vertical `children`, optional `fill` and `gap`. |
 | `Inline` | Horizontal `children` with `gap`, `justify` (start, center, between, end), `align` (center, start, baseline, stretch) and `wrap`. |
 | `Fill` | Gives a child an equal share of an `Inline` or fills remaining space in a column. Use it around paired sheet buttons. |
@@ -28,14 +30,15 @@ secondary, muted, inverse, good, ac, warning and error tones.
 | Component | Props |
 | --- | --- |
 | `Button` | `label`, `onPress`, optional `variant` (primary, secondary, destructive, ghost), `size` (regular or compact), `icon`, `disabled` and `accessibilityLabel`. |
-| `IconButton` | Round action with `icon`, `onPress` and required `accessibilityLabel`. Optional `variant` (panel, sheet, ghost), glyph `size`, `align`, `expanded` and `disabled`. |
-| `ListRow` | `label` with optional `detail`, `detailIcon`, `labelTone`, `labelWeight`, leading `icon` and `iconTone`, right-aligned `value` and `valueDetail`, `status`, `chevron`, `divider`, `middle` and `trailing` slots. `variant` is default, record (History), choice (sheet), metric (speed bands) or outline (calculated result). Supply `onPress`, `onLongPress`, `disabled`, optional radio `selected` and an `accessibilityLabel` for actionable rows. Keep rows with interactive slots nonpressable. |
+| `IconButton` | Round action with `icon`, `onPress` and required `accessibilityLabel`. Optional `variant` (panel, sheet, ghost), glyph `size`, `align`, `expanded` and `disabled`. Use `placement="floating"` to anchor it to the bottom right of its container. |
+| `ListRow` | `label` with optional `detail`, `detailIcon`, `labelTone`, `labelWeight`, leading `icon` and `iconTone`, right-aligned `value` and `valueDetail`, `status`, `chevron`, `divider`, `middle` and `trailing` slots. `variant` is default, record (History), choice (sheet), metric (speed bands) or outline (calculated result). Supply `onPress`, `onLongPress`, `disabled`, optional radio `selected` and accessibility props for actionable rows. Use `accessibilityActions` and `onAccessibilityAction` for alternate actions. Keep rows with interactive slots nonpressable. |
 | `SegmentedControl` | Controlled `value` and `onChange` with `options` (each a `label`, unique string `value` and optional `disabled`). Supply `accessibilityLabel`. `variant="inline"` fits inside a row. `disabled` disables the whole group. |
 | `UnitChip` | `label` and optional `onPress`, `accessibilityLabel` and `disabled`. Providing `onPress` shows a chevron. |
 | `ChoiceCard` | Setup option with `label`, `description`, `selected`, `onPress` and optional `disabled` and `accessibilityLabel`. For sheet rows, supply `selected` and use `SelectionIndicator` in the row's trailing slot. |
 | `SelectionIndicator` | Decorative circle with a check when `selected` is true. |
 | `InputRow` | `label` and either one `field` or a pair of `fields`. Optional `prefix` (currency), `unit` (UnitChip props), `calculated`, `calculatedHint`, `error`, `warning`, `disabled` and `divider`. Calculated input stays editable so the caller can let the user override it. |
 | `Banner` | `message`, optional `title` and `tone` (warning or error). |
+| `LoadingIndicator` | Themed spinner with a required `accessibilityLabel`. |
 
 An `InputField` takes controlled `value` and `onChangeText`, standard
 keyboard and focus props, optional `suffix` and `size` (short, regular,
