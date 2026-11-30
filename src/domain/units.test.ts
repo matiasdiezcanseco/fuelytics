@@ -5,6 +5,7 @@ import {
   distanceToKm,
   speedFromKmh,
   speedToKmh,
+  updateUnitPreferences,
   unitsForPreset,
   volumeFromLitres,
   volumeToLitres,
@@ -51,4 +52,15 @@ test("applies both presets with Gallons as the Refuel Input unit", () => {
     displayUnits: { distance: "mi", volume: "gal", consumption: "mpg", speed: "mph" },
     inputUnits: { distance: "mi", volume: "gal", consumption: "mpg", speed: "mph" },
   });
+});
+
+test("changes an Input unit independently of the other Input and Display units", () => {
+  const initial = unitsForPreset("metric");
+  const updated = updateUnitPreferences(initial, "inputUnits", { speed: "mph" });
+
+  expect(updated).toEqual({
+    displayUnits: { distance: "km", volume: "L", consumption: "L/100 km", speed: "km/h" },
+    inputUnits: { distance: "km", volume: "gal", consumption: "L/100 km", speed: "mph" },
+  });
+  expect(initial.inputUnits.speed).toBe("km/h");
 });

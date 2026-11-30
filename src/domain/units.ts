@@ -58,6 +58,24 @@ export type Units = {
   speed: SpeedUnit;
 };
 
+export type UnitPreferences = {
+  displayUnits: Units;
+  inputUnits: Units;
+};
+
+export function updateUnitPreferences(
+  preferences: UnitPreferences,
+  group: keyof UnitPreferences,
+  changes: Partial<Units>,
+): UnitPreferences {
+  const { displayUnits, inputUnits } = preferences;
+  return {
+    displayUnits,
+    inputUnits,
+    [group]: { ...preferences[group], ...changes },
+  };
+}
+
 export type UnitPreset = "metric" | "us";
 
 const PRESET_UNITS: Record<UnitPreset, Units> = {
@@ -65,10 +83,7 @@ const PRESET_UNITS: Record<UnitPreset, Units> = {
   us: { distance: "mi", volume: "gal", consumption: "mpg", speed: "mph" },
 };
 
-export function unitsForPreset(preset: UnitPreset): {
-  displayUnits: Units;
-  inputUnits: Units;
-} {
+export function unitsForPreset(preset: UnitPreset): UnitPreferences {
   const units = PRESET_UNITS[preset];
   return {
     displayUnits: { ...units },

@@ -1,5 +1,11 @@
 import { and, eq, sql } from "drizzle-orm";
-import { unitsForPreset, type UnitPreset } from "../domain";
+import {
+  unitsForPreset,
+  updateUnitPreferences,
+  type UnitPreferences,
+  type UnitPreset,
+  type Units,
+} from "../domain";
 import type { Database } from "./database";
 import { settings, vehicles } from "./schema";
 
@@ -38,6 +44,21 @@ function saveSettings(db: Connection, updatedSettings: Settings): Settings {
     .run();
 
   return updatedSettings;
+}
+
+export type SettingsPreferenceChange =
+  | { group: keyof UnitPreferences; units: Partial<Units> }
+  | Pick<Settings, "currency">;
+
+export function updateSettingsPreferences(db: Database, change: SettingsPreferenceChange): Settings {
+  return db.transaction((tx) => {
+    const current = loadSettings(tx);
+    const updated = "group" in change
+      ? updateUnitPreferences(current, change.group, change.units)
+      : change;
+
+    return saveSettings(tx, { ...current, ...updated });
+  });
 }
 
 export type SetupInput = {
