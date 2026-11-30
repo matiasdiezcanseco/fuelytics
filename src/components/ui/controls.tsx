@@ -37,7 +37,7 @@ export function Button({
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
-      pressScale
+      pressScale={size === "compact"}
       style={({ pressed }) => [
         styles.button,
         size === "compact" && styles.buttonCompact,

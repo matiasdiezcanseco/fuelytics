@@ -60,8 +60,6 @@ function TrendChart({
               disableScroll
               isAnimated={!reduceMotion}
               animationDuration={motion.slow * 2}
-              animateOnDataChange={!reduceMotion}
-              onDataChangeAnimationDuration={motion.slow}
               interpolateMissingValues={readings.length > 1}
               extrapolateMissingValues={false}
               color={trendChart.lineColor}

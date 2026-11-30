@@ -42,6 +42,8 @@ export default function HistoryScreen() {
   const units = useAppStore((state) => state.displayUnits);
   const currency = useAppStore((state) => state.currency);
   const [filter, setFilter] = useState<(typeof filters)[number]>("All");
+  // Only the entry being deleted fades out; a filter change swaps rows without exits.
+  const [removingKey, setRemovingKey] = useState<string | null>(null);
   const drives = useDrivesQuery(vehicleId);
   const refuels = useRefuelsQuery(vehicleId);
   const deleteDrive = useDeleteDrive();
@@ -68,13 +70,14 @@ export default function HistoryScreen() {
     const { kind, record } = entry;
     const remove = kind === "drive" ? deleteDrive : deleteRefuel;
     const deleting = remove.isPending && remove.variables?.id === record.id;
-    const requestDelete = () => confirmEntryDeletion(kind, () => remove.mutateAsync({
-      id: record.id,
-      vehicleId: record.vehicleId,
-    }));
+    const key = `${kind}:${record.id}`;
+    const requestDelete = () => confirmEntryDeletion(kind, () => {
+      setRemovingKey(key);
+      return remove.mutateAsync({ id: record.id, vehicleId: record.vehicleId });
+    });
 
     return (
-      <Presence key={`${kind}:${record.id}`} exit>
+      <Presence key={key} exit={key === removingKey}>
         <HistoryRow
           entry={entry}
           units={units}

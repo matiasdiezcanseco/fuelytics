@@ -72,7 +72,7 @@ live in `motion` in `src/theme`. Curves, transitions and the components
 below live in `motion.tsx`. Reanimated follows the Android "Remove
 animations" setting, so every animation completes instantly when it's on.
 
-Built-in motion: `Button`, `IconButton`, `ChoiceCard` and tabs shrink
+Built-in motion: compact `Button`s, `IconButton`, `ChoiceCard` and tabs shrink
 slightly when pressed. `SegmentedControl` and `TabBar` slide a pill to the
 selection. `BottomSheet` slides up over a fading scrim and slides away
 before it unmounts, so keep it mounted and toggle `visible`. `Dialog`
