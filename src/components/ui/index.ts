@@ -10,3 +10,4 @@ export { InputRow, type InputField } from "./input-row";
 export { Banner, BottomSheet, Dialog, ScreenHeader } from "./surfaces";
 export { TabBar, type TabBarItem } from "./tab-bar";
 export { VehicleTrigger } from "./vehicle-trigger";
+export { Touchable, type TouchableProps } from "./touchable";

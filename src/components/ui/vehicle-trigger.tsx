@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, View } from "react-native";
+import { Touchable } from "./touchable";
+import { StyleSheet, View } from "react-native";
 import { space } from "../../theme";
 import { Icon } from "./icon";
 import { Text } from "./text";
@@ -16,7 +17,7 @@ export function VehicleTrigger({
   const compact = variant === "compact";
 
   return (
-    <Pressable
+    <Touchable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? `Change active vehicle, ${name}${detail ? `, ${detail}` : ""}`}
       accessibilityState={{ expanded }}
@@ -30,7 +31,7 @@ export function VehicleTrigger({
         <Icon name="chevronDown" size={compact ? 16 : 18} tone="secondary" />
       </View>
       {detail && <Text variant="secondary">{detail}</Text>}
-    </Pressable>
+    </Touchable>
   );
 }
 

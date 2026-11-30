@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, View } from "react-native";
+import { Touchable } from "./touchable";
+import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, space } from "../../theme";
 import { Icon, type IconName } from "./icon";
@@ -32,7 +33,7 @@ export function TabBar({ items, activeKey, safeArea = true }: {
         {items.map(({ key, label, icon, onPress, onLongPress }) => {
           const selected = key === activeKey;
           return (
-            <Pressable
+            <Touchable
               key={key}
               accessibilityLabel={label}
               accessibilityRole="tab"
@@ -43,7 +44,7 @@ export function TabBar({ items, activeKey, safeArea = true }: {
             >
               <Icon name={icon} size={22} tone={selected ? "primary" : "secondary"} />
               {selected && <Text variant="secondary" tone="primary" weight="semibold" numberOfLines={1}>{label}</Text>}
-            </Pressable>
+            </Touchable>
           );
         })}
       </View>

@@ -1,5 +1,6 @@
+import { Touchable } from "./touchable";
 import type { ReactNode } from "react";
-import { Pressable, StyleSheet, View, type PressableProps } from "react-native";
+import { StyleSheet, View, type PressableProps } from "react-native";
 import { colors } from "../../theme";
 import { Icon, type IconName, type IconTone } from "./icon";
 import { StatusDot, type StatusTone } from "./metrics";
@@ -88,7 +89,7 @@ export function ListRow({
   const row = !onPress && !onLongPress ? (
     <View style={rowStyle}>{content}</View>
   ) : (
-    <Pressable
+    <Touchable
       accessibilityRole={selected === undefined ? "button" : "radio"}
       accessibilityLabel={accessibilityLabel}
       accessibilityHint={accessibilityHint}
@@ -102,7 +103,7 @@ export function ListRow({
       style={({ pressed }) => [rowStyle, (pressed || disabled) && styles.dimmed]}
     >
       {content}
-    </Pressable>
+    </Touchable>
   );
 
   if (!error) return row;

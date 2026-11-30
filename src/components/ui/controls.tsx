@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, View } from "react-native";
+import { Touchable } from "./touchable";
+import { StyleSheet, View } from "react-native";
 import { colors, radius, space } from "../../theme";
 import { Icon, type IconName } from "./icon";
 import { Text, type TextTone } from "./text";
@@ -26,7 +27,7 @@ export function Button({
 }) {
   const { container, tone } = buttonVariants[variant];
   return (
-    <Pressable
+    <Touchable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled }}
@@ -50,7 +51,7 @@ export function Button({
           {label}
         </Text>
       </View>
-    </Pressable>
+    </Touchable>
   );
 }
 
@@ -73,7 +74,7 @@ export function IconButton({
   placement?: "inline" | "floating";
 }) {
   return (
-    <Pressable
+    <Touchable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled, expanded }}
@@ -88,7 +89,7 @@ export function IconButton({
       ]}
     >
       <Icon name={icon} size={size} />
-    </Pressable>
+    </Touchable>
   );
 }
 
@@ -108,7 +109,7 @@ export function UnitChip({ label, onPress, accessibilityLabel, disabled }: {
   if (!onPress) return <View style={styles.chip}>{content}</View>;
 
   return (
-    <Pressable
+    <Touchable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? `Change unit, ${label}`}
       accessibilityState={{ disabled }}
@@ -118,7 +119,7 @@ export function UnitChip({ label, onPress, accessibilityLabel, disabled }: {
       style={({ pressed }) => [styles.chip, (pressed || disabled) && styles.dimmed]}
     >
       {content}
-    </Pressable>
+    </Touchable>
   );
 }
 
@@ -148,7 +149,7 @@ export function SegmentedControl<Value extends string>({
         const checked = option.value === value;
         const isDisabled = disabled || option.disabled;
         return (
-          <Pressable
+          <Touchable
             key={option.value}
             accessibilityRole="radio"
             accessibilityState={{ checked, disabled: isDisabled }}
@@ -165,7 +166,7 @@ export function SegmentedControl<Value extends string>({
                 {option.label}
               </Text>
             </View>
-          </Pressable>
+          </Touchable>
         );
       })}
     </View>
@@ -187,7 +188,7 @@ export function ChoiceCard({
   label, description, selected, onPress, disabled, accessibilityLabel,
 }: Action & { label: string; description?: string; selected: boolean }) {
   return (
-    <Pressable
+    <Touchable
       accessibilityRole="radio"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ checked: selected, disabled }}
@@ -204,7 +205,7 @@ export function ChoiceCard({
         {description && <Text variant="secondary" tone={selected ? "value" : "secondary"}>{description}</Text>}
       </View>
       <SelectionIndicator selected={selected} />
-    </Pressable>
+    </Touchable>
   );
 }
 
