@@ -73,7 +73,11 @@ export default function HistoryScreen() {
     const key = `${kind}:${record.id}`;
     const requestDelete = () => confirmEntryDeletion(kind, () => {
       setRemovingKey(key);
-      return remove.mutateAsync({ id: record.id, vehicleId: record.vehicleId });
+      return remove.mutateAsync({ id: record.id, vehicleId: record.vehicleId }).catch((error: unknown) => {
+        // The row stays, so it must not fade out on a later filter change.
+        setRemovingKey((current) => current === key ? null : current);
+        throw error;
+      });
     });
 
     return (
