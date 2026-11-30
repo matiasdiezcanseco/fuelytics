@@ -12,3 +12,4 @@ export * from "./units";
 export * from "./drive";
 export * from "./summary";
 export * from "./refuel";
+export * from "./vehicle";

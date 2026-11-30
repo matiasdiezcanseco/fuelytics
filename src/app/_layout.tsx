@@ -86,6 +86,7 @@ function AppStack() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="drive" options={{ headerShown: false, presentation: "modal" }} />
         <Stack.Screen name="refuel" options={{ headerShown: false, presentation: "modal" }} />
+        <Stack.Screen name="vehicle" options={{ title: "Add vehicle", presentation: "modal" }} />
       </Stack.Protected>
       <Stack.Protected guard={!hasActiveVehicle} redirectTo="/">
         <Stack.Screen name="setup" options={{ headerShown: false }} />

@@ -1,5 +1,6 @@
 import { and, eq, sql } from "drizzle-orm";
 import {
+  resolveActiveVehicleId,
   unitsForPreset,
   updateUnitPreferences,
   type UnitPreferences,
@@ -19,11 +20,7 @@ export function listVehicles(db: Connection) {
 
 export function loadSettings(db: Connection): Settings {
   const row = db.select().from(settings).where(eq(settings.id, 1)).get();
-  const available = listVehicles(db).filter((vehicle) => !vehicle.archived);
-  const activeVehicleId =
-    available.find((vehicle) => vehicle.id === row?.activeVehicleId)?.id ??
-    available[0]?.id ??
-    null;
+  const activeVehicleId = resolveActiveVehicleId(listVehicles(db), row?.activeVehicleId ?? null);
 
   if (!row) {
     return { ...unitsForPreset("metric"), currency: "PEN", activeVehicleId };
@@ -37,7 +34,7 @@ export function loadSettings(db: Connection): Settings {
   };
 }
 
-function saveSettings(db: Connection, updatedSettings: Settings): Settings {
+export function saveSettings(db: Connection, updatedSettings: Settings): Settings {
   db.insert(settings)
     .values({ id: 1, ...updatedSettings })
     .onConflictDoUpdate({ target: settings.id, set: updatedSettings })

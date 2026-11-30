@@ -154,7 +154,7 @@ export function ActiveVehicleHeader({ title }: { title?: string }) {
                   disabled={selection.isPending}
                   onPress={() => {
                     closeSheet();
-                    router.navigate("/settings");
+                    router.navigate({ pathname: "/settings", params: { section: "vehicles" } });
                   }}
                 />
               </View>
@@ -162,7 +162,11 @@ export function ActiveVehicleHeader({ title }: { title?: string }) {
                 <FlowButton
                   label="Add vehicle"
                   variant="raised"
-                  disabled
+                  disabled={selection.isPending}
+                  onPress={() => {
+                    closeSheet();
+                    router.push("/vehicle");
+                  }}
                   icon={<LineIcon size={18} color={colors.primary} path="M12 5v14M5 12h14" strokeWidth={2.25} />}
                 />
               </View>
