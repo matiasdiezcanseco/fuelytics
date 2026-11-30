@@ -93,7 +93,7 @@ export function ConsumptionGauge({ averageConsumption, consumptionRange, unit }:
               <Circle cx={center} cy={center} r={9} fill={colors.background} stroke={colors.accent} strokeWidth={3} />
             </>
           )}
-          <SvgText x={center} y={226} textAnchor="middle" fill={colors.primary} fontFamily={fonts["readout-semibold"]} fontSize={52}>
+          <SvgText x={center} y={226} textAnchor="middle" fill={colors.primary} fontFamily={fonts.semibold} fontSize={52}>
             {average}
           </SvgText>
           <SvgText x={center} y={250} textAnchor="middle" fill={colors.secondary} fontFamily={fonts.medium} fontSize={14}>
