@@ -5,8 +5,11 @@
     "scheme": "fuelytics",
     "version": "1.0.0",
     "orientation": "portrait",
-    "platforms": ["android", "ios"],
-    "userInterfaceStyle": "automatic",
+    "platforms": [
+      "android",
+      "ios"
+    ],
+    "userInterfaceStyle": "dark",
     "android": {
       "package": "com.matiasdiezcanseco.fuelytics",
       "allowBackup": false
@@ -17,18 +20,7 @@
     "plugins": [
       "expo-router",
       "expo-sqlite",
-      [
-        "expo-font",
-        {
-          "fonts": [
-            "node_modules/@expo-google-fonts/barlow/400Regular/Barlow_400Regular.ttf",
-            "node_modules/@expo-google-fonts/barlow/500Medium/Barlow_500Medium.ttf",
-            "node_modules/@expo-google-fonts/barlow/600SemiBold/Barlow_600SemiBold.ttf",
-            "node_modules/@expo-google-fonts/barlow-semi-condensed/500Medium/BarlowSemiCondensed_500Medium.ttf",
-            "node_modules/@expo-google-fonts/barlow-semi-condensed/600SemiBold/BarlowSemiCondensed_600SemiBold.ttf"
-          ]
-        }
-      ],
+      "expo-font",
       "expo-status-bar",
       "@react-native-community/datetimepicker"
     ]
