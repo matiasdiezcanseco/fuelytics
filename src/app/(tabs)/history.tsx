@@ -72,7 +72,7 @@ export default function HistoryScreen() {
         key={vehicleId}
         sections={groupByDay(entries)}
         keyExtractor={(entry) => `${entry.kind}:${entry.record.id}`}
-        contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 92 }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 20, paddingBottom: 92 }}
         stickySectionHeadersEnabled={false}
         ListHeaderComponent={
           <View className="flex-row flex-wrap gap-[8px]" accessibilityLabel="Filter History">
