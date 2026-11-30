@@ -1,7 +1,8 @@
 import { useRouter } from "expo-router";
-import { Alert, Keyboard } from "react-native";
+import { useRef, useState } from "react";
+import { Keyboard } from "react-native";
 import { useVehiclesQuery } from "../state/app-queries";
-import { Banner, Button, Screen, ScreenHeader, Text } from "./ui";
+import { Banner, Button, Dialog, Screen, ScreenHeader, Text } from "./ui";
 
 type EntryKind = "drive" | "refuel";
 
@@ -27,18 +28,48 @@ export function EntryFormHeader({ title, vehicleId, disabled }: {
   );
 }
 
-export function confirmEntryDeletion(kind: EntryKind, remove: () => Promise<unknown>) {
-  Keyboard.dismiss();
-  Alert.alert(`Delete ${kind}?`, `This ${kind} will be permanently deleted.`, [
-    { text: "Cancel", style: "cancel" },
-    {
-      text: "Delete",
-      style: "destructive",
-      onPress: () => {
-        void remove().catch(() => Alert.alert(`Couldn’t delete this ${kind}`, "Try again."));
-      },
-    },
-  ], { cancelable: true });
+export function useEntryDeletion() {
+  const [confirmation, setConfirmation] = useState<{ kind: EntryKind; remove: () => Promise<unknown> } | null>(null);
+  const [error, setError] = useState<EntryKind | null>(null);
+  const currentConfirmation = useRef<typeof confirmation>(null);
+
+  function confirmEntryDeletion(kind: EntryKind, remove: () => Promise<unknown>) {
+    Keyboard.dismiss();
+    const request = { kind, remove };
+    currentConfirmation.current = request;
+    setConfirmation(request);
+  }
+
+  function close() {
+    currentConfirmation.current = null;
+    setConfirmation(null);
+    setError(null);
+  }
+
+  async function deleteEntry() {
+    if (!confirmation || currentConfirmation.current !== confirmation) return;
+    close();
+    try {
+      await confirmation.remove();
+    } catch {
+      setError(confirmation.kind);
+    }
+  }
+
+  const deletionDialog = error ? (
+    <Dialog title={`Couldn’t delete this ${error}`} onClose={close}>
+      <Text>Try again.</Text>
+      <Button label="OK" onPress={close} />
+    </Dialog>
+  ) : confirmation && (
+    <Dialog title={`Delete ${confirmation.kind}?`} onClose={close} dismissOnBackdrop>
+      <Text>This {confirmation.kind} will be permanently deleted.</Text>
+      <Button label="Delete" variant="destructive" onPress={() => void deleteEntry()} />
+      <Button label="Cancel" variant="secondary" onPress={close} />
+    </Dialog>
+  );
+
+  return { confirmEntryDeletion, deletionDialog };
 }
 
 export function DeleteEntryButton({

@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { confirmEntryDeletion } from "../../components/entry-actions";
+import { useEntryDeletion } from "../../components/entry-actions";
 import { HistoryRow, type HistoryEntry } from "../../components/history-row";
 import { Button, LoadingIndicator, Panel, ScreenList, Section, SegmentedControl, Stack, Text } from "../../components/ui";
 import { useAppStore } from "../../state/app-store";
@@ -44,6 +44,7 @@ export default function HistoryScreen() {
   const refuels = useRefuelsQuery(vehicleId);
   const deleteDrive = useDeleteDrive();
   const deleteRefuel = useDeleteRefuel();
+  const { confirmEntryDeletion, deletionDialog } = useEntryDeletion();
   const queries = filter === "All" ? [drives, refuels] : [filter === "Drives" ? drives : refuels];
   const loading = vehicleId !== null && queries.some((query) => query.isPending);
   const failed = queries.filter((query) => query.isError);
@@ -90,36 +91,39 @@ export default function HistoryScreen() {
   }
 
   return (
-    <ScreenList
-      key={vehicleId}
-      safeArea="sides"
-      data={groupByDay(entries)}
-      keyExtractor={(day) => day.key}
-      ListHeaderComponent={
-        <SegmentedControl options={filterOptions} value={filter} onChange={setFilter} accessibilityLabel="Filter History" />
-      }
-      renderItem={({ item: day }) => (
-        <Section heading={day.title} variant="group">
-          <Panel padding="list">
-            {day.data.map((entry, index) => renderEntry(entry, index < day.data.length - 1))}
-          </Panel>
-        </Section>
-      )}
-      ListFooterComponent={loading || failed.length > 0 || entries.length === 0 ? (
-        <Stack>
-          {loading && <LoadingIndicator accessibilityLabel="Loading History" />}
-          {failed.length > 0 && (
-            <Button
-              label="Retry loading History"
-              variant="secondary"
-              onPress={() => void Promise.all(failed.map((query) => query.refetch()))}
-            />
-          )}
-          {!loading && failed.length === 0 && entries.length === 0 && (
-            <Text variant="secondary" align="center">{emptyLabel}</Text>
-          )}
-        </Stack>
-      ) : undefined}
-    />
+    <>
+      <ScreenList
+        key={vehicleId}
+        safeArea="sides"
+        data={groupByDay(entries)}
+        keyExtractor={(day) => day.key}
+        ListHeaderComponent={
+          <SegmentedControl options={filterOptions} value={filter} onChange={setFilter} accessibilityLabel="Filter History" />
+        }
+        renderItem={({ item: day }) => (
+          <Section heading={day.title} variant="group">
+            <Panel padding="list">
+              {day.data.map((entry, index) => renderEntry(entry, index < day.data.length - 1))}
+            </Panel>
+          </Section>
+        )}
+        ListFooterComponent={loading || failed.length > 0 || entries.length === 0 ? (
+          <Stack>
+            {loading && <LoadingIndicator accessibilityLabel="Loading History" />}
+            {failed.length > 0 && (
+              <Button
+                label="Retry loading History"
+                variant="secondary"
+                onPress={() => void Promise.all(failed.map((query) => query.refetch()))}
+              />
+            )}
+            {!loading && failed.length === 0 && entries.length === 0 && (
+              <Text variant="secondary" align="center">{emptyLabel}</Text>
+            )}
+          </Stack>
+        ) : undefined}
+      />
+      {deletionDialog}
+    </>
   );
 }

@@ -62,7 +62,7 @@ a split row. For an editable calculated suggestion, pass the draft as
 | `ScreenHeader` | `title`, optional `subtitle`, `onBack`, `backLabel` and `backDisabled`. Default is centered. `variant="page"` is left-aligned. |
 | `VehicleTrigger` | `name`, optional `detail`, `expanded` and `accessibilityLabel`, plus `onPress`. Use the default variant in Summary and `variant="compact"` under the History title. |
 | `BottomSheet` | `onClose`, `children`, optional `title`, `visible` and `closeDisabled`. A title adds a close control. The scrim and Android back use the same close callback. Long content scrolls. |
-| `Dialog` | Centered modal with `title`, scrollable `children` and `onClose` for Android back. Supply the dialog actions as children. |
+| `Dialog` | Centered modal with `title`, scrollable `children` and `onClose` for Android back. Set `dismissOnBackdrop` to close on an outside tap. Supply the dialog actions as children. |
 | `TabBar` | `activeKey` and ordered `items` with `key`, `label`, `icon`, `onPress` and optional `onLongPress`. Includes device insets by default. Set `safeArea={false}` for an embedded example. |
 
 ## Developer gallery

@@ -2,7 +2,7 @@ import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
 import { useRef, useState, type ComponentRef } from "react";
 import { Keyboard, type ScrollView } from "react-native";
 import { createStore, useStore } from "zustand";
-import { confirmEntryDeletion, DeleteEntryButton, EntryFormHeader, EntryLoadState } from "../components/entry-actions";
+import { DeleteEntryButton, EntryFormHeader, EntryLoadState, useEntryDeletion } from "../components/entry-actions";
 import { EntryDateTime } from "../components/entry-date-time";
 import { formatDraftReading, readDraftReading } from "../components/entry-readings";
 import { EntryUnitInputRow } from "../components/entry-unit-input-row";
@@ -90,6 +90,7 @@ function RefuelForm({ original, refuels }: { original?: Refuel; refuels: readonl
   const initialDraft = draftStore.getInitialState();
   const save = useSaveRefuel();
   const remove = useDeleteRefuel();
+  const { confirmEntryDeletion, deletionDialog } = useEntryDeletion();
   const pending = save.isPending || remove.isPending;
   const writing = useRef(false);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -150,83 +151,86 @@ function RefuelForm({ original, refuels }: { original?: Refuel; refuels: readonl
   }
 
   return (
-    <Screen
-      variant="form"
-      gap="form"
-      scrollRef={scroll}
-      header={<EntryFormHeader title={original ? "Edit refuel" : "New refuel"} vehicleId={vehicleId} disabled={pending} />}
-      footer={
-        <Stack gap="small">
-          {save.isError && <Banner tone="error" message="Couldn’t save this Refuel. Try again." />}
-          <Button label={save.isPending ? "Saving refuel…" : "Save refuel"} onPress={saveRefuel} disabled={pending} />
-          {original && <DeleteEntryButton kind="refuel" pending={remove.isPending} disabled={pending} onPress={requestDelete} />}
-        </Stack>
-      }
-    >
-      <EntryDateTime value={draft.recordedAt} onChange={(recordedAt) => setDraft({ recordedAt })} disabled={pending} />
+    <>
+      <Screen
+        variant="form"
+        gap="form"
+        scrollRef={scroll}
+        header={<EntryFormHeader title={original ? "Edit refuel" : "New refuel"} vehicleId={vehicleId} disabled={pending} />}
+        footer={
+          <Stack gap="small">
+            {save.isError && <Banner tone="error" message="Couldn’t save this Refuel. Try again." />}
+            <Button label={save.isPending ? "Saving refuel…" : "Save refuel"} onPress={saveRefuel} disabled={pending} />
+            {original && <DeleteEntryButton kind="refuel" pending={remove.isPending} disabled={pending} onPress={requestDelete} />}
+          </Stack>
+        }
+      >
+        <EntryDateTime value={draft.recordedAt} onChange={(recordedAt) => setDraft({ recordedAt })} disabled={pending} />
 
-      <Section heading="Purchase" description="Enter any two, as the pump shows them.">
-        {errors.purchase && (
-          <Text variant="caption" tone="error" accessibilityRole="alert" accessibilityLiveRegion="polite">
-            {errors.purchase}
-          </Text>
+        <Section heading="Purchase" description="Enter any two, as the pump shows them.">
+          {errors.purchase && (
+            <Text variant="caption" tone="error" accessibilityRole="alert" accessibilityLiveRegion="polite">
+              {errors.purchase}
+            </Text>
+          )}
+          <Panel padding="list">
+            <EntryUnitInputRow
+              label="Fuel added"
+              field={{
+                accessibilityLabel: `Fuel added, ${draft.volumeUnit}`,
+                value: draft.volume,
+                placeholder: calculatedVolume ?? "—",
+                onChangeText: (volume) => setDraft({ volume }),
+              }}
+              calculated={calculatedVolume !== undefined}
+              unit={draft.volumeUnit}
+              unitLabel="Volume unit"
+              options={["gal", "L"]}
+              onUnitChange={(volumeUnit) => setDraft({ volumeUnit })}
+              error={errors.volume}
+              disabled={pending}
+              divider
+            />
+            <InputRow
+              label="Total price"
+              field={{
+                accessibilityLabel: `Total price, ${currency}`,
+                value: draft.totalPrice,
+                placeholder: calculatedTotal ?? "—",
+                onChangeText: (totalPrice) => setDraft({ totalPrice }),
+                size: "wide",
+              }}
+              calculated={calculatedTotal !== undefined}
+              prefix={prefix}
+              error={errors.totalPrice}
+              disabled={pending}
+              divider
+            />
+            <InputRow
+              label="Price per gallon"
+              field={{
+                accessibilityLabel: `Price per gallon, ${currency}`,
+                value: draft.pricePerGallon,
+                placeholder: calculatedPrice ?? "—",
+                onChangeText: (pricePerGallon) => setDraft({ pricePerGallon }),
+                size: "wide",
+              }}
+              calculated={calculatedPrice !== undefined}
+              prefix={prefix}
+              error={errors.pricePerGallon}
+              disabled={pending}
+            />
+          </Panel>
+        </Section>
+
+        {warning && refuel && recentPrice !== undefined && (
+          <Banner
+            title="Check the total price"
+            message={`${formatRefuelPrice(refuel.pricePerGallon, currency)} per gallon is far ${warning} your recent ${formatRefuelPrice(recentPrice, currency)}. You can still save it as it is.`}
+          />
         )}
-        <Panel padding="list">
-          <EntryUnitInputRow
-            label="Fuel added"
-            field={{
-              accessibilityLabel: `Fuel added, ${draft.volumeUnit}`,
-              value: draft.volume,
-              placeholder: calculatedVolume ?? "—",
-              onChangeText: (volume) => setDraft({ volume }),
-            }}
-            calculated={calculatedVolume !== undefined}
-            unit={draft.volumeUnit}
-            unitLabel="Volume unit"
-            options={["gal", "L"]}
-            onUnitChange={(volumeUnit) => setDraft({ volumeUnit })}
-            error={errors.volume}
-            disabled={pending}
-            divider
-          />
-          <InputRow
-            label="Total price"
-            field={{
-              accessibilityLabel: `Total price, ${currency}`,
-              value: draft.totalPrice,
-              placeholder: calculatedTotal ?? "—",
-              onChangeText: (totalPrice) => setDraft({ totalPrice }),
-              size: "wide",
-            }}
-            calculated={calculatedTotal !== undefined}
-            prefix={prefix}
-            error={errors.totalPrice}
-            disabled={pending}
-            divider
-          />
-          <InputRow
-            label="Price per gallon"
-            field={{
-              accessibilityLabel: `Price per gallon, ${currency}`,
-              value: draft.pricePerGallon,
-              placeholder: calculatedPrice ?? "—",
-              onChangeText: (pricePerGallon) => setDraft({ pricePerGallon }),
-              size: "wide",
-            }}
-            calculated={calculatedPrice !== undefined}
-            prefix={prefix}
-            error={errors.pricePerGallon}
-            disabled={pending}
-          />
-        </Panel>
-      </Section>
-
-      {warning && refuel && recentPrice !== undefined && (
-        <Banner
-          title="Check the total price"
-          message={`${formatRefuelPrice(refuel.pricePerGallon, currency)} per gallon is far ${warning} your recent ${formatRefuelPrice(recentPrice, currency)}. You can still save it as it is.`}
-        />
-      )}
-    </Screen>
+      </Screen>
+      {deletionDialog}
+    </>
   );
 }

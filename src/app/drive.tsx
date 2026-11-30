@@ -3,7 +3,7 @@ import { useRef, useState, type ComponentRef } from "react";
 import { Keyboard, type ScrollView } from "react-native";
 import { createStore, useStore } from "zustand";
 import { formatConsumptionInput } from "../components/drive-format";
-import { confirmEntryDeletion, DeleteEntryButton, EntryFormHeader, EntryLoadState } from "../components/entry-actions";
+import { DeleteEntryButton, EntryFormHeader, EntryLoadState, useEntryDeletion } from "../components/entry-actions";
 import { EntryDateTime } from "../components/entry-date-time";
 import { formatDraftReading, readDraftReading } from "../components/entry-readings";
 import { EntryUnitInputRow } from "../components/entry-unit-input-row";
@@ -93,6 +93,7 @@ function DriveForm({ original }: { original?: Drive }) {
   const initialDraft = draftStore.getInitialState();
   const save = useSaveDrive();
   const remove = useDeleteDrive();
+  const { confirmEntryDeletion, deletionDialog } = useEntryDeletion();
   const pending = save.isPending || remove.isPending;
   const writing = useRef(false);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -165,139 +166,142 @@ function DriveForm({ original }: { original?: Drive }) {
   }
 
   return (
-    <Screen
-      variant="form"
-      gap="form"
-      scrollRef={scroll}
-      header={<EntryFormHeader title={original ? "Edit drive" : "New drive"} vehicleId={vehicleId} disabled={pending} />}
-      footer={
-        <Stack gap="small">
-          {save.isError && <Banner tone="error" message="Couldn’t save this Drive. Try again." />}
-          <Button label={save.isPending ? "Saving drive…" : "Save drive"} onPress={saveDrive} disabled={pending} />
-          {original && <DeleteEntryButton kind="drive" pending={remove.isPending} disabled={pending} onPress={requestDelete} />}
-        </Stack>
-      }
-    >
-      <EntryDateTime value={draft.recordedAt} onChange={(recordedAt) => setDraft({ recordedAt })} disabled={pending} />
+    <>
+      <Screen
+        variant="form"
+        gap="form"
+        scrollRef={scroll}
+        header={<EntryFormHeader title={original ? "Edit drive" : "New drive"} vehicleId={vehicleId} disabled={pending} />}
+        footer={
+          <Stack gap="small">
+            {save.isError && <Banner tone="error" message="Couldn’t save this Drive. Try again." />}
+            <Button label={save.isPending ? "Saving drive…" : "Save drive"} onPress={saveDrive} disabled={pending} />
+            {original && <DeleteEntryButton kind="drive" pending={remove.isPending} disabled={pending} onPress={requestDelete} />}
+          </Stack>
+        }
+      >
+        <EntryDateTime value={draft.recordedAt} onChange={(recordedAt) => setDraft({ recordedAt })} disabled={pending} />
 
-      <Section heading="Trip" description="Enter any two. The third is worked out for you.">
-        {errors.trip && (
-          <Text variant="caption" tone="error" accessibilityRole="alert" accessibilityLiveRegion="polite">
-            {errors.trip}
-          </Text>
-        )}
-        <Panel padding="list">
-          <EntryUnitInputRow
-            label="Distance"
-            field={{
-              value: draft.distance,
-              placeholder: distance ?? "—",
-              onChangeText: (value) => setDraft({ distance: value }),
-            }}
-            calculated={distance !== undefined}
-            unit={units.distance}
-            unitLabel="Distance unit"
-            options={["km", "mi"]}
-            onUnitChange={(unit) => setDraft({ units: { ...units, distance: unit } })}
-            error={errors.distance}
-            disabled={pending}
-            divider
-          />
-          <InputRow
-            label="Driving time"
-            fields={[
-              {
-                accessibilityLabel: "Hours",
-                value: draft.hours,
-                placeholder: hours === undefined ? "—" : formatReading(hours),
-                suffix: "h",
-                inputMode: "numeric",
-                onChangeText: (value) => setDraft({ hours: value }),
-              },
-              {
-                accessibilityLabel: "Minutes",
-                value: draft.minutes,
-                placeholder: minutes === undefined ? "—" : formatReading(minutes),
-                suffix: "min",
-                inputMode: "numeric",
-                onChangeText: (value) => setDraft({ minutes: value }),
-              },
-            ]}
-            calculated={duration !== undefined}
-            error={errors.duration}
-            disabled={pending}
-            divider
-          />
-          <EntryUnitInputRow
-            label="Average speed"
-            field={{
-              value: draft.speed,
-              placeholder: speed ?? "—",
-              onChangeText: (value) => setDraft({ speed: value }),
-            }}
-            calculated={speed !== undefined}
-            unit={units.speed}
-            unitLabel="Speed unit"
-            options={["km/h", "mph"]}
-            onUnitChange={(unit) => setDraft({ units: { ...units, speed: unit } })}
-            error={errors.speed}
-            warning={warnings.speed}
-            disabled={pending}
-          />
-        </Panel>
-      </Section>
+        <Section heading="Trip" description="Enter any two. The third is worked out for you.">
+          {errors.trip && (
+            <Text variant="caption" tone="error" accessibilityRole="alert" accessibilityLiveRegion="polite">
+              {errors.trip}
+            </Text>
+          )}
+          <Panel padding="list">
+            <EntryUnitInputRow
+              label="Distance"
+              field={{
+                value: draft.distance,
+                placeholder: distance ?? "—",
+                onChangeText: (value) => setDraft({ distance: value }),
+              }}
+              calculated={distance !== undefined}
+              unit={units.distance}
+              unitLabel="Distance unit"
+              options={["km", "mi"]}
+              onUnitChange={(unit) => setDraft({ units: { ...units, distance: unit } })}
+              error={errors.distance}
+              disabled={pending}
+              divider
+            />
+            <InputRow
+              label="Driving time"
+              fields={[
+                {
+                  accessibilityLabel: "Hours",
+                  value: draft.hours,
+                  placeholder: hours === undefined ? "—" : formatReading(hours),
+                  suffix: "h",
+                  inputMode: "numeric",
+                  onChangeText: (value) => setDraft({ hours: value }),
+                },
+                {
+                  accessibilityLabel: "Minutes",
+                  value: draft.minutes,
+                  placeholder: minutes === undefined ? "—" : formatReading(minutes),
+                  suffix: "min",
+                  inputMode: "numeric",
+                  onChangeText: (value) => setDraft({ minutes: value }),
+                },
+              ]}
+              calculated={duration !== undefined}
+              error={errors.duration}
+              disabled={pending}
+              divider
+            />
+            <EntryUnitInputRow
+              label="Average speed"
+              field={{
+                value: draft.speed,
+                placeholder: speed ?? "—",
+                onChangeText: (value) => setDraft({ speed: value }),
+              }}
+              calculated={speed !== undefined}
+              unit={units.speed}
+              unitLabel="Speed unit"
+              options={["km/h", "mph"]}
+              onUnitChange={(unit) => setDraft({ units: { ...units, speed: unit } })}
+              error={errors.speed}
+              warning={warnings.speed}
+              disabled={pending}
+            />
+          </Panel>
+        </Section>
 
-      <Section heading="From the car">
-        <Panel padding="list">
-          <EntryUnitInputRow
-            label="Consumption"
-            field={{
-              accessibilityLabel: "Consumption shown by the car",
-              value: draft.consumption,
-              placeholder: "—",
-              onChangeText: (value) => setDraft({ consumption: value }),
-            }}
-            unit={units.consumption}
-            unitLabel="Consumption unit"
-            options={["L/100 km", "km/L", "mpg"]}
-            onUnitChange={(unit) => setDraft({ units: { ...units, consumption: unit } })}
-            error={errors.consumption}
-            warning={warnings.consumption}
-            disabled={pending}
-            divider
-          />
+        <Section heading="From the car">
+          <Panel padding="list">
+            <EntryUnitInputRow
+              label="Consumption"
+              field={{
+                accessibilityLabel: "Consumption shown by the car",
+                value: draft.consumption,
+                placeholder: "—",
+                onChangeText: (value) => setDraft({ consumption: value }),
+              }}
+              unit={units.consumption}
+              unitLabel="Consumption unit"
+              options={["L/100 km", "km/L", "mpg"]}
+              onUnitChange={(unit) => setDraft({ units: { ...units, consumption: unit } })}
+              error={errors.consumption}
+              warning={warnings.consumption}
+              disabled={pending}
+              divider
+            />
+            <ListRow
+              variant="control"
+              label="Air conditioning"
+              error={errors.acOn}
+              trailing={
+                <SegmentedControl
+                  variant="inline"
+                  accessibilityLabel="Air conditioning"
+                  options={[{ label: "On", value: "on" }, { label: "Off", value: "off" }]}
+                  value={draft.acOn === undefined ? undefined : draft.acOn ? "on" : "off"}
+                  onChange={(value) => setDraft({ acOn: value === "on" })}
+                  disabled={pending}
+                />
+              }
+            />
+          </Panel>
+        </Section>
+
+        <Panel variant="outline" padding="list">
           <ListRow
-            variant="control"
-            label="Air conditioning"
-            error={errors.acOn}
+            variant="outline"
+            label="Fuel used on this drive"
+            status={fuelUsedLitres === null ? undefined : "good"}
             trailing={
-              <SegmentedControl
-                variant="inline"
-                accessibilityLabel="Air conditioning"
-                options={[{ label: "On", value: "on" }, { label: "Off", value: "off" }]}
-                value={draft.acOn === undefined ? undefined : draft.acOn ? "on" : "off"}
-                onChange={(value) => setDraft({ acOn: value === "on" })}
-                disabled={pending}
+              <ValueWithUnit
+                variant="result"
+                value={fuelUsedLitres === null ? "—" : formatReading(volumeFromLitres(fuelUsedLitres, fuelUnit))}
+                unit={fuelUsedLitres === null ? undefined : fuelUnit}
               />
             }
           />
         </Panel>
-      </Section>
-
-      <Panel variant="outline" padding="list">
-        <ListRow
-          variant="outline"
-          label="Fuel used on this drive"
-          status={fuelUsedLitres === null ? undefined : "good"}
-          trailing={
-            <ValueWithUnit
-              variant="result"
-              value={fuelUsedLitres === null ? "—" : formatReading(volumeFromLitres(fuelUsedLitres, fuelUnit))}
-              unit={fuelUsedLitres === null ? undefined : fuelUnit}
-            />
-          }
-        />
-      </Panel>
-    </Screen>
+      </Screen>
+      {deletionDialog}
+    </>
   );
 }

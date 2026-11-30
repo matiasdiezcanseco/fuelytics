@@ -68,13 +68,22 @@ export function BottomSheet({
   );
 }
 
-export function Dialog({ title, onClose, children }: PropsWithChildren<{
+export function Dialog({ title, onClose, children, dismissOnBackdrop = false }: PropsWithChildren<{
   title: string;
   onClose: () => void;
+  dismissOnBackdrop?: boolean;
 }>) {
   return (
     <Modal transparent animationType="fade" onRequestClose={onClose}>
       <SafeAreaView style={styles.dialogHost}>
+        {dismissOnBackdrop && (
+          <Touchable
+            accessible={false}
+            importantForAccessibility="no"
+            onPress={onClose}
+            style={StyleSheet.absoluteFill}
+          />
+        )}
         <View accessibilityViewIsModal style={styles.dialog}>
           <ScrollView
             style={styles.sheetScroll}
