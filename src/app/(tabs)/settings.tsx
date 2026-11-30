@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { useEffect, useRef, useState, type ComponentRef } from "react";
 import {
   Modal,
   Pressable,
@@ -11,6 +12,7 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { LineIcon, SelectionMark } from "../../components/flow-controls";
 import { SettingsPanel, SettingsSection } from "../../components/settings-section";
+import { VehiclesSection } from "../../components/vehicles-section";
 import type { UnitPreferences, Units } from "../../domain";
 import { useUpdateSettingsPreferences } from "../../state/app-queries";
 import { useAppStore } from "../../state/app-store";
@@ -72,6 +74,9 @@ function unitFieldLabel(group: UnitGroup, field: UnitField) {
 }
 
 export default function SettingsScreen() {
+  const router = useRouter();
+  const { section } = useLocalSearchParams<{ section?: string }>();
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const { colors } = useAppTheme();
   const displayUnits = useAppStore((state) => state.displayUnits);
   const inputUnits = useAppStore((state) => state.inputUnits);
@@ -79,6 +84,13 @@ export default function SettingsScreen() {
   const preferences = { displayUnits, inputUnits };
   const update = useUpdateSettingsPreferences();
   const [picker, setPicker] = useState<OpenPicker | null>(null);
+
+  useEffect(() => {
+    if (section === "vehicles") {
+      scroll.current?.scrollTo({ y: 0, animated: false });
+      router.setParams({ section: undefined });
+    }
+  }, [router, section]);
 
   function closePicker() {
     if (update.isPending) return;
@@ -102,6 +114,7 @@ export default function SettingsScreen() {
       className="flex-1 bg-background dark:bg-background-dark"
     >
       <ScrollView
+        ref={scroll}
         contentContainerStyle={{ gap: 28, paddingHorizontal: 20, paddingTop: 24, paddingBottom: 28 }}
       >
         <Text
@@ -110,6 +123,8 @@ export default function SettingsScreen() {
         >
           Settings
         </Text>
+
+        <VehiclesSection />
 
         {unitGroups.map((group) => {
           const { title, description } = unitSections[group];
