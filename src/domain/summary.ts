@@ -1,4 +1,5 @@
 import type { CompletedDrive } from "./drive";
+import { summarizeSpending, type SpendingSummary, type SummaryRefuel } from "./summary-spending";
 import { consumptionFromLitresPer100Km, distanceFromKm, volumeFromLitres, type Units } from "./units";
 
 export type PeriodType = "week" | "month" | "year";
@@ -22,6 +23,9 @@ export type DrivingSummary = {
   consumptionRange: { min: number; max: number } | null;
 };
 
+export type Summary = DrivingSummary & { spending: SpendingSummary };
+export type { SpendingSummary } from "./summary-spending";
+
 /** Returns the local Period's inclusive start and exclusive end. */
 export function getPeriodBounds(periodType: PeriodType, anchorDate: Date) {
   const start = new Date(anchorDate);
@@ -44,22 +48,13 @@ export function getPeriodBounds(periodType: PeriodType, anchorDate: Date) {
 
 export function summarize(
   drives: readonly SummaryDrive[],
-  _refuels: readonly { recordedAt: Date }[],
+  refuels: readonly SummaryRefuel[],
   options: SummaryOptions,
-): DrivingSummary {
+): Summary {
   const { start, end } = getPeriodBounds(options.periodType, options.anchorDate);
   const periodDrives = drives.filter(({ recordedAt }) => recordedAt >= start && recordedAt < end);
+  const periodRefuels = refuels.filter(({ recordedAt }) => recordedAt >= start && recordedAt < end);
   const driveCount = periodDrives.length;
-  if (driveCount === 0) {
-    return {
-      distance: null,
-      durationMinutes: null,
-      driveCount: null,
-      fuelUsed: null,
-      averageConsumption: null,
-      consumptionRange: null,
-    };
-  }
 
   let distanceKm = 0;
   let durationMinutes = 0;
@@ -76,6 +71,19 @@ export function summarize(
   }
 
   const units = options.displayUnits;
+  const spending = summarizeSpending(periodRefuels, distanceKm, units.volume);
+  if (driveCount === 0) {
+    return {
+      distance: null,
+      durationMinutes: null,
+      driveCount: null,
+      fuelUsed: null,
+      averageConsumption: null,
+      consumptionRange: null,
+      spending,
+    };
+  }
+
   const best = consumptionFromLitresPer100Km(minConsumption, units.consumption);
   const worst = consumptionFromLitresPer100Km(maxConsumption, units.consumption);
   return {
@@ -87,5 +95,6 @@ export function summarize(
     consumptionRange: best === null || worst === null
       ? null
       : { min: Math.min(best, worst), max: Math.max(best, worst) },
+    spending,
   };
 }

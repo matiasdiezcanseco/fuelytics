@@ -51,7 +51,8 @@ test("a Period with no Drives returns null driving figures even when there is a 
   const drive = {
     recordedAt: new Date(2026, 11, 1), distanceKm: 20, durationMinutes: 35, consumptionLitresPer100Km: 5,
   };
-  const stats = summarize([drive], [{ recordedAt: anchorDate }], { periodType: "month", anchorDate, displayUnits });
+  const refuel = { recordedAt: anchorDate, volumeLitres: 20, totalPrice: 90 };
+  const stats = summarize([drive], [refuel], { periodType: "month", anchorDate, displayUnits });
 
   expect(stats).toMatchObject({
     distance: null,
