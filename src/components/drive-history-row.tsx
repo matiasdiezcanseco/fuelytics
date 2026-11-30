@@ -57,7 +57,7 @@ export function DriveHistoryRow({ drive, units }: { drive: Drive; units: Units }
         </View>
       </View>
       <View className="max-w-[38%] items-end">
-        <Text className="text-right font-readout-semibold text-[22px] tabular-nums text-primary dark:text-primary-dark">
+        <Text className="text-right font-app-readout-semibold text-[22px] tabular-nums text-primary dark:text-primary-dark">
           {consumption === null ? "—" : readingFormat.format(consumption)}
         </Text>
         <Text className="text-right font-app-body text-[12px] text-secondary dark:text-secondary-dark">

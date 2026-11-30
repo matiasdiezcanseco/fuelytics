@@ -41,7 +41,6 @@ export function useExportBackup() {
       } catch {
         throw new Error("The Backup couldn’t be created or shared. Try again.");
       }
-      return exportedAt;
     },
   });
 }

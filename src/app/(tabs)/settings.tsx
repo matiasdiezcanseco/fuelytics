@@ -1,16 +1,14 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useRef, useState, type ComponentRef } from "react";
 import {
-  Modal,
   Pressable,
   ScrollView,
-  StyleSheet,
   Text,
   View,
-  useWindowDimensions,
 } from "react-native";
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { BackupSection } from "../../components/backup-section";
+import { BottomSheet } from "../../components/bottom-sheet";
 import { LineIcon, SelectionMark } from "../../components/flow-controls";
 import { SettingsPanel, SettingsSection } from "../../components/settings-section";
 import { VehiclesSection } from "../../components/vehicles-section";
@@ -221,7 +219,7 @@ export default function SettingsScreen() {
 
 function SaveError() {
   return (
-    <Text accessibilityRole="alert" className="font-app-body text-[14px] text-warning-text dark:text-warning-text-dark">
+    <Text accessibilityRole="alert" className="font-app-body text-[14px] text-destructive dark:text-destructive-dark">
       The change couldn’t be saved. Try again.
     </Text>
   );
@@ -245,75 +243,54 @@ function UnitPicker({
   onSelect: (value: UnitValue) => void;
 }) {
   const { colors } = useAppTheme();
-  const insets = useSafeAreaInsets();
-  const { height } = useWindowDimensions();
 
   return (
-    <Modal transparent animationType="fade" onRequestClose={onClose}>
-      <View className="flex-1 justify-end">
-        <Pressable
-          accessible={false}
-          onPress={onClose}
-          style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(4, 6, 9, 0.74)" }]}
-        />
-        <View
-          accessibilityViewIsModal
-          className="gap-[18px] rounded-t-[24px] border-t border-control-border bg-surface pt-[10px] dark:border-control-border-dark dark:bg-surface-dark"
-          style={{
-            maxHeight: height * 0.9,
-            paddingBottom: 28 + insets.bottom,
-            paddingLeft: 20 + insets.left,
-            paddingRight: 20 + insets.right,
-          }}
+    <BottomSheet onClose={onClose}>
+      <View className="flex-row items-center justify-between gap-[12px]">
+        <Text
+          accessibilityRole="header"
+          className="shrink font-app-semibold text-[20px] text-primary dark:text-primary-dark"
         >
-          <View className="h-[5px] w-[40px] self-center rounded-full bg-control-border dark:bg-[#4A5564]" />
-          <View className="flex-row items-center justify-between gap-[12px]">
-            <Text
-              accessibilityRole="header"
-              className="shrink font-app-semibold text-[20px] text-primary dark:text-primary-dark"
-            >
-              {title}
-            </Text>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Close"
-              accessibilityState={{ disabled: pending }}
-              disabled={pending}
-              onPress={onClose}
-              className="h-[44px] w-[44px] items-center justify-center rounded-full bg-border dark:bg-border-dark"
-            >
-              <LineIcon size={18} color={colors.primary} path="M6 6l12 12M18 6L6 18" strokeWidth={2} />
-            </Pressable>
-          </View>
-          <ScrollView
-            accessibilityRole="radiogroup"
-            className="shrink"
-            contentContainerStyle={{ gap: 8 }}
-          >
-            {options.map((option) => {
-              const selected = value === option;
-              return (
-                <Pressable
-                  key={option}
-                  accessibilityRole="radio"
-                  accessibilityState={{ checked: selected, disabled: pending }}
-                  disabled={pending}
-                  onPress={() => onSelect(option)}
-                  className={`min-h-[52px] flex-row items-center justify-between gap-[12px] rounded-[16px] border-2 bg-panel px-[16px] py-[8px] active:opacity-80 dark:bg-panel-dark ${
-                    selected ? "border-accent dark:border-accent-dark" : "border-transparent"
-                  }`}
-                >
-                  <Text className="shrink font-app-medium text-[16px] text-primary dark:text-primary-dark">
-                    {unitLabels[option]}
-                  </Text>
-                  <SelectionMark selected={selected} />
-                </Pressable>
-              );
-            })}
-          </ScrollView>
-          {failed && <SaveError />}
-        </View>
+          {title}
+        </Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Close"
+          accessibilityState={{ disabled: pending }}
+          disabled={pending}
+          onPress={onClose}
+          className="h-[44px] w-[44px] items-center justify-center rounded-full bg-border dark:bg-border-dark"
+        >
+          <LineIcon size={18} color={colors.primary} path="M6 6l12 12M18 6L6 18" strokeWidth={2} />
+        </Pressable>
       </View>
-    </Modal>
+      <ScrollView
+        accessibilityRole="radiogroup"
+        className="shrink"
+        contentContainerStyle={{ gap: 8 }}
+      >
+        {options.map((option) => {
+          const selected = value === option;
+          return (
+            <Pressable
+              key={option}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: selected, disabled: pending }}
+              disabled={pending}
+              onPress={() => onSelect(option)}
+              className={`min-h-[52px] flex-row items-center justify-between gap-[12px] rounded-[16px] border-2 bg-panel px-[16px] py-[8px] active:opacity-80 dark:bg-panel-dark ${
+                selected ? "border-accent dark:border-accent-dark" : "border-transparent"
+              }`}
+            >
+              <Text className="shrink font-app-medium text-[16px] text-primary dark:text-primary-dark">
+                {unitLabels[option]}
+              </Text>
+              <SelectionMark selected={selected} />
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+      {failed && <SaveError />}
+    </BottomSheet>
   );
 }

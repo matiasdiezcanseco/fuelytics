@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Alert, Pressable, Text, View } from "react-native";
 import type { BackupCounts } from "../db/backup-repository";
 import { useExportBackup, useImportBackup } from "../state/backup-queries";
@@ -34,11 +33,7 @@ function confirmImport(counts: BackupCounts) {
 export function BackupSection() {
   const exportBackup = useExportBackup();
   const importBackup = useImportBackup();
-  const [lastExportedAt, setLastExportedAt] = useState<Date>();
   const busy = exportBackup.isPending || importBackup.isPending;
-  const lastExport = lastExportedAt?.toLocaleDateString(undefined, {
-    month: "short", day: "numeric", year: "numeric",
-  });
 
   return (
     <SettingsSection
@@ -48,13 +43,11 @@ export function BackupSection() {
       <SettingsPanel>
         <BackupAction
           label="Export backup"
-          detail={lastExport ? `Last exported ${lastExport}` : undefined}
           path={`M12 15V3M7 8l5-5 5 5 ${tray}`}
           busy={exportBackup.isPending}
           disabled={busy}
           divider
           onPress={() => exportBackup.mutate(undefined, {
-            onSuccess: setLastExportedAt,
             onError: (error) => Alert.alert("Couldn’t export backup", error.message),
           })}
         />

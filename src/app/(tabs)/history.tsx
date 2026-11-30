@@ -132,7 +132,7 @@ export default function HistoryScreen() {
             >
               {kind === "drive"
                 ? <DriveHistoryRow drive={record} units={units} />
-                : <RefuelHistoryRow refuel={record} volumeUnit={units.volume} currency={currency} />}
+                : <RefuelHistoryRow refuel={record} currency={currency} />}
             </Pressable>
           );
         }}

@@ -38,7 +38,7 @@ export function SelectionMark({ selected }: { selected: boolean }) {
       className={`h-[24px] w-[24px] items-center justify-center rounded-full ${
         selected
           ? "bg-accent dark:bg-accent-dark"
-          : "border-2 border-control-border dark:border-[#4A5564]"
+          : "border-2 border-selection-ring dark:border-selection-ring-dark"
       }`}
     >
       {selected && (
@@ -52,14 +52,14 @@ const buttonStyles = {
   accent: "bg-accent dark:bg-accent-dark",
   outline: "border border-control-border dark:border-control-border-dark",
   raised: "bg-raised dark:bg-raised-dark",
-  destructive: "border border-[#A82929] dark:border-[#FF9C9C]",
+  destructive: "border border-destructive dark:border-destructive-dark",
 };
 
 const buttonTextStyles: Record<keyof typeof buttonStyles, string> = {
   accent: "font-app-semibold text-on-accent dark:text-on-accent-dark",
   outline: "font-app-medium text-primary dark:text-primary-dark",
   raised: "font-app-medium text-primary dark:text-primary-dark",
-  destructive: "font-app-semibold text-[#A82929] dark:text-[#FF9C9C]",
+  destructive: "font-app-semibold text-destructive dark:text-destructive-dark",
 };
 
 export function FlowButton({

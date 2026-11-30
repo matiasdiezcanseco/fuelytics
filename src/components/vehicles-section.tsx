@@ -27,8 +27,7 @@ export function VehiclesSection() {
             <Pressable
               key={vehicle.id}
               accessibilityRole="button"
-              accessibilityLabel={`Edit ${vehicle.name}`}
-              accessibilityValue={badge ? { text: badge } : undefined}
+              accessibilityLabel={badge ? `Edit ${vehicle.name}, ${badge}` : `Edit ${vehicle.name}`}
               onPress={() => router.push({ pathname: "/vehicle", params: { id: vehicle.id } })}
               className="min-h-[56px] flex-row items-center gap-[12px] border-b border-border px-[16px] py-[8px] active:bg-raised dark:border-border-dark dark:active:bg-raised-dark"
             >

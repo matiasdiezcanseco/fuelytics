@@ -46,7 +46,7 @@ export function VehicleDeleteDialog({
       <SafeAreaView
         accessibilityViewIsModal
         className="flex-1 justify-center px-[20px]"
-        style={{ backgroundColor: "rgba(4, 6, 9, 0.74)" }}
+        style={{ backgroundColor: colors.scrim }}
       >
         <View className="gap-[14px] rounded-[18px] border border-control-border bg-surface p-[20px] dark:border-control-border-dark dark:bg-surface-dark">
           <Text accessibilityRole="header" className="font-app-semibold text-[20px] text-primary dark:text-primary-dark">
@@ -74,6 +74,7 @@ export function VehicleDeleteDialog({
           )}
           <FlowButton
             label={remove.isPending ? "Deleting…" : "Delete permanently"}
+            variant="destructive"
             disabled={remove.isPending || counts.isFetching || counts.isError || !counts.data}
             onPress={confirmDelete}
           />
