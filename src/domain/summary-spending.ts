@@ -15,7 +15,7 @@ export type SpendingSummary = {
 
 export function summarizeSpending(
   refuels: readonly SummaryRefuel[],
-  distance: number,
+  driven: { distance: number; fuelUsedLitres: number },
   unit: VolumeUnit,
 ): SpendingSummary {
   if (refuels.length === 0) {
@@ -35,11 +35,16 @@ export function summarizeSpending(
     volumeLitres += refuel.volumeLitres;
   }
 
+  const pricePerLitre = volumeLitres > 0 ? totalSpent / volumeLitres : null;
   return {
     refuelCount: refuels.length,
     totalSpent,
     fuelBought: volumeFromLitres(volumeLitres, unit),
-    averagePricePerGallon: volumeLitres > 0 ? totalSpent / volumeFromLitres(volumeLitres, "gal") : null,
-    costPerDistanceUnit: distance > 0 ? totalSpent / distance : null,
+    averagePricePerGallon: pricePerLitre === null ? null : totalSpent / volumeFromLitres(volumeLitres, "gal"),
+    // Price the fuel the Drives burned, not the fuel bought: a full tank bought
+    // in a Period is mostly driven in later Periods.
+    costPerDistanceUnit: pricePerLitre !== null && driven.distance > 0
+      ? (pricePerLitre * driven.fuelUsedLitres) / driven.distance
+      : null,
   };
 }
