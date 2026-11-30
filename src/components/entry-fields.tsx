@@ -6,18 +6,24 @@ import { LineIcon } from "./flow-controls";
 const labelClass = "font-app-medium text-sm text-strong-muted dark:text-strong-muted-dark";
 const fieldClass = "min-h-[54px] flex-1 flex-row items-center rounded-[12px] border px-[14px]";
 
-export function DriveField({
+export function EntryField({
   label,
   calculatedFrom,
+  calculated = Boolean(calculatedFrom),
   error,
   children,
-}: PropsWithChildren<{ label: string; calculatedFrom?: string; error?: string }>) {
+}: PropsWithChildren<{
+  label: string;
+  calculated?: boolean;
+  calculatedFrom?: string;
+  error?: string;
+}>) {
   const { colors } = useAppTheme();
   return (
     <View className="gap-[6px]">
       <View className="flex-row flex-wrap items-center justify-between gap-[6px]">
         <Text className={labelClass}>{label}</Text>
-        {calculatedFrom && (
+        {calculated && (
           <View className="flex-row items-center gap-[5px]">
             <LineIcon path="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4" color={colors.accent} size={14} />
             <Text className="font-app-semibold text-[13px] text-accent dark:text-accent-dark">Calculated</Text>
@@ -30,16 +36,17 @@ export function DriveField({
           From {calculatedFrom}. Type over it to use your trip computer’s value.
         </Text>
       )}
-      {error && <DriveMessage message={error} />}
+      {error && <EntryMessage message={error} />}
     </View>
   );
 }
 
-export function DriveReading({
+export function EntryReading({
   label,
   value,
   onChange,
   calculated,
+  prefix,
   suffix,
   onSurface = false,
   editable,
@@ -48,6 +55,7 @@ export function DriveReading({
   value: string;
   onChange: (value: string) => void;
   calculated?: string;
+  prefix?: string;
   suffix?: string;
   onSurface?: boolean;
   editable: boolean;
@@ -60,6 +68,9 @@ export function DriveReading({
 
   return (
     <View className={`${fieldClass} ${appearance}`}>
+      {prefix && (
+        <Text className="mr-[10px] font-app-body text-[18px] text-secondary dark:text-secondary-dark">{prefix}</Text>
+      )}
       <TextInput
         accessibilityLabel={calculated === undefined ? label : `${label}, calculated ${calculated}`}
         className="flex-1 p-0 font-app-readout-semibold text-[24px] tabular-nums text-primary dark:text-primary-dark"
@@ -78,7 +89,7 @@ export function DriveReading({
   );
 }
 
-export function DriveUnitToggle<Unit extends string>({
+export function EntryUnitToggle<Unit extends string>({
   label,
   options,
   value,
@@ -116,7 +127,7 @@ export function DriveUnitToggle<Unit extends string>({
   );
 }
 
-export function DriveMessage({ message, warning = false }: { message: string; warning?: boolean }) {
+export function EntryMessage({ message, warning = false }: { message: string; warning?: boolean }) {
   return (
     <Text
       accessibilityRole={warning ? undefined : "alert"}

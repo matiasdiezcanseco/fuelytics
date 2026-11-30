@@ -1,7 +1,6 @@
 import { sql } from "drizzle-orm";
 import { check, index, integer, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
-import type { DriveTripField } from "../domain";
-import type { Units } from "../domain";
+import type { DriveTripField, RefuelPurchaseField, Units } from "../domain";
 
 export const vehicles = sqliteTable("vehicles", {
   id: text("id").primaryKey().notNull(),
@@ -30,6 +29,22 @@ export const drives = sqliteTable(
     updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
   },
   (table) => [index("drives_vehicle_recorded_at").on(table.vehicleId, table.recordedAt)],
+);
+
+export const refuels = sqliteTable(
+  "refuels",
+  {
+    id: text("id").primaryKey().notNull(),
+    vehicleId: text("vehicle_id").notNull().references(() => vehicles.id, { onDelete: "cascade" }),
+    recordedAt: integer("recorded_at", { mode: "timestamp_ms" }).notNull(),
+    volumeLitres: real("volume_litres").notNull(),
+    totalPrice: real("total_price").notNull(),
+    pricePerGallon: real("price_per_gallon").notNull(),
+    calculatedField: text("calculated_field").$type<RefuelPurchaseField>(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (table) => [index("refuels_vehicle_recorded_at").on(table.vehicleId, table.recordedAt)],
 );
 
 export const settings = sqliteTable(

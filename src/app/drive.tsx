@@ -11,7 +11,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { createStore, useStore } from "zustand";
-import { DriveField, DriveMessage, DriveReading, DriveUnitToggle } from "../components/drive-fields";
+import { EntryField, EntryMessage, EntryReading, EntryUnitToggle } from "../components/entry-fields";
 import { EntryDateTime } from "../components/entry-date-time";
 import { FlowButton, LineIcon } from "../components/flow-controls";
 import {
@@ -172,22 +172,22 @@ export default function DriveScreen() {
             <Text className="font-app-body text-sm text-secondary dark:text-secondary-dark">
               Enter any two of these. The third is worked out for you.
             </Text>
-            {errors.trip && <DriveMessage message={errors.trip} />}
+            {errors.trip && <EntryMessage message={errors.trip} />}
 
-            <DriveField
+            <EntryField
               label="Distance"
               calculatedFrom={distance === undefined ? undefined : "driving time and average speed"}
               error={errors.distance}
             >
               <View className="flex-row gap-[8px]">
-                <DriveReading
+                <EntryReading
                   label="Distance"
                   value={draft.distance}
                   calculated={distance}
                   editable={!save.isPending}
                   onChange={(value) => setDraft({ distance: value })}
                 />
-                <DriveUnitToggle
+                <EntryUnitToggle
                   label="Distance unit"
                   options={["km", "mi"]}
                   value={units.distance}
@@ -195,15 +195,15 @@ export default function DriveScreen() {
                   onChange={(unit) => setDraft({ units: { ...units, distance: unit } })}
                 />
               </View>
-            </DriveField>
+            </EntryField>
 
-            <DriveField
+            <EntryField
               label="Driving time"
               calculatedFrom={duration === undefined ? undefined : "distance and average speed"}
               error={errors.duration}
             >
               <View className="flex-row gap-[8px]">
-                <DriveReading
+                <EntryReading
                   label="Hours"
                   value={draft.hours}
                   suffix="h"
@@ -211,7 +211,7 @@ export default function DriveScreen() {
                   editable={!save.isPending}
                   onChange={(value) => setDraft({ hours: value })}
                 />
-                <DriveReading
+                <EntryReading
                   label="Minutes"
                   value={draft.minutes}
                   suffix="min"
@@ -220,22 +220,22 @@ export default function DriveScreen() {
                   onChange={(value) => setDraft({ minutes: value })}
                 />
               </View>
-            </DriveField>
+            </EntryField>
 
-            <DriveField
+            <EntryField
               label="Average speed"
               calculatedFrom={speed === undefined ? undefined : "distance and time"}
               error={errors.speed}
             >
               <View className="flex-row gap-[8px]">
-                <DriveReading
+                <EntryReading
                   label="Average speed"
                   value={draft.speed}
                   calculated={speed}
                   editable={!save.isPending}
                   onChange={(value) => setDraft({ speed: value })}
                 />
-                <DriveUnitToggle
+                <EntryUnitToggle
                   label="Speed unit"
                   options={["km/h", "mph"]}
                   value={units.speed}
@@ -243,13 +243,13 @@ export default function DriveScreen() {
                   onChange={(unit) => setDraft({ units: { ...units, speed: unit } })}
                 />
               </View>
-              {warnings.speed && <DriveMessage message={warnings.speed} warning />}
-            </DriveField>
+              {warnings.speed && <EntryMessage message={warnings.speed} warning />}
+            </EntryField>
           </View>
 
-          <DriveField label="Consumption shown by the car" error={errors.consumption}>
+          <EntryField label="Consumption shown by the car" error={errors.consumption}>
             <View className="flex-row gap-[8px]">
-              <DriveReading
+              <EntryReading
                 label="Consumption shown by the car"
                 value={draft.consumption}
                 editable={!save.isPending}
@@ -269,7 +269,7 @@ export default function DriveScreen() {
               </Pressable>
             </View>
             {showConsumptionUnits && (
-              <DriveUnitToggle
+              <EntryUnitToggle
                 label="Consumption unit"
                 options={["L/100 km", "km/L", "mpg"]}
                 value={units.consumption}
@@ -280,10 +280,10 @@ export default function DriveScreen() {
                 }}
               />
             )}
-            {warnings.consumption && <DriveMessage message={warnings.consumption} warning />}
-          </DriveField>
+            {warnings.consumption && <EntryMessage message={warnings.consumption} warning />}
+          </EntryField>
 
-          <DriveField label="Air conditioning" error={errors.acOn}>
+          <EntryField label="Air conditioning" error={errors.acOn}>
             <View className="flex-row gap-[8px]">
               {[true, false].map((acOn) => (
                 <Pressable
@@ -304,7 +304,7 @@ export default function DriveScreen() {
                 </Pressable>
               ))}
             </View>
-          </DriveField>
+          </EntryField>
 
           <View className="flex-row items-center justify-between gap-[10px] rounded-[16px] border border-border bg-panel px-[18px] py-[14px] dark:border-border-dark dark:bg-panel-dark">
             <LineIcon path="M12 3c3 4 6 7.2 6 10.5a6 6 0 0 1-12 0C6 10.2 9 7 12 3Z" color={colors.accent} size={20} />
@@ -318,7 +318,7 @@ export default function DriveScreen() {
           </View>
 
           <View className="mt-auto gap-[8px]">
-            {save.isError && <DriveMessage message="Couldn’t save this Drive. Try again." />}
+            {save.isError && <EntryMessage message="Couldn’t save this Drive. Try again." />}
             <FlowButton label={save.isPending ? "Saving drive…" : "Save drive"} onPress={saveDrive} disabled={save.isPending} />
           </View>
         </ScrollView>
