@@ -7,8 +7,7 @@ import { DriveHistoryRow } from "../../components/drive-history-row";
 import { confirmEntryDeletion } from "../../components/entry-actions";
 import { FlowButton } from "../../components/flow-controls";
 import { RefuelHistoryRow } from "../../components/refuel-history-row";
-import type { Drive } from "../../db/drive-repository";
-import type { Refuel } from "../../db/refuel-repository";
+import type { Drive, Refuel } from "../../domain";
 import { useAppStore } from "../../state/app-store";
 import { useDeleteDrive, useDrivesQuery } from "../../state/drive-queries";
 import { useDeleteRefuel, useRefuelsQuery } from "../../state/refuel-queries";
@@ -132,7 +131,7 @@ export default function HistoryScreen() {
             >
               {kind === "drive"
                 ? <DriveHistoryRow drive={record} units={units} />
-                : <RefuelHistoryRow refuel={record} volumeUnit={units.volume} currency={currency} />}
+                : <RefuelHistoryRow refuel={record} currency={currency} />}
             </Pressable>
           );
         }}

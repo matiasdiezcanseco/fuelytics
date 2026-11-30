@@ -77,6 +77,22 @@ test.each([1.9, 40.1])("warns about %s L/100 km and high speed while allowing a 
   expect(result.drive).not.toBeNull();
 });
 
+test.each([
+  ["mpg", 4, "5.9 to 117.6 mpg"],
+  ["km/L", 1, "2.5 to 50 km/L"],
+] as const)("expresses Drive warnings in %s and mph", (unit, consumption, range) => {
+  const us = unitsForPreset("us").inputUnits;
+  const result = completeDrive(
+    { distance: 42, speed: 125, consumption, acOn: false },
+    { ...us, consumption: unit },
+  );
+  expect(result.warnings).toEqual({
+    consumption: `Consumption is outside the usual range of ${range}.`,
+    speed: "Average speed is above 124.3 mph.",
+  });
+  expect(result.drive).not.toBeNull();
+});
+
 test.each([2, 40])("does not warn at %s L/100 km and 200 km/h", (consumption) => {
   const result = completeDrive({ distance: 42, speed: 200, consumption, acOn: false }, metric);
   expect(result.warnings).toEqual({});

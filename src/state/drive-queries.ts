@@ -1,13 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useSQLiteContext } from "expo-sqlite";
-import { createDatabase, type Database } from "../db/database";
-import { createDrive, deleteDrive, listDrives, updateDrive, type Drive, type NewDrive } from "../db/drive-repository";
-import { vehiclesKey } from "./app-queries";
-
-const drivesKey = (vehicleId: string | null) => ["drives", vehicleId] as const;
+import { useDatabase, type Database } from "../db/database";
+import { createDrive, deleteDrive, listDrives, updateDrive, type NewDrive } from "../db/drive-repository";
+import type { Drive } from "../domain";
+import { drivesKey, vehiclesKey } from "./query-keys";
 
 export function useDrivesQuery(vehicleId: string | null) {
-  const db = createDatabase(useSQLiteContext());
+  const db = useDatabase();
   return useQuery({
     queryKey: drivesKey(vehicleId),
     queryFn: () => (vehicleId === null ? [] : listDrives(db, vehicleId)),
@@ -18,14 +16,13 @@ export function useDrivesQuery(vehicleId: string | null) {
 function useDriveMutation<Input extends { vehicleId: string }>(
   write: (db: Database, input: Input) => void,
 ) {
-  const db = createDatabase(useSQLiteContext());
+  const db = useDatabase();
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (input: Input) => write(db, input),
     onSuccess: (_, { vehicleId }) =>
       Promise.all([
         queryClient.invalidateQueries({ queryKey: drivesKey(vehicleId) }),
-        queryClient.invalidateQueries({ queryKey: ["summary", vehicleId] }),
         queryClient.invalidateQueries({ queryKey: vehiclesKey }),
       ]),
   });

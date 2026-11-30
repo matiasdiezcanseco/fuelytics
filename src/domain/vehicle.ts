@@ -8,6 +8,12 @@ export type VehicleDetails = {
   plate: string | null;
 };
 
+export type Vehicle = VehicleDetails & VehicleAvailability & { createdAt: Date };
+
+export type VehicleEntryCounts = { drives: number; refuels: number };
+
+export class VehicleEntryCountsChangedError extends Error {}
+
 export type VehicleDraft = Record<keyof VehicleDetails, string>;
 
 export function completeVehicleDetails(draft: VehicleDraft): {

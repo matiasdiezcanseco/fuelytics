@@ -1,10 +1,8 @@
 import { count, eq, sql } from "drizzle-orm";
-import type { VehicleDetails } from "../domain";
+import { VehicleEntryCountsChangedError, type VehicleDetails, type VehicleEntryCounts } from "../domain";
 import { loadSettings, saveSettings } from "./app-repository";
 import type { Database } from "./database";
 import { drives, refuels, vehicles } from "./schema";
-
-export type Vehicle = typeof vehicles.$inferSelect;
 
 export function saveVehicle(
   db: Database,
@@ -41,16 +39,12 @@ export function setVehicleArchived(db: Database, { id, archived }: { id: string;
   });
 }
 
-export function countVehicleEntries(db: Pick<Database, "select">, id: string) {
+export function countVehicleEntries(db: Pick<Database, "select">, id: string): VehicleEntryCounts {
   return {
     drives: db.select({ count: count() }).from(drives).where(eq(drives.vehicleId, id)).get()!.count,
     refuels: db.select({ count: count() }).from(refuels).where(eq(refuels.vehicleId, id)).get()!.count,
   };
 }
-
-export type VehicleEntryCounts = ReturnType<typeof countVehicleEntries>;
-
-export class VehicleEntryCountsChangedError extends Error {}
 
 export function deleteVehicle(
   db: Database,

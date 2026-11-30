@@ -2,18 +2,16 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
   ActivityIndicator,
-  Modal,
   Pressable,
   ScrollView,
-  StyleSheet,
   Text,
   View,
-  useWindowDimensions,
 } from "react-native";
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useSelectActiveVehicle, useVehiclesQuery } from "../state/app-queries";
 import { useAppStore } from "../state/app-store";
 import { useAppTheme } from "../theme";
+import { BottomSheet } from "./bottom-sheet";
 import { FlowButton, LineIcon, SelectionMark } from "./flow-controls";
 
 const carPath =
@@ -27,8 +25,6 @@ export function ActiveVehicleHeader({ title }: { title?: string }) {
   const activeVehicleId = useAppStore((state) => state.activeVehicleId);
   const { colors } = useAppTheme();
   const router = useRouter();
-  const insets = useSafeAreaInsets();
-  const { height } = useWindowDimensions();
 
   const available = vehicles.data?.filter((vehicle) => !vehicle.archived) ?? [];
   const archivedCount = (vehicles.data?.length ?? 0) - available.length;
@@ -70,110 +66,91 @@ export function ActiveVehicleHeader({ title }: { title?: string }) {
         </Pressable>
       </View>
 
-      <Modal transparent visible={visible} animationType="fade" onRequestClose={closeSheet}>
-        <View className="flex-1 justify-end">
+      <BottomSheet visible={visible} onClose={closeSheet}>
+        <View className="flex-row items-center justify-between gap-[12px]">
+          <Text accessibilityRole="header" className="shrink font-app-semibold text-[20px] text-primary dark:text-primary-dark">
+            Choose vehicle
+          </Text>
           <Pressable
-            accessible={false}
+            accessibilityRole="button"
+            accessibilityLabel="Close"
+            accessibilityState={{ disabled: selection.isPending }}
+            disabled={selection.isPending}
             onPress={closeSheet}
-            style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(4, 6, 9, 0.74)" }]}
-          />
-          <View
-            accessibilityViewIsModal
-            className="gap-[18px] rounded-t-[24px] border-t border-control-border bg-surface pt-[10px] dark:border-control-border-dark dark:bg-surface-dark"
-            style={{
-              maxHeight: height * 0.9,
-              paddingBottom: 28 + insets.bottom,
-              paddingLeft: 20 + insets.left,
-              paddingRight: 20 + insets.right,
-            }}
+            className="h-[44px] w-[44px] items-center justify-center rounded-full bg-border dark:bg-border-dark"
           >
-            <View className="h-[5px] w-[40px] self-center rounded-full bg-control-border dark:bg-[#4A5564]" />
-            <View className="flex-row items-center justify-between gap-[12px]">
-              <Text accessibilityRole="header" className="shrink font-app-semibold text-[20px] text-primary dark:text-primary-dark">
-                Choose vehicle
-              </Text>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Close"
-                accessibilityState={{ disabled: selection.isPending }}
-                disabled={selection.isPending}
-                onPress={closeSheet}
-                className="h-[44px] w-[44px] items-center justify-center rounded-full bg-border dark:bg-border-dark"
-              >
-                <LineIcon size={18} color={colors.primary} path="M6 6l12 12M18 6L6 18" strokeWidth={2} />
-              </Pressable>
-            </View>
-            {vehicles.isPending && <ActivityIndicator accessibilityLabel="Loading Vehicles" color={colors.accent} />}
-            {vehicles.isError && !vehicles.data && (
-              <FlowButton label="Retry loading Vehicles" variant="outline" onPress={() => void vehicles.refetch()} />
-            )}
-            {available.length > 0 && (
-              <ScrollView className="shrink" contentContainerStyle={{ gap: 8 }}>
-                {available.map((vehicle) => {
-                  const selected = vehicle.id === activeVehicleId;
-                  return (
-                    <Pressable
-                      key={vehicle.id}
-                      accessibilityRole="radio"
-                      accessibilityState={{ checked: selected, disabled: selection.isPending }}
-                      disabled={selection.isPending}
-                      onPress={() => selection.mutate(vehicle.id, { onSuccess: () => setVisible(false) })}
-                      className={`min-h-[72px] flex-row items-center gap-[14px] rounded-[16px] border-2 bg-panel px-[16px] py-[8px] dark:bg-[#1F2630] ${
-                        selected ? "border-accent dark:border-accent-dark" : "border-transparent"
-                      }`}
-                    >
-                      <LineIcon size={26} color={selected ? colors.accent : colors.secondary} path={carPath} />
-                      <View className="flex-1">
-                        <Text className="font-app-semibold text-[17px] text-primary dark:text-primary-dark">
-                          {vehicle.name}
-                        </Text>
-                      </View>
-                      <SelectionMark selected={selected} />
-                    </Pressable>
-                  );
-                })}
-              </ScrollView>
-            )}
-            {archivedCount > 0 && (
-              <Text className="font-app-body text-[14px] leading-[20px] text-secondary dark:text-secondary-dark">
-                {archivedCount === 1
-                  ? "One archived vehicle is hidden. You can restore it in Settings."
-                  : `${archivedCount.toLocaleString()} archived vehicles are hidden. You can restore them in Settings.`}
-              </Text>
-            )}
-            {selection.isError && (
-              <Text accessibilityRole="alert" className="font-app-body text-[14px] text-warning-text dark:text-warning-text-dark">
-                The Active Vehicle couldn’t be changed. Try again.
-              </Text>
-            )}
-            <View className="flex-row gap-[12px]">
-              <View className="flex-1">
-                <FlowButton
-                  label="Manage vehicles"
-                  variant="outline"
+            <LineIcon size={18} color={colors.primary} path="M6 6l12 12M18 6L6 18" strokeWidth={2} />
+          </Pressable>
+        </View>
+        {vehicles.isPending && <ActivityIndicator accessibilityLabel="Loading Vehicles" color={colors.accent} />}
+        {vehicles.isError && !vehicles.data && (
+          <FlowButton label="Retry loading Vehicles" variant="outline" onPress={() => void vehicles.refetch()} />
+        )}
+        {available.length > 0 && (
+          <ScrollView className="shrink" contentContainerStyle={{ gap: 8 }}>
+            {available.map((vehicle) => {
+              const selected = vehicle.id === activeVehicleId;
+              return (
+                <Pressable
+                  key={vehicle.id}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: selected, disabled: selection.isPending }}
                   disabled={selection.isPending}
-                  onPress={() => {
-                    closeSheet();
-                    router.navigate({ pathname: "/settings", params: { section: "vehicles" } });
-                  }}
-                />
-              </View>
-              <View className="flex-1">
-                <FlowButton
-                  label="Add vehicle"
-                  variant="raised"
-                  disabled={selection.isPending}
-                  onPress={() => {
-                    closeSheet();
-                    router.push("/vehicle");
-                  }}
-                  icon={<LineIcon size={18} color={colors.primary} path="M12 5v14M5 12h14" strokeWidth={2.25} />}
-                />
-              </View>
-            </View>
+                  onPress={() => selection.mutate(vehicle.id, { onSuccess: () => setVisible(false) })}
+                  className={`min-h-[72px] flex-row items-center gap-[14px] rounded-[16px] border-2 bg-sheet-option px-[16px] py-[8px] dark:bg-sheet-option-dark ${
+                    selected ? "border-accent dark:border-accent-dark" : "border-transparent"
+                  }`}
+                >
+                  <LineIcon size={26} color={selected ? colors.accent : colors.secondary} path={carPath} />
+                  <View className="flex-1">
+                    <Text className="font-app-semibold text-[17px] text-primary dark:text-primary-dark">
+                      {vehicle.name}
+                    </Text>
+                  </View>
+                  <SelectionMark selected={selected} />
+                </Pressable>
+              );
+            })}
+          </ScrollView>
+        )}
+        {archivedCount > 0 && (
+          <Text className="font-app-body text-[14px] leading-[20px] text-secondary dark:text-secondary-dark">
+            {archivedCount === 1
+              ? "One archived vehicle is hidden. You can restore it in Settings."
+              : `${archivedCount.toLocaleString()} archived vehicles are hidden. You can restore them in Settings.`}
+          </Text>
+        )}
+        {selection.isError && (
+          <Text accessibilityRole="alert" className="font-app-body text-[14px] text-destructive dark:text-destructive-dark">
+            The Active Vehicle couldn’t be changed. Try again.
+          </Text>
+        )}
+        <View className="flex-row gap-[12px]">
+          <View className="flex-1">
+            <FlowButton
+              label="Manage vehicles"
+              variant="outline"
+              disabled={selection.isPending}
+              onPress={() => {
+                closeSheet();
+                router.navigate({ pathname: "/settings", params: { section: "vehicles" } });
+              }}
+            />
+          </View>
+          <View className="flex-1">
+            <FlowButton
+              label="Add vehicle"
+              variant="raised"
+              disabled={selection.isPending}
+              onPress={() => {
+                closeSheet();
+                router.push("/vehicle");
+              }}
+              icon={<LineIcon size={18} color={colors.primary} path="M12 5v14M5 12h14" strokeWidth={2.25} />}
+            />
           </View>
         </View>
-      </Modal>
+      </BottomSheet>
     </SafeAreaView>
   );
 }

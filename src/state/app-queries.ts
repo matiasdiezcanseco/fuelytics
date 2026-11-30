@@ -1,33 +1,32 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useSQLiteContext } from "expo-sqlite";
+import { useMutation, useQuery, useQueryClient, type QueryKey } from "@tanstack/react-query";
 import {
   completeSetup,
   listVehicles,
   loadSettings,
   selectActiveVehicle,
   updateSettingsPreferences,
-  type Settings,
 } from "../db/app-repository";
-import { createDatabase, type Database } from "../db/database";
+import { useDatabase, type Database } from "../db/database";
 import { countVehicleEntries, deleteVehicle, saveVehicle, setVehicleArchived } from "../db/vehicle-repository";
+import type { Settings } from "../domain";
 import { useAppStore } from "./app-store";
+import { drivesKey, refuelsKey, vehiclesKey } from "./query-keys";
 
 const settingsKey = ["settings"] as const;
-export const vehiclesKey = ["vehicles"] as const;
 const vehicleEntryCountsKey = (id: string) => ["vehicle-entry-counts", id] as const;
 
 export function useSettingsQuery() {
-  const db = createDatabase(useSQLiteContext());
+  const db = useDatabase();
   return useQuery({ queryKey: settingsKey, queryFn: () => loadSettings(db) });
 }
 
 export function useVehiclesQuery() {
-  const db = createDatabase(useSQLiteContext());
+  const db = useDatabase();
   return useQuery({ queryKey: vehiclesKey, queryFn: () => listVehicles(db) });
 }
 
 export function useVehicleEntryCountsQuery(id: string) {
-  const db = createDatabase(useSQLiteContext());
+  const db = useDatabase();
   return useQuery({
     queryKey: vehicleEntryCountsKey(id),
     queryFn: () => countVehicleEntries(db, id),
@@ -36,10 +35,9 @@ export function useVehicleEntryCountsQuery(id: string) {
 
 function useSettingsMutation<T>(
   write: (db: Database, input: T) => Settings,
-  vehiclesChanged = false,
-  deletedVehicleId?: (input: T) => string,
+  invalidates?: (input: T) => readonly QueryKey[],
 ) {
-  const db = createDatabase(useSQLiteContext());
+  const db = useDatabase();
   const queryClient = useQueryClient();
   const applySettings = useAppStore((state) => state.applySettings);
 
@@ -47,21 +45,8 @@ function useSettingsMutation<T>(
     scope: { id: "settings" },
     mutationFn: async (input: T) => write(db, input),
     onSuccess: (settings, input) => {
-      const invalidations = [
-        queryClient.invalidateQueries({ queryKey: settingsKey }),
-      ];
-      if (vehiclesChanged) {
-        invalidations.push(queryClient.invalidateQueries({ queryKey: vehiclesKey }));
-      }
-      if (deletedVehicleId) {
-        const id = deletedVehicleId(input);
-        invalidations.push(
-          queryClient.invalidateQueries({ queryKey: ["drives", id] }),
-          queryClient.invalidateQueries({ queryKey: ["refuels", id] }),
-          queryClient.invalidateQueries({ queryKey: ["summary", id] }),
-          queryClient.invalidateQueries({ queryKey: vehicleEntryCountsKey(id) }),
-        );
-      }
+      const keys = [settingsKey, ...(invalidates?.(input) ?? [])];
+      const invalidations = keys.map((queryKey) => queryClient.invalidateQueries({ queryKey }));
       applySettings(settings);
       return Promise.all(invalidations);
     },
@@ -69,7 +54,7 @@ function useSettingsMutation<T>(
 }
 
 export function useCompleteSetup() {
-  return useSettingsMutation(completeSetup, true);
+  return useSettingsMutation(completeSetup, () => [vehiclesKey]);
 }
 
 export function useSelectActiveVehicle() {
@@ -81,13 +66,18 @@ export function useUpdateSettingsPreferences() {
 }
 
 export function useSaveVehicle() {
-  return useSettingsMutation(saveVehicle, true);
+  return useSettingsMutation(saveVehicle, () => [vehiclesKey]);
 }
 
 export function useSetVehicleArchived() {
-  return useSettingsMutation(setVehicleArchived, true);
+  return useSettingsMutation(setVehicleArchived, () => [vehiclesKey]);
 }
 
 export function useDeleteVehicle() {
-  return useSettingsMutation(deleteVehicle, true, ({ id }) => id);
+  return useSettingsMutation(deleteVehicle, ({ id }) => [
+    vehiclesKey,
+    drivesKey(id),
+    refuelsKey(id),
+    vehicleEntryCountsKey(id),
+  ]);
 }

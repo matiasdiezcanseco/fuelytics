@@ -122,6 +122,13 @@ export default function SummaryScreen() {
                 <SummaryReadout label="Fuel used" value={stats.fuelUsed === null ? "—" : readingFormat.format(stats.fuelUsed)} unit={displayUnits.volume} />
               </View>
             </View>
+            {refuels.data ? (
+              <SummarySpending spending={stats.spending} currency={currency} units={displayUnits} />
+            ) : refuels.isError ? (
+              <FlowButton label="Retry loading Refuels" variant="outline" onPress={() => void refuels.refetch()} />
+            ) : (
+              <ActivityIndicator accessibilityLabel="Loading Refuels" color={colors.accent} />
+            )}
             <AcComparison comparison={stats.acComparison} unit={displayUnits.consumption} periodType={periodType} />
             <SpeedBands bands={stats.speedBands} units={displayUnits} />
             <ConsumptionTrend
@@ -136,14 +143,6 @@ export default function SummaryScreen() {
         ) : (
           <ActivityIndicator accessibilityLabel="Loading Drives" color={colors.accent} />
         )}
-
-        {stats && (refuels.data ? (
-          <SummarySpending spending={stats.spending} currency={currency} volumeUnit={displayUnits.volume} />
-        ) : refuels.isError ? (
-          <FlowButton label="Retry loading Refuels" variant="outline" onPress={() => void refuels.refetch()} />
-        ) : (
-          <ActivityIndicator accessibilityLabel="Loading Refuels" color={colors.accent} />
-        ))}
       </ScrollView>
       <AddEntryButton />
     </SafeAreaView>

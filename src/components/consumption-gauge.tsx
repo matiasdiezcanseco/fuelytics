@@ -48,7 +48,7 @@ type ConsumptionGaugeProps = Pick<DrivingSummary, "averageConsumption" | "consum
 };
 
 export function ConsumptionGauge({ averageConsumption, consumptionRange, unit }: ConsumptionGaugeProps) {
-  const { colors, isDark } = useAppTheme();
+  const { colors } = useAppTheme();
   const average = averageConsumption === null ? "—" : readingFormat.format(averageConsumption);
   const needle = averageConsumption === null ? null : gaugePosition(averageConsumption, unit);
   const band = consumptionRange === null
@@ -71,7 +71,7 @@ export function ConsumptionGauge({ averageConsumption, consumptionRange, unit }:
           ) : (
             <Path d={arc(band[0], band[1])} fill="none" stroke={colors.accent} strokeOpacity={0.35} strokeWidth={8} strokeLinecap="round" />
           ))}
-          <Path d={minorTicks} fill="none" stroke={isDark ? "#4A5564" : colors["control-border"]} strokeWidth={1.5} />
+          <Path d={minorTicks} fill="none" stroke={colors["gauge-tick"]} strokeWidth={1.5} />
           <Path d={majorTicks} fill="none" stroke={colors["strong-muted"]} strokeWidth={2.5} strokeLinecap="round" />
           {tickLabelValues.map((value) => {
             const [x, y] = point(95, value);

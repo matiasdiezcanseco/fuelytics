@@ -149,8 +149,10 @@ export function EntryMessage({ message, warning = false }: { message: string; wa
   return (
     <Text
       accessibilityRole={warning ? undefined : "alert"}
-      className={`font-app-medium text-sm text-warning-text dark:text-warning-text-dark ${
-        warning ? "rounded-[12px] bg-warning-fill px-[12px] py-[10px] dark:bg-warning-fill-dark" : ""
+      className={`font-app-medium text-sm ${
+        warning
+          ? "rounded-[12px] bg-warning-fill px-[12px] py-[10px] text-warning-text dark:bg-warning-fill-dark dark:text-warning-text-dark"
+          : "text-destructive dark:text-destructive-dark"
       }`}
     >
       {message}

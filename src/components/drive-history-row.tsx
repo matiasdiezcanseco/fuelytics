@@ -1,7 +1,6 @@
 import { Text, View } from "react-native";
 import Svg, { Circle, Path } from "react-native-svg";
-import type { Drive } from "../db/drive-repository";
-import { consumptionFromLitresPer100Km, distanceFromKm, type Units } from "../domain";
+import { consumptionFromLitresPer100Km, distanceFromKm, type Drive, type Units } from "../domain";
 import { useAppTheme } from "../theme";
 import { LineIcon } from "./flow-controls";
 
@@ -57,7 +56,7 @@ export function DriveHistoryRow({ drive, units }: { drive: Drive; units: Units }
         </View>
       </View>
       <View className="max-w-[38%] items-end">
-        <Text className="text-right font-readout-semibold text-[22px] tabular-nums text-primary dark:text-primary-dark">
+        <Text className="text-right font-app-readout-semibold text-[22px] tabular-nums text-primary dark:text-primary-dark">
           {consumption === null ? "—" : readingFormat.format(consumption)}
         </Text>
         <Text className="text-right font-app-body text-[12px] text-secondary dark:text-secondary-dark">

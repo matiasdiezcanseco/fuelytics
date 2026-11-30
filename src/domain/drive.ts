@@ -1,3 +1,4 @@
+import type { RecordedEntry } from "./recorded-entry";
 import {
   consumptionFromLitresPer100Km,
   consumptionToLitresPer100Km,
@@ -30,7 +31,14 @@ export type CompletedDrive = DriveTrip & {
   calculatedField: DriveTripField | null;
 };
 
+export type Drive = CompletedDrive & RecordedEntry;
+
 type DriveErrorField = DriveTripField | "trip" | "consumption" | "acOn";
+
+const minUsualConsumption = 2;
+const maxUsualConsumption = 40;
+const maxUsualSpeedKmh = 200;
+const warningNumberFormat = new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 });
 
 export function driveInputForEdit(drive: CompletedDrive, units: Units): DriveInput {
   return {
@@ -87,11 +95,18 @@ export function completeDrive(input: DriveInput, inputUnits: Units) {
   if (input.acOn === undefined) errors.acOn = "Choose whether the AC was on or off.";
 
   const warnings: Partial<Record<"consumption" | "speed", string>> = {};
-  if (isPositive(consumptionLitresPer100Km) && (consumptionLitresPer100Km < 2 || consumptionLitresPer100Km > 40)) {
-    warnings.consumption = "Consumption is outside the usual range of 2 to 40 L/100 km.";
+  if (isPositive(consumptionLitresPer100Km) &&
+    (consumptionLitresPer100Km < minUsualConsumption || consumptionLitresPer100Km > maxUsualConsumption)) {
+    const unit = inputUnits.consumption;
+    const first = consumptionFromLitresPer100Km(minUsualConsumption, unit) ?? minUsualConsumption;
+    const second = consumptionFromLitresPer100Km(maxUsualConsumption, unit) ?? maxUsualConsumption;
+    const lower = warningNumberFormat.format(Math.min(first, second));
+    const upper = warningNumberFormat.format(Math.max(first, second));
+    warnings.consumption = `Consumption is outside the usual range of ${lower} to ${upper} ${unit}.`;
   }
-  if (isPositive(speedKmh) && speedKmh > 200) {
-    warnings.speed = "Average speed is above 200 km/h.";
+  if (isPositive(speedKmh) && speedKmh > maxUsualSpeedKmh) {
+    const limit = warningNumberFormat.format(speedFromKmh(maxUsualSpeedKmh, inputUnits.speed));
+    warnings.speed = `Average speed is above ${limit} ${inputUnits.speed}.`;
   }
 
   const drive: CompletedDrive | null =

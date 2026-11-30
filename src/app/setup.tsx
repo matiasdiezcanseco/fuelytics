@@ -13,8 +13,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Circle, Path } from "react-native-svg";
 import { FlowButton, LineIcon, SelectionMark } from "../components/flow-controls";
-import type { SetupInput } from "../db/app-repository";
-import type { UnitPreset } from "../domain";
+import type { SetupInput, UnitPreset } from "../domain";
 import { useCompleteSetup } from "../state/app-queries";
 import { useAppStore } from "../state/app-store";
 import { useAppTheme } from "../theme";
@@ -241,7 +240,7 @@ export default function SetupScreen() {
 
           <View className="mt-auto gap-[12px] pt-[28px]">
             {setup.isError && (
-              <Text accessibilityRole="alert" className="font-app-body text-[16px] text-warning-text dark:text-warning-text-dark">
+              <Text accessibilityRole="alert" className="font-app-body text-[16px] text-destructive dark:text-destructive-dark">
                 Setup couldn’t be saved. Try again.
               </Text>
             )}

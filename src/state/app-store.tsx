@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, type PropsWithChildren } from "react";
 import { createStore, useStore, type StoreApi } from "zustand";
-import type { Settings } from "../db/app-repository";
+import type { Settings } from "../domain";
 
 type AppState = Settings & {
   applySettings: (settings: Settings) => void;

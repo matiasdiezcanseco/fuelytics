@@ -1,3 +1,4 @@
+import type { RecordedEntry } from "./recorded-entry";
 import { volumeFromLitres, volumeToLitres, type Units } from "./units";
 
 export type RefuelPurchaseField = "volume" | "totalPrice" | "pricePerGallon";
@@ -9,6 +10,8 @@ export type CompletedRefuel = {
   pricePerGallon: number;
   calculatedField: RefuelPurchaseField | null;
 };
+
+export type Refuel = CompletedRefuel & RecordedEntry;
 
 export function refuelInputForEdit(refuel: CompletedRefuel, units: Pick<Units, "volume">): RefuelInput {
   return {
@@ -59,8 +62,8 @@ export function completeRefuel(
   let warning: "above" | "below" | null = null;
   if (refuel && isPositive(recentPricePerGallon)) {
     const ratio = refuel.pricePerGallon / recentPricePerGallon;
-    if (ratio > 1.5) warning = "above";
-    else if (ratio < 0.5) warning = "below";
+    if (ratio > 1.2) warning = "above";
+    else if (ratio < 0.8) warning = "below";
   }
 
   return { refuel, errors, warning };

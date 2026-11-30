@@ -4,13 +4,12 @@ import {
   unitsForPreset,
   updateUnitPreferences,
   type UnitPreferences,
-  type UnitPreset,
+  type Settings,
+  type SetupInput,
   type Units,
 } from "../domain";
 import type { Database } from "./database";
 import { settings, vehicles } from "./schema";
-
-export type Settings = Omit<typeof settings.$inferSelect, "id">;
 
 type Connection = Pick<Database, "select" | "insert">;
 
@@ -57,12 +56,6 @@ export function updateSettingsPreferences(db: Database, change: SettingsPreferen
     return saveSettings(tx, { ...current, ...updated });
   });
 }
-
-export type SetupInput = {
-  vehicleName: string;
-  currency: Settings["currency"];
-  preset: UnitPreset;
-};
 
 export function completeSetup(db: Database, input: SetupInput): Settings {
   const name = input.vehicleName.trim();

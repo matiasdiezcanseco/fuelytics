@@ -30,19 +30,22 @@ run `npx expo export --platform android`.
 
 ## Project layout
 
-- `src/app/` contains the Expo Router tabs, the first-launch `/setup` flow, and
-  the reserved `/drive` and `/refuel` routes. The app opens Summary when a
-  Vehicle is available.
+- `src/app/` contains the Summary, History and Settings tabs and the
+  first-launch `/setup` flow. The `/drive`, `/refuel` and `/vehicle` routes
+  create and edit records. The app opens Summary when a Vehicle is available.
 - `src/domain/` is the public entry point for pure TypeScript domain logic.
   Jest runs only the domain tests.
 - `src/db/` contains the SQLite schema and initializes the local database.
   Run `npm run db:generate` after editing the schema and commit the generated
   files in `drizzle/`. Expo bundles the SQL and applies it before showing the
   routes.
-- `src/db/app-repository.ts` wraps Drizzle reads and writes. Screens use the
-  TanStack Query hooks in `src/state/app-queries.ts`. Add writes as mutations
-  that invalidate affected query keys. Key Vehicle-specific queries by
-  Active Vehicle id so switching Vehicles loads the correct records.
+- The repositories in `src/db/` wrap Drizzle reads and writes for settings and
+  setup (`app-repository.ts`), Vehicles (`vehicle-repository.ts`), Drives
+  (`drive-repository.ts`), Refuels (`refuel-repository.ts`) and Backup
+  (`backup-repository.ts`). Screens use TanStack Query hooks in
+  `src/state/{app,drive,refuel,backup}-queries.ts`. Mutations invalidate affected
+  query keys. Drive and Refuel queries are keyed by Active Vehicle id, and
+  Summary derives its figures from those query results.
 - Startup loads settings from SQLite into `src/state/app-store.tsx` before
   opening routes. Settings mutations persist first, then apply the committed
   values to Zustand. Setup saves the first Vehicle and settings in a single

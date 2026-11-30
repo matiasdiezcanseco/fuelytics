@@ -7,6 +7,7 @@ const readingFormat = new Intl.NumberFormat(undefined, {
   minimumFractionDigits: 1,
   maximumFractionDigits: 1,
 });
+const percentFormat = new Intl.NumberFormat(undefined, { style: "percent", maximumFractionDigits: 1 });
 const snowflake = "M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7";
 
 function DataBar({ value, scale, color }: { value: number | null; scale: number; color: string }) {
@@ -29,20 +30,25 @@ export function AcComparison({
   periodType: PeriodType;
 }) {
   const { colors } = useAppTheme();
-  const { on, off } = comparison;
+  const { on, off, relativeFuelUseChange } = comparison;
   const scale = Math.max(1, on.averageConsumption ?? 0, off.averageConsumption ?? 0) / 0.9;
   const rows = [
     { label: "AC on", icon: snowflake, color: colors["ac-on"], ...on },
     { label: "AC off", icon: `${snowflake}M3 3l18 18`, color: colors["strong-muted"], ...off },
   ];
   let comparisonText: string | null = null;
-  if (on.averageConsumption !== null && off.averageConsumption !== null) {
-    const difference = on.averageConsumption - off.averageConsumption;
-    if (Math.abs(difference) < 0.05) {
-      comparisonText = `Average consumption was about the same with AC on and off this ${periodType}.`;
+  if (relativeFuelUseChange !== null && on.averageConsumption !== null && off.averageConsumption !== null) {
+    const metric = unit === "L/100 km";
+    const difference = Math.abs(on.averageConsumption - off.averageConsumption);
+    if (metric ? difference < 0.05 : Math.abs(relativeFuelUseChange) < 0.0005) {
+      comparisonText = `Driving used about the same fuel per distance with AC on and off this ${periodType}.`;
     } else {
-      const direction = difference > 0 ? "higher" : "lower";
-      comparisonText = `With AC on, average consumption was ${readingFormat.format(Math.abs(difference))} ${unit} ${direction} this ${periodType}.`;
+      const amount = metric
+        ? `${readingFormat.format(difference)} ${unit}`
+        : percentFormat.format(Math.abs(relativeFuelUseChange));
+      const direction = relativeFuelUseChange > 0 ? "more" : "less";
+      const perDistance = metric ? "" : " per distance";
+      comparisonText = `Driving with the AC on used ${amount} ${direction} fuel${perDistance} this ${periodType}.`;
     }
   }
 
@@ -85,7 +91,7 @@ export function AcComparison({
 
 function speedBandLabel(min: number | null, max: number | null) {
   if (min === null) return `Under ${max?.toLocaleString()}`;
-  if (max === null) return `Over ${min.toLocaleString()}`;
+  if (max === null) return `${min.toLocaleString()}+`;
   return `${min.toLocaleString()} to ${max.toLocaleString()}`;
 }
 

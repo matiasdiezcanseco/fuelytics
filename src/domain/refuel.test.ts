@@ -67,7 +67,7 @@ test("keeps all three pump readings when they were entered manually", () => {
   });
 });
 
-test.each([[185, "above"], [6, "below"]] as const)(
+test.each([[185, "above"], [6, "below"], [22.21, "above"], [14.79, "below"]] as const)(
   "warns that %s per Gallon is far %s the recent price while allowing a save",
   (pricePerGallon, direction) => {
     const result = completeRefuel({ volume: 4, totalPrice: 4 * pricePerGallon }, gallons, 18.5);
@@ -76,7 +76,7 @@ test.each([[185, "above"], [6, "below"]] as const)(
   },
 );
 
-test.each([undefined, 0, 12, 36])("does not warn about 18 per Gallon with a recent price of %s", (recentPrice) => {
+test.each([undefined, 0, 15, 22.5])("does not warn about 18 per Gallon with a recent price of %s", (recentPrice) => {
   const result = completeRefuel({ volume: 4, pricePerGallon: 18 }, gallons, recentPrice);
   expect(result.warning).toBeNull();
 });

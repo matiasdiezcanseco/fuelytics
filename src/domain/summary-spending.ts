@@ -10,12 +10,12 @@ export type SpendingSummary = {
   totalSpent: number | null;
   fuelBought: number | null;
   averagePricePerGallon: number | null;
-  costPerKm: number | null;
+  costPerDistanceUnit: number | null;
 };
 
 export function summarizeSpending(
   refuels: readonly SummaryRefuel[],
-  distanceKm: number,
+  distance: number,
   unit: VolumeUnit,
 ): SpendingSummary {
   if (refuels.length === 0) {
@@ -24,7 +24,7 @@ export function summarizeSpending(
       totalSpent: null,
       fuelBought: null,
       averagePricePerGallon: null,
-      costPerKm: null,
+      costPerDistanceUnit: null,
     };
   }
 
@@ -40,6 +40,6 @@ export function summarizeSpending(
     totalSpent,
     fuelBought: volumeFromLitres(volumeLitres, unit),
     averagePricePerGallon: volumeLitres > 0 ? totalSpent / volumeFromLitres(volumeLitres, "gal") : null,
-    costPerKm: distanceKm > 0 ? totalSpent / distanceKm : null,
+    costPerDistanceUnit: distance > 0 ? totalSpent / distance : null,
   };
 }

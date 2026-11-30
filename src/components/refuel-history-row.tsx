@@ -1,7 +1,5 @@
 import { Text, View } from "react-native";
-import type { Settings } from "../db/app-repository";
-import type { Refuel } from "../db/refuel-repository";
-import { volumeFromLitres, volumeToLitres, type VolumeUnit } from "../domain";
+import { volumeFromLitres, type Refuel, type Settings } from "../domain";
 import { useAppTheme } from "../theme";
 import { LineIcon } from "./flow-controls";
 import { formatRefuelPrice } from "./refuel-price";
@@ -14,16 +12,13 @@ const volumeFormat = new Intl.NumberFormat(undefined, {
 
 export function RefuelHistoryRow({
   refuel,
-  volumeUnit,
   currency,
 }: {
   refuel: Refuel;
-  volumeUnit: VolumeUnit;
   currency: Settings["currency"];
 }) {
   const { colors } = useAppTheme();
-  const volume = volumeFromLitres(refuel.volumeLitres, volumeUnit);
-  const unitPrice = refuel.pricePerGallon / volumeFromLitres(volumeToLitres(1, "gal"), volumeUnit);
+  const volume = volumeFromLitres(refuel.volumeLitres, "gal");
 
   return (
     <View className="min-h-[72px] flex-row items-center gap-[14px] border-b border-track px-[4px] py-[8px] dark:border-track-dark">
@@ -36,10 +31,10 @@ export function RefuelHistoryRow({
       </View>
       <View className="flex-1">
         <Text className="font-app-semibold text-base tabular-nums text-primary dark:text-primary-dark">
-          Refuel, {volumeFormat.format(volume)} {volumeUnit}
+          Refuel, {volumeFormat.format(volume)} gal
         </Text>
         <Text className="font-app-body text-sm tabular-nums text-secondary dark:text-secondary-dark">
-          {timeFormat.format(refuel.recordedAt)}, {formatRefuelPrice(unitPrice, currency)} per {volumeUnit}
+          {timeFormat.format(refuel.recordedAt)}, {formatRefuelPrice(refuel.pricePerGallon, currency)} per gal
         </Text>
       </View>
       <Text className="max-w-[38%] text-right font-app-readout-semibold text-[22px] tabular-nums text-primary dark:text-primary-dark">
