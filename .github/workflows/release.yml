@@ -1,0 +1,81 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      format:
+        description: Android artifact to build
+        type: choice
+        options: [apk, aab, both]
+        default: apk
+      bump:
+        description: Version bump (none rebuilds the current version without tagging)
+        type: choice
+        options: [patch, minor, major, none]
+        default: patch
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+
+  build-android:
+    needs: checks
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      FORMAT: ${{ inputs.format }}
+      BUMP: ${{ inputs.bump }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - name: Bump version
+        id: version
+        if: env.BUMP != 'none'
+        run: |
+          next="$(node scripts/release-version.cjs "$BUMP")"
+          if git rev-parse -q --verify "refs/tags/v$next" >/dev/null; then
+            echo "::error::Tag v$next already exists"
+            exit 1
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add app.json package.json package-lock.json
+          git commit -m "Release v$next"
+          git tag "v$next"
+          echo "next=$next" >> "$GITHUB_OUTPUT"
+          echo "### Version v$next" >> "$GITHUB_STEP_SUMMARY"
+      - uses: expo/expo-github-action@9da89d3617bb88139671bad31b09c65714c2ee06 # 9.0.1
+        with:
+          eas-version: latest
+          packager: npm
+          token: ${{ secrets.EXPO_TOKEN }}
+      - run: npm ci
+      # Only queues the builds: EAS compiles and signs them with the keystore it already stores,
+      # and auto-increments the Android versionCode (appVersionSource: remote).
+      - name: Queue APK build
+        if: env.FORMAT == 'apk' || env.FORMAT == 'both'
+        run: eas build --platform android --profile personal --non-interactive --no-wait
+      - name: Queue AAB build
+        if: env.FORMAT == 'aab' || env.FORMAT == 'both'
+        run: eas build --platform android --profile store --non-interactive --no-wait
+      # Last: if a build could not be queued, no version is published without a build and a retry recomputes it.
+      - name: Publish version and tag
+        if: steps.version.outputs.next != ''
+        env:
+          NEXT: ${{ steps.version.outputs.next }}
+        run: git push --atomic origin HEAD:main "v$NEXT"

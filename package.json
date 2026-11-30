@@ -6,9 +6,12 @@
   "scripts": {
     "start": "expo start",
     "android": "expo run:android",
+    "typecheck": "tsc --noEmit",
     "test": "jest",
     "check:ui": "node scripts/check-ui.cjs",
-    "db:generate": "drizzle-kit generate"
+    "db:generate": "drizzle-kit generate",
+    "build:apk": "eas build --platform android --profile personal",
+    "build:aab": "eas build --platform android --profile store"
   },
   "engines": {
     "node": ">=22.13.0"
