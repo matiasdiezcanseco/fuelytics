@@ -31,20 +31,20 @@ Calm, premium automotive. Near-black ground, graphite panels with hairline divid
 
 | Role | Value |
 | --- | --- |
-| Background | `#0D0F12` |
-| Panel (lists, tiles, tab bar) | `#1A1D22` |
-| Sheet | `#16191D`; sheet list `#1F2328` |
-| Raised / selected card / active tab | `#2C3036` |
-| Hairline divider | `#2C3036` |
-| Strong border (outline buttons) | `#3A3F47` |
-| Bar track | `#2C3036` (range bar track `#3A3F47`) |
-| Scrim | `rgba(5, 6, 8, 0.72)` |
-| Text primary | `#F2F3F5` |
-| Text strong-muted (values) | `#C3C8CE` |
-| Text secondary | `#9BA1A9` |
-| Icon muted / chevrons | `#858B93` |
-| Neutral data bars | `#6E757E`; range band `#9BA1A9` |
-| Selected pill / primary button | `#F2F3F5` with text `#0D0F12` |
+| Background | `#000000` |
+| Panel (lists, tiles, tab bar) | `#161618` |
+| Sheet | `#111113`; sheet list `#1C1C1F` |
+| Raised / selected card / active tab | `#2A2A2E` |
+| Hairline divider | `#2A2A2E` |
+| Strong border (outline buttons) | `#38383C` |
+| Bar track | `#2A2A2E` (range bar track `#38383C`) |
+| Scrim | `rgba(0, 0, 0, 0.72)` |
+| Text primary | `#F5F5F7` |
+| Text strong-muted (values) | `#C7C7CC` |
+| Text secondary | `#A1A1A6` |
+| Icon muted / chevrons | `#8A8A8F` |
+| Neutral data bars | `#6E6E73`; range band `#A1A1A6` |
+| Selected pill / primary button | `#F5F5F7` with text `#000000` |
 | Status good (dot) | `#4CD07D` |
 | AC on | `#7CC4E8` |
 | Warning | `#F5B544` |
@@ -56,4 +56,4 @@ Calm, premium automotive. Near-black ground, graphite panels with hairline divid
 - Spacing: screen padding 20; section gap 28; panel inner padding 16; list rows 56 (64–72 with two lines or inputs).
 - Touch targets at least 44 px; primary buttons 56 px.
 - Icons: 1.6–1.75 px stroke line icons, never emoji.
-- Tab bar: floating, 16 px from the sides and 20 px from the bottom, 64 px tall, radius 32; active tab is a `#2C3036` pill with icon and label, others icon only with an accessible label.
+- Tab bar: floating, 16 px from the sides and 20 px from the bottom, 64 px tall, radius 32; active tab is a `#2A2A2E` pill with icon and label, others icon only with an accessible label.
