@@ -30,17 +30,27 @@ run `npx expo export --platform android`.
 
 ## Project layout
 
-- `src/app/` contains the Expo Router tabs and the reserved `/drive`, `/refuel`,
-  and `/setup` routes. The shell opens Summary.
+- `src/app/` contains the Expo Router tabs, the first-launch `/setup` flow, and
+  the reserved `/drive` and `/refuel` routes. The app opens Summary when a
+  Vehicle is available.
 - `src/domain/` is the public entry point for pure TypeScript domain logic.
   Jest runs only the domain tests.
 - `src/db/` contains the SQLite schema and initializes the local database.
   Run `npm run db:generate` after editing the schema and commit the generated
   files in `drizzle/`. Expo bundles the SQL and applies it before showing the
   routes.
-- Future repositories can use `createDatabase` with the SQLite connection
-  provided by the root. Screens should access repositories through TanStack
-  Query hooks. `src/state/app-store.tsx` holds in-memory state.
+- `src/db/app-repository.ts` wraps Drizzle reads and writes. Screens use the
+  TanStack Query hooks in `src/state/app-queries.ts`. Add writes as mutations
+  that invalidate affected query keys. Key Vehicle-specific queries by
+  Active Vehicle id so switching Vehicles loads the correct records.
+- Startup loads settings from SQLite into `src/state/app-store.tsx` before
+  opening routes. Settings mutations persist first, then apply the committed
+  values to Zustand. Setup saves the first Vehicle and settings in a single
+  transaction. If a saved Active Vehicle is unavailable, startup uses the
+  earliest-created non-archived Vehicle, or opens setup if none exist.
+- `unitsForPreset` returns separate Display units and Input units. Refuel
+  volume uses `inputUnits.volume`, which defaults to US Gallons in both presets.
+  Inverse consumption conversion at zero returns `null`.
 - `src/theme/tokens.json` is shared by NativeWind and navigation. A role uses
   its base utility in light mode and the matching dark utility in dark mode,
   for example `bg-background dark:bg-background-dark`. The native build embeds

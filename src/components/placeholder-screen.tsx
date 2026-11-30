@@ -2,12 +2,18 @@ import { Text } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useAppTheme } from "../theme";
 
-export function PlaceholderScreen({ title }: { title?: string }) {
+export function PlaceholderScreen({
+  title,
+  showTopInset = Boolean(title),
+}: {
+  title?: string;
+  showTopInset?: boolean;
+}) {
   const { colors } = useAppTheme();
 
   return (
     <SafeAreaView
-      edges={title ? ["top", "left", "right"] : ["left", "right"]}
+      edges={showTopInset ? ["top", "left", "right"] : ["left", "right"]}
       style={{ flex: 1, backgroundColor: colors.background }}
     >
       {title && (

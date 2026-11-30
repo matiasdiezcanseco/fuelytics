@@ -2,6 +2,7 @@ import { Tabs } from "expo-router/js-tabs";
 import { Text } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle, Path } from "react-native-svg";
+import { ActiveVehicleHeader } from "../../components/active-vehicle-header";
 import { fonts, useAppTheme } from "../../theme";
 
 const tabs = [
@@ -50,6 +51,8 @@ export default function TabLayout() {
           name={name}
           options={{
             title,
+            headerShown: name !== "settings",
+            header: () => <ActiveVehicleHeader />,
             tabBarLabel: ({ color, focused }) => (
               <Text
                 style={{
