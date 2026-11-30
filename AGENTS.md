@@ -2,6 +2,10 @@
 
 Expo (Android-first) app to track car fuel consumption, refuels and driving statistics. Data is stored locally on the device.
 
+## UI design
+
+Build screens to match `docs/design/` (screenshots in `docs/design/screens/`, exact tokens in `docs/design/README.md`, HTML source in `docs/design/source/`).
+
 ## Agent skills
 
 ### Issue tracker
