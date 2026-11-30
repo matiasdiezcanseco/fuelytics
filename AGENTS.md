@@ -4,7 +4,7 @@ Expo (Android-first) app to track car fuel consumption, refuels and driving stat
 
 ## UI design
 
-Build screens to match `docs/design/` (screenshots in `docs/design/screens/`, exact tokens in `docs/design/README.md`, HTML source in `docs/design/source/`).
+Build screens to match `docs/design/` (V2 screenshots in `docs/design/screens/`, tokens in `docs/design/README.md`, HTML source in `docs/design/source/`). Build UI only from the design system in `src/components/ui`; add a component there instead of styling ad hoc in screens.
 
 ## Agent skills
 

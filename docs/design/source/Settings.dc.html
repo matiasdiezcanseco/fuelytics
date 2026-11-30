@@ -8,121 +8,119 @@
 <body>
 <x-dc>
 <helmet>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&amp;family=Barlow+Semi+Condensed:wght@500;600&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600&amp;display=swap">
 <style>
 body{margin:0}
-a{color:#FF9F43}a:hover{color:#FFB872}
+a{color:#F2F3F5}a:hover{color:#FFFFFF}
 button{font:inherit;color:inherit}
 </style>
 </helmet>
-<div style="width: 390px; height: 1440px; box-sizing: border-box; position: relative; overflow: hidden; background: #0F141A; color: #E8ECF1; font-family: 'Barlow', system-ui, sans-serif; font-size: 16px; line-height: 1.4">
+<div style="width: 390px; height: 1500px; box-sizing: border-box; position: relative; overflow: hidden; background: #0D0F12; color: #F2F3F5; font-family: 'Manrope', system-ui, sans-serif; font-size: 16px; line-height: 1.45">
 
-  <div style="display: flex; flex-direction: column; gap: 28px; padding: 24px 20px 0 20px">
-    <h1 style="margin: 0; font-size: 28px; font-weight: 600">Settings</h1>
+  <div style="display: flex; flex-direction: column; gap: 28px; padding: 28px 20px 0 20px">
+    <h1 style="margin: 0; font-size: 30px; font-weight: 300; letter-spacing: -0.5px">Settings</h1>
 
     <section style="display: flex; flex-direction: column; gap: 10px">
-      <h2 style="margin: 0; font-size: 15px; font-weight: 600; color: #9AA5B4">Vehicles</h2>
-      <div style="display: flex; flex-direction: column; background: #151B22; border: 1px solid #222A34; border-radius: 16px; overflow: hidden">
-        <button type="button" style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 16px; border: 0; border-bottom: 1px solid #222A34; background: transparent; text-align: left; cursor: pointer">
-          <span style="flex-grow: 1; font-weight: 500">Corolla</span>
-          <span style="padding: 2px 10px; border-radius: 10px; background: rgba(255, 159, 67, 0.14); color: #FFB872; font-size: 13px; font-weight: 600">Active</span>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7D8898" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg>
+      <h2 style="margin: 0; font-size: 18px; font-weight: 500">Vehicles</h2>
+      <div style="display: flex; flex-direction: column; padding: 0 16px; border-radius: 18px; background: #1A1D22">
+        <button type="button" aria-label="Corolla, Active Vehicle" style="display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0; border: 0; border-bottom: 1px solid #2C3036; background: transparent; text-align: left; cursor: pointer">
+          <span style="flex-grow: 1; font-size: 15px">Corolla</span>
+          <span style="font-size: 14px; color: #C3C8CE">active</span>
+          <span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 4px; background: #4CD07D"></span>
         </button>
-        <button type="button" style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 16px; border: 0; border-bottom: 1px solid #222A34; background: transparent; text-align: left; cursor: pointer">
-          <span style="flex-grow: 1; font-weight: 500">RAV4</span>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7D8898" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg>
+        <button type="button" aria-label="RAV4" style="display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0; border: 0; border-bottom: 1px solid #2C3036; background: transparent; text-align: left; cursor: pointer">
+          <span style="flex-grow: 1; font-size: 15px">RAV4</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#858B93" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg>
         </button>
-        <button type="button" style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 16px; border: 0; border-bottom: 1px solid #222A34; background: transparent; text-align: left; cursor: pointer">
-          <span style="flex-grow: 1; font-weight: 500; color: #9AA5B4">Yaris</span>
-          <span style="padding: 2px 10px; border-radius: 10px; background: #222A34; color: #9AA5B4; font-size: 13px; font-weight: 600">Archived</span>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7D8898" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg>
+        <button type="button" aria-label="Yaris, Archived" style="display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0; border: 0; border-bottom: 1px solid #2C3036; background: transparent; text-align: left; cursor: pointer">
+          <span style="flex-grow: 1; font-size: 15px; color: #9BA1A9">Yaris</span>
+          <span style="font-size: 14px; color: #9BA1A9">archived</span>
+          <span aria-hidden="true" style="width: 8px; height: 8px; box-sizing: border-box; border-radius: 4px; border: 1.5px solid #858B93"></span>
         </button>
-        <button type="button" style="display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 16px; border: 0; background: transparent; color: #FF9F43; font-weight: 600; text-align: left; cursor: pointer">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF9F43" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
-          Add vehicle
+        <button type="button" style="display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0; border: 0; background: transparent; text-align: left; cursor: pointer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F2F3F5" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+          <span style="font-size: 15px; font-weight: 500">Add vehicle</span>
         </button>
       </div>
     </section>
 
     <section style="display: flex; flex-direction: column; gap: 10px">
       <div style="display: flex; flex-direction: column; gap: 2px">
-        <h2 style="margin: 0; font-size: 15px; font-weight: 600; color: #9AA5B4">Display units</h2>
-        <p style="margin: 0; font-size: 14px; color: #7D8898">How Summary and History show numbers.</p>
+        <h2 style="margin: 0; font-size: 18px; font-weight: 500">Display units</h2>
+        <p style="margin: 0; font-size: 14px; color: #9BA1A9">How Summary and History show numbers.</p>
       </div>
-      <div style="display: flex; flex-direction: column; background: #151B22; border: 1px solid #222A34; border-radius: 16px; overflow: hidden">
-        <button type="button" style="display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 16px; border: 0; border-bottom: 1px solid #222A34; background: transparent; text-align: left; cursor: pointer"><span style="flex-grow: 1">Distance</span><span style="color: #C9D1DB; font-weight: 500">km</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7D8898" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></button>
-        <button type="button" style="display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 16px; border: 0; border-bottom: 1px solid #222A34; background: transparent; text-align: left; cursor: pointer"><span style="flex-grow: 1">Volume</span><span style="color: #C9D1DB; font-weight: 500">litres</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7D8898" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></button>
-        <button type="button" style="display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 16px; border: 0; border-bottom: 1px solid #222A34; background: transparent; text-align: left; cursor: pointer"><span style="flex-grow: 1">Consumption</span><span style="color: #C9D1DB; font-weight: 500">L/100 km</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7D8898" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></button>
-        <button type="button" style="display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 16px; border: 0; background: transparent; text-align: left; cursor: pointer"><span style="flex-grow: 1">Speed</span><span style="color: #C9D1DB; font-weight: 500">km/h</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7D8898" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></button>
-      </div>
-    </section>
-
-    <section style="display: flex; flex-direction: column; gap: 10px">
-      <div style="display: flex; flex-direction: column; gap: 2px">
-        <h2 style="margin: 0; font-size: 15px; font-weight: 600; color: #9AA5B4">Input units</h2>
-        <p style="margin: 0; font-size: 14px; color: #7D8898">What the drive and refuel forms ask for first. Each form can still switch units for one entry.</p>
-      </div>
-      <div style="display: flex; flex-direction: column; background: #151B22; border: 1px solid #222A34; border-radius: 16px; overflow: hidden">
-        <button type="button" style="display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 16px; border: 0; border-bottom: 1px solid #222A34; background: transparent; text-align: left; cursor: pointer"><span style="flex-grow: 1">Distance</span><span style="color: #C9D1DB; font-weight: 500">km</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7D8898" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></button>
-        <button type="button" style="display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 16px; border: 0; border-bottom: 1px solid #222A34; background: transparent; text-align: left; cursor: pointer"><span style="flex-grow: 1">Refuel volume</span><span style="color: #C9D1DB; font-weight: 500">gallons</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7D8898" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></button>
-        <button type="button" style="display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 16px; border: 0; border-bottom: 1px solid #222A34; background: transparent; text-align: left; cursor: pointer"><span style="flex-grow: 1">Consumption</span><span style="color: #C9D1DB; font-weight: 500">L/100 km</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7D8898" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></button>
-        <button type="button" style="display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 16px; border: 0; background: transparent; text-align: left; cursor: pointer"><span style="flex-grow: 1">Speed</span><span style="color: #C9D1DB; font-weight: 500">km/h</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7D8898" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></button>
+      <div style="display: flex; flex-direction: column; padding: 0 16px; border-radius: 18px; background: #1A1D22">
+        <button type="button" style="display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0; border: 0; border-bottom: 1px solid #2C3036; background: transparent; text-align: left; cursor: pointer"><span style="flex-grow: 1; font-size: 15px">Distance</span><span style="font-size: 15px; color: #C3C8CE">km</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#858B93" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></button>
+        <button type="button" style="display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0; border: 0; border-bottom: 1px solid #2C3036; background: transparent; text-align: left; cursor: pointer"><span style="flex-grow: 1; font-size: 15px">Volume</span><span style="font-size: 15px; color: #C3C8CE">litres</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#858B93" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></button>
+        <button type="button" style="display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0; border: 0; border-bottom: 1px solid #2C3036; background: transparent; text-align: left; cursor: pointer"><span style="flex-grow: 1; font-size: 15px">Consumption</span><span style="font-size: 15px; color: #C3C8CE">L/100 km</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#858B93" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></button>
+        <button type="button" style="display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0; border: 0; background: transparent; text-align: left; cursor: pointer"><span style="flex-grow: 1; font-size: 15px">Speed</span><span style="font-size: 15px; color: #C3C8CE">km/h</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#858B93" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></button>
       </div>
     </section>
 
     <section style="display: flex; flex-direction: column; gap: 10px">
       <div style="display: flex; flex-direction: column; gap: 2px">
-        <h2 style="margin: 0; font-size: 15px; font-weight: 600; color: #9AA5B4">Currency</h2>
-        <p style="margin: 0; font-size: 14px; color: #7D8898">Changes the label only. Amounts are not converted.</p>
+        <h2 style="margin: 0; font-size: 18px; font-weight: 500">Input units</h2>
+        <p style="margin: 0; font-size: 14px; color: #9BA1A9">What the forms ask for first. Each entry can still switch.</p>
       </div>
-      <div role="radiogroup" aria-label="Currency" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; background: #151B22; border: 1px solid #222A34; border-radius: 14px">
-        <button type="button" role="radio" aria-checked="true" style="height: 44px; border: 0; border-radius: 10px; background: #2A333F; font-weight: 600; cursor: pointer">PEN, S/</button>
-        <button type="button" role="radio" aria-checked="false" style="height: 44px; border: 0; border-radius: 10px; background: transparent; color: #9AA5B4; font-weight: 500; cursor: pointer">USD, $</button>
+      <div style="display: flex; flex-direction: column; padding: 0 16px; border-radius: 18px; background: #1A1D22">
+        <button type="button" style="display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0; border: 0; border-bottom: 1px solid #2C3036; background: transparent; text-align: left; cursor: pointer"><span style="flex-grow: 1; font-size: 15px">Distance</span><span style="font-size: 15px; color: #C3C8CE">km</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#858B93" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></button>
+        <button type="button" style="display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0; border: 0; border-bottom: 1px solid #2C3036; background: transparent; text-align: left; cursor: pointer"><span style="flex-grow: 1; font-size: 15px">Refuel volume</span><span style="font-size: 15px; color: #C3C8CE">gallons</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#858B93" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></button>
+        <button type="button" style="display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0; border: 0; border-bottom: 1px solid #2C3036; background: transparent; text-align: left; cursor: pointer"><span style="flex-grow: 1; font-size: 15px">Consumption</span><span style="font-size: 15px; color: #C3C8CE">L/100 km</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#858B93" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></button>
+        <button type="button" style="display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0; border: 0; background: transparent; text-align: left; cursor: pointer"><span style="flex-grow: 1; font-size: 15px">Speed</span><span style="font-size: 15px; color: #C3C8CE">km/h</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#858B93" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></button>
       </div>
     </section>
 
     <section style="display: flex; flex-direction: column; gap: 10px">
       <div style="display: flex; flex-direction: column; gap: 2px">
-        <h2 style="margin: 0; font-size: 15px; font-weight: 600; color: #9AA5B4">Backup</h2>
-        <p style="margin: 0; font-size: 14px; color: #7D8898">Your data lives only on this phone. Export a backup to keep a copy or move to a new phone.</p>
+        <h2 style="margin: 0; font-size: 18px; font-weight: 500">Currency</h2>
+        <p style="margin: 0; font-size: 14px; color: #9BA1A9">Changes the label only. Amounts are not converted.</p>
       </div>
-      <div style="display: flex; flex-direction: column; background: #151B22; border: 1px solid #222A34; border-radius: 16px; overflow: hidden">
-        <button type="button" style="display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 0 16px; border: 0; border-bottom: 1px solid #222A34; background: transparent; text-align: left; cursor: pointer">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C9D1DB" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"></path><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"></path></svg>
+      <div role="radiogroup" aria-label="Currency" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 24px; background: #1A1D22">
+        <button type="button" role="radio" aria-checked="true" style="height: 40px; border: 0; border-radius: 20px; background: #F2F3F5; color: #0D0F12; font-size: 14px; font-weight: 600; cursor: pointer">PEN, S/</button>
+        <button type="button" role="radio" aria-checked="false" style="height: 40px; border: 0; border-radius: 20px; background: transparent; color: #9BA1A9; font-size: 14px; font-weight: 500; cursor: pointer">USD, $</button>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <h2 style="margin: 0; font-size: 18px; font-weight: 500">Backup</h2>
+        <p style="margin: 0; font-size: 14px; color: #9BA1A9">Your data lives only on this phone.</p>
+      </div>
+      <div style="display: flex; flex-direction: column; padding: 0 16px; border-radius: 18px; background: #1A1D22">
+        <button type="button" style="display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 0; border: 0; border-bottom: 1px solid #2C3036; background: transparent; text-align: left; cursor: pointer">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C3C8CE" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"></path><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"></path></svg>
           <span style="display: flex; flex-direction: column; flex-grow: 1">
-            <span style="font-weight: 500">Export backup</span>
-            <span style="font-size: 14px; color: #9AA5B4">Last exported Nov 2</span>
+            <span style="font-size: 15px">Export backup</span>
+            <span style="font-size: 13px; color: #9BA1A9">Save a copy or move to a new phone</span>
           </span>
         </button>
-        <button type="button" style="display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 0 16px; border: 0; background: transparent; text-align: left; cursor: pointer">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C9D1DB" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"></path><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"></path></svg>
+        <button type="button" style="display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 0; border: 0; background: transparent; text-align: left; cursor: pointer">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C3C8CE" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"></path><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"></path></svg>
           <span style="display: flex; flex-direction: column; flex-grow: 1">
-            <span style="font-weight: 500">Import backup</span>
-            <span style="font-size: 14px; color: #9AA5B4">Replaces all data on this phone</span>
+            <span style="font-size: 15px">Import backup</span>
+            <span style="font-size: 13px; color: #9BA1A9">Replaces all data on this phone</span>
           </span>
         </button>
       </div>
     </section>
   </div>
 
-  <nav aria-label="Main" style="position: absolute; left: 0; right: 0; bottom: 0; height: 80px; box-sizing: border-box; padding: 8px 12px 16px 12px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: #131920; border-top: 1px solid #222A34">
-    <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #9AA5B4; text-decoration: none; font-size: 13px; font-weight: 500">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 17a9 9 0 1 1 17 0"></path><path d="M12 14l4.5-4.5"></path></svg>
-      Summary
+  <nav aria-label="Main" style="position: absolute; left: 16px; right: 16px; bottom: 20px; height: 64px; box-sizing: border-box; padding: 8px; display: flex; align-items: center; justify-content: space-between; border-radius: 32px; background: #1A1D22; border: 1px solid #2C3036; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5)">
+    <a href="V2Summary.dc.html" aria-label="Summary" style="width: 72px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 24px; color: #9BA1A9">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 17a9 9 0 1 1 17 0"></path><path d="M12 14l4.5-4.5"></path></svg>
     </a>
-    <a href="History.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #9AA5B4; text-decoration: none; font-size: 13px; font-weight: 500">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"></path></svg>
-      History
+    <a href="V2History.dc.html" aria-label="History" style="width: 72px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 24px; color: #9BA1A9">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"></path></svg>
     </a>
-    <a href="Settings.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #FF9F43; text-decoration: none; font-size: 13px; font-weight: 600">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"></path><circle cx="15" cy="6" r="2"></circle><circle cx="9" cy="12" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg>
+    <a href="V2Settings.dc.html" aria-current="page" style="height: 48px; display: flex; align-items: center; gap: 8px; padding: 0 18px; border-radius: 24px; background: #2C3036; color: #F2F3F5; text-decoration: none; font-size: 14px; font-weight: 600">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"></path><circle cx="15" cy="6" r="2"></circle><circle cx="9" cy="12" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg>
       Settings
     </a>
   </nav>
 
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1440}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1500}}'>
 class Component extends DCLogic {
   renderVals() {
     return {};

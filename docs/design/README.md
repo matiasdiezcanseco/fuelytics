@@ -1,56 +1,59 @@
-# Fuelytics UI design
+# Fuelytics UI design (V2, premium automotive)
 
-The approved visual design for v1. Build screens to match these references.
+The approved visual design. Build screens to match these references, using the design system in `src/components/ui`.
 
 - `screens/`: PNG screenshots of each screen at 390 px wide (rendered at 2x).
 - `source/`: the HTML source of each screen. Read it for exact colours, sizes, spacing and copy.
-- Live design canvas (owner only): https://claude.ai/code/artifact/6dab94ea-f095-43a9-a5c1-46ddacf076cb
+- `archive/v1/`: the earlier instrument-cluster design, kept for reference only.
+- Live design canvas (owner only): https://claude.ai/code/artifact/6dab94ea-f095-43a9-a5c1-46ddacf076cb (page "V2 Premium automotive").
 
 All numbers in the screens are sample data (PEN, Metric preset).
 
 ## Screens
 
-| Screen | Screenshot | Notes |
-| --- | --- | --- |
-| First launch, units step | `screens/Setup.png` | Last of 3 setup steps (Vehicle name, Currency, units). Metric or US preset. |
-| Summary | `screens/Main.png` | Consumption gauge, driving totals, spending, AC on vs off, speed bands, trend. |
-| Vehicle switcher | `screens/Switcher.png` | Bottom sheet opened from the header button on Summary and History. |
-| History | `screens/History.png` | Drives and Refuels grouped by day, filter chips. Tap a row to edit. |
-| New drive | `screens/NewDrive.png` | Shows the "Calculated" state on average speed and live Fuel used. |
-| New refuel | `screens/NewRefuel.png` | Shows the non-blocking price warning state. |
-| Settings | `screens/Settings.png` | Vehicles, Display units, Input units, Currency, Backup. |
+| Screen | Screenshot |
+| --- | --- |
+| First launch, units step | `screens/Setup.png` |
+| Summary | `screens/Summary.png` |
+| Vehicle switcher | `screens/Switcher.png` |
+| History | `screens/History.png` |
+| New drive | `screens/NewDrive.png` |
+| New refuel | `screens/NewRefuel.png` |
+| Settings | `screens/Settings.png` |
 
-Not designed yet; follow the same language when building them: the menu the + button opens (New drive / New refuel), delete confirmations, empty states, the edit variant of the Drive and Refuel forms (adds a Delete button), Vehicle add/edit form, unit pickers, and light mode.
+Screens not drawn follow the same language: the add menu (New drive / New refuel) as a bottom sheet, confirmations, empty states, edit variants of the forms (adding a destructive Delete), the Vehicle add/edit form (list-row fields, centred header with back arrow), unit pickers as bottom sheets.
 
 ## Direction
 
-A night-time instrument cluster, kept restrained. The Summary gauge is the one showpiece; everything else is quiet. Small gauge motifs (History rows, unit presets) tie the screens together. Dark mode is the primary design; light mode should reuse the same roles on a light ground.
+Calm, premium automotive. Near-black ground, graphite panels with hairline dividers, large light numerals, label-left/value-right list rows, white pills for the selected option and the primary action, small green status dots for good states, and a floating pill tab bar where only the active tab shows its label. Data is monochrome; ice blue marks AC on; amber is reserved for warnings and red for errors and destructive actions. No car photo for now. Dark mode is the designed mode.
 
 ## Tokens
 
 | Role | Value |
 | --- | --- |
-| Background | `#0F141A` |
-| Surface (cards, sheets, inputs on ground) | `#171D25` |
-| Surface panel (readout grids, fieldsets) | `#151B22` |
-| Raised / selected segment | `#2A333F` |
-| Hairline / border | `#222A34` (panels), `#2A333F` (controls) |
-| Bar track | `#1D242D` |
-| Tab bar | `#131920` |
-| Text primary | `#E8ECF1` |
-| Text secondary | `#9AA5B4` |
-| Text tertiary | `#7D8898` |
-| Text strong-muted | `#C9D1DB` |
-| Accent (backlight amber): needle, primary button, active tab | `#FF9F43` |
-| Text on accent | `#1A1206` |
-| Calculated value text | `#FFC58C`, field border `1.5px dashed #B0702F`, fill `rgba(255,159,67,0.06)` |
-| AC on (ice blue) | `#7CC4E8` |
-| Neutral data bars | `#6B7889` |
-| Warning (non-blocking) | `#F5C451`, text `#F3DFAE`, fill `rgba(245,196,81,0.1)` |
+| Background | `#0D0F12` |
+| Panel (lists, tiles, tab bar) | `#1A1D22` |
+| Sheet | `#16191D`; sheet list `#1F2328` |
+| Raised / selected card / active tab | `#2C3036` |
+| Hairline divider | `#2C3036` |
+| Strong border (outline buttons) | `#3A3F47` |
+| Bar track | `#2C3036` (range bar track `#3A3F47`) |
+| Scrim | `rgba(5, 6, 8, 0.72)` |
+| Text primary | `#F2F3F5` |
+| Text strong-muted (values) | `#C3C8CE` |
+| Text secondary | `#9BA1A9` |
+| Icon muted / chevrons | `#858B93` |
+| Neutral data bars | `#6E757E`; range band `#9BA1A9` |
+| Selected pill / primary button | `#F2F3F5` with text `#0D0F12` |
+| Status good (dot) | `#4CD07D` |
+| AC on | `#7CC4E8` |
+| Warning | `#F5B544` |
+| Error / destructive | `#FF6B6B` (text and outline), not used as a fill |
 
-- Type: Barlow (400/500/600) for UI; Barlow Semi Condensed (500/600) for numeric readouts. Always tabular figures.
-- Sizes: screen title 28, section heading 18 (15 secondary-coloured for list groups), body 16, secondary 14, units 12 to 14, readout values 22 to 30, gauge value 52.
-- Radii: controls 12 to 14, panels 16 to 18, sheets 24, pills fully rounded.
-- Touch targets at least 44 px; primary buttons 54 to 56 px tall.
-- Icons: 1.75 px stroke line icons, never emoji.
-- Gauge geometry: 240 degree sweep starting at 150 degrees (lower left), clockwise to 30 degrees (lower right). Summary scale 0 to 20 L/100 km; the band marks the Period's best-to-worst Drive.
+- Type: Manrope (300, 400, 500, 600). Tabular figures for every number.
+- Scale: hero numeral 84/300 (letter-spacing -3); screen title 30/300; vehicle name 26/400; section heading 18/500; row text 15; secondary 13–14; tile value 28/400; form value 22/400.
+- Radii: panels and tiles 18; pills and buttons fully rounded; sheet top 28.
+- Spacing: screen padding 20; section gap 28; panel inner padding 16; list rows 56 (64–72 with two lines or inputs).
+- Touch targets at least 44 px; primary buttons 56 px.
+- Icons: 1.6–1.75 px stroke line icons, never emoji.
+- Tab bar: floating, 16 px from the sides and 20 px from the bottom, 64 px tall, radius 32; active tab is a `#2C3036` pill with icon and label, others icon only with an accessible label.

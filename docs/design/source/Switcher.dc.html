@@ -8,65 +8,60 @@
 <body>
 <x-dc>
 <helmet>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&amp;family=Barlow+Semi+Condensed:wght@500;600&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600&amp;display=swap">
 <style>
 body{margin:0}
-a{color:#FF9F43}a:hover{color:#FFB872}
+a{color:#F2F3F5}a:hover{color:#FFFFFF}
 button{font:inherit;color:inherit}
 </style>
 </helmet>
-<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #0F141A; color: #E8ECF1; font-family: 'Barlow', system-ui, sans-serif; font-size: 16px; line-height: 1.4">
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #0D0F12; color: #F2F3F5; font-family: 'Manrope', system-ui, sans-serif; font-size: 16px; line-height: 1.45">
 
-  <div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 0; padding: 24px 20px; display: flex; flex-direction: column; align-items: center; gap: 40px">
-    <div style="align-self: flex-start; width: 140px; height: 44px; border-radius: 22px; background: #171D25; border: 1px solid #2A333F"></div>
-    <div style="width: 100%; height: 48px; border-radius: 14px; background: #171D25"></div>
-    <svg width="320" height="220" viewBox="0 0 320 256"><path d="{{track}}" fill="none" stroke="#FF9F43" stroke-opacity="0.5" stroke-width="8" stroke-linecap="round"></path></svg>
+  <div aria-hidden="true" style="position: absolute; left: 20px; right: 20px; top: 28px; display: flex; flex-direction: column; gap: 28px">
+    <span style="font-size: 26px; font-weight: 400">Corolla</span>
+    <div style="height: 48px; border-radius: 24px; background: #1A1D22"></div>
+    <span style="font-size: 84px; line-height: 1; font-weight: 300; letter-spacing: -3px">8.1</span>
   </div>
 
-  <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(4, 6, 9, 0.74)"></div>
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(5, 6, 8, 0.72)"></div>
 
-  <section role="dialog" aria-modal="true" aria-labelledby="sheet-title" style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 10px 20px 28px 20px; display: flex; flex-direction: column; gap: 18px; background: #171D25; border-top-left-radius: 24px; border-top-right-radius: 24px; border-top: 1px solid #2A333F">
-    <div aria-hidden="true" style="align-self: center; width: 40px; height: 5px; border-radius: 3px; background: #4A5564"></div>
+  <section role="dialog" aria-modal="true" aria-labelledby="sheet-title" style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 10px 20px 28px 20px; display: flex; flex-direction: column; gap: 18px; background: #16191D; border-top-left-radius: 28px; border-top-right-radius: 28px">
+    <div aria-hidden="true" style="align-self: center; width: 36px; height: 4px; border-radius: 2px; background: #3A3F47"></div>
 
     <div style="display: flex; align-items: center; justify-content: space-between">
-      <h2 id="sheet-title" style="margin: 0; font-size: 20px; font-weight: 600">Choose vehicle</h2>
-      <button type="button" aria-label="Close" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 22px; background: #222A34; cursor: pointer">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E8ECF1" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+      <h2 id="sheet-title" style="margin: 0; font-size: 20px; font-weight: 400">Choose vehicle</h2>
+      <button type="button" aria-label="Close" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 22px; background: #23272D; cursor: pointer">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F2F3F5" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
       </button>
     </div>
 
-    <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px">
+    <fieldset style="margin: 0; min-width: 0; padding: 0 16px; border: 0; border-radius: 18px; background: #1F2328; display: flex; flex-direction: column">
       <legend style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Active vehicle</legend>
-      <label style="display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 0 16px; background: #1F2630; border: 2px solid #FF9F43; border-radius: 16px; cursor: pointer">
+      <label style="display: flex; align-items: center; gap: 14px; min-height: 68px; border-bottom: 1px solid #2C3036; cursor: pointer">
         <input type="radio" name="vehicle" value="corolla" checked style="position: absolute; opacity: 0; width: 1px; height: 1px">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FF9F43" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16h14"></path><path d="M3 16v-3.5L5.2 7.6A2 2 0 0 1 7 6.4h10a2 2 0 0 1 1.8 1.2L21 12.5V16"></path><path d="M3 12.5h18"></path><circle cx="7" cy="17" r="1.6"></circle><circle cx="17" cy="17" r="1.6"></circle></svg>
         <span style="display: flex; flex-direction: column; flex-grow: 1">
-          <span style="font-size: 17px; font-weight: 600">Corolla</span>
-          <span style="font-size: 14px; color: #9AA5B4">Last drive today</span>
+          <span style="font-size: 16px; font-weight: 500">Corolla</span>
+          <span style="font-size: 13px; color: #9BA1A9">Last drive today</span>
         </span>
-        <span aria-hidden="true" style="width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: #FF9F43">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1A1206" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+        <span aria-hidden="true" style="width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; border-radius: 11px; background: #F2F3F5">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0D0F12" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
         </span>
       </label>
-      <label style="display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 0 16px; background: #1F2630; border: 2px solid transparent; border-radius: 16px; cursor: pointer">
+      <label style="display: flex; align-items: center; gap: 14px; min-height: 68px; cursor: pointer">
         <input type="radio" name="vehicle" value="rav4" style="position: absolute; opacity: 0; width: 1px; height: 1px">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#9AA5B4" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16h14"></path><path d="M3 16v-3.5L5.2 7.6A2 2 0 0 1 7 6.4h10a2 2 0 0 1 1.8 1.2L21 12.5V16"></path><path d="M3 12.5h18"></path><circle cx="7" cy="17" r="1.6"></circle><circle cx="17" cy="17" r="1.6"></circle></svg>
         <span style="display: flex; flex-direction: column; flex-grow: 1">
-          <span style="font-size: 17px; font-weight: 600">RAV4</span>
-          <span style="font-size: 14px; color: #9AA5B4">Last drive Nov 21</span>
+          <span style="font-size: 16px; font-weight: 500">RAV4</span>
+          <span style="font-size: 13px; color: #9BA1A9">Last drive Nov 21</span>
         </span>
-        <span aria-hidden="true" style="width: 24px; height: 24px; box-sizing: border-box; border-radius: 12px; border: 2px solid #4A5564"></span>
+        <span aria-hidden="true" style="width: 22px; height: 22px; box-sizing: border-box; border-radius: 11px; border: 1.5px solid #5D646D"></span>
       </label>
     </fieldset>
 
-    <p style="margin: 0; font-size: 14px; color: #9AA5B4">One archived vehicle is hidden. You can restore it in Settings.</p>
+    <p style="margin: 0; font-size: 14px; color: #9BA1A9">One archived vehicle is hidden. You can restore it in Settings.</p>
 
-    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
-      <a href="Settings.dc.html" style="height: 52px; display: flex; align-items: center; justify-content: center; border: 1px solid #2A333F; border-radius: 16px; color: #E8ECF1; text-decoration: none; font-weight: 500">Manage vehicles</a>
-      <button type="button" style="height: 52px; display: flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 16px; background: #2A333F; font-weight: 600; cursor: pointer">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E8ECF1" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
-        Add vehicle
-      </button>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+      <a href="V2Settings.dc.html" style="height: 52px; display: flex; align-items: center; justify-content: center; border: 1px solid #3A3F47; border-radius: 26px; color: #F2F3F5; text-decoration: none; font-size: 15px; font-weight: 500">Manage vehicles</a>
+      <button type="button" style="height: 52px; border: 0; border-radius: 26px; background: #F2F3F5; color: #0D0F12; font-size: 15px; font-weight: 600; cursor: pointer">Add vehicle</button>
     </div>
   </section>
 
@@ -75,12 +70,7 @@ button{font:inherit;color:inherit}
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
   renderVals() {
-    function pt(r, deg) {
-      var a = deg * Math.PI / 180;
-      return [(160 + r * Math.cos(a)).toFixed(2), (160 + r * Math.sin(a)).toFixed(2)];
-    }
-    var s = pt(138, 150), e = pt(138, 390);
-    return { track: 'M' + s[0] + ' ' + s[1] + ' A138 138 0 1 1 ' + e[0] + ' ' + e[1] };
+    return {};
   }
 }
 </script>
