@@ -20,7 +20,7 @@ const carPath =
   "M5 16h14M3 16v-3.5L5.2 7.6A2 2 0 0 1 7 6.4h10a2 2 0 0 1 1.8 1.2L21 12.5V16M3 12.5h18" +
   "M5.4 17a1.6 1.6 0 1 0 3.2 0 1.6 1.6 0 1 0-3.2 0M15.4 17a1.6 1.6 0 1 0 3.2 0 1.6 1.6 0 1 0-3.2 0";
 
-export function ActiveVehicleHeader() {
+export function ActiveVehicleHeader({ title }: { title?: string }) {
   const [visible, setVisible] = useState(false);
   const vehicles = useVehiclesQuery();
   const selection = useSelectActiveVehicle();
@@ -43,7 +43,12 @@ export function ActiveVehicleHeader() {
       edges={["top", "left", "right"]}
       style={{ backgroundColor: colors.background }}
     >
-      <View className="items-start px-[20px] pt-[16px]">
+      <View className="flex-row items-center justify-between gap-[12px] px-[20px] pt-[16px]">
+        {title && (
+          <Text accessibilityRole="header" className="font-app-semibold text-[28px] text-primary dark:text-primary-dark">
+            {title}
+          </Text>
+        )}
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={activeVehicle ? `Change Active Vehicle, ${activeVehicle.name}` : "Choose Active Vehicle"}
@@ -52,7 +57,7 @@ export function ActiveVehicleHeader() {
             selection.reset();
             setVisible(true);
           }}
-          className="min-h-[44px] max-w-full flex-row items-center gap-[10px] rounded-full border border-control-border bg-surface py-[8px] pl-[10px] pr-[14px] dark:border-control-border-dark dark:bg-surface-dark"
+          className="min-h-[44px] shrink flex-row items-center gap-[10px] rounded-full border border-control-border bg-surface py-[8px] pl-[10px] pr-[14px] dark:border-control-border-dark dark:bg-surface-dark"
         >
           <LineIcon size={22} color={colors.accent} path={carPath} />
           <Text
@@ -121,9 +126,6 @@ export function ActiveVehicleHeader() {
                       <View className="flex-1">
                         <Text className="font-app-semibold text-[17px] text-primary dark:text-primary-dark">
                           {vehicle.name}
-                        </Text>
-                        <Text className="font-app-body text-[14px] text-secondary dark:text-secondary-dark">
-                          No drives yet
                         </Text>
                       </View>
                       <SelectionMark selected={selected} />

@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
-import { check, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { check, index, integer, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import type { DriveTripField } from "../domain";
 import type { Units } from "../domain";
 
 export const vehicles = sqliteTable("vehicles", {
@@ -12,6 +13,24 @@ export const vehicles = sqliteTable("vehicles", {
   archived: integer("archived", { mode: "boolean" }).notNull().default(false),
   createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
 });
+
+export const drives = sqliteTable(
+  "drives",
+  {
+    id: text("id").primaryKey().notNull(),
+    vehicleId: text("vehicle_id").notNull().references(() => vehicles.id, { onDelete: "cascade" }),
+    recordedAt: integer("recorded_at", { mode: "timestamp_ms" }).notNull(),
+    distanceKm: real("distance_km").notNull(),
+    durationMinutes: real("duration_minutes").notNull(),
+    speedKmh: real("speed_kmh").notNull(),
+    consumptionLitresPer100Km: real("consumption_litres_per_100_km").notNull(),
+    acOn: integer("ac_on", { mode: "boolean" }).notNull(),
+    calculatedField: text("calculated_field").$type<DriveTripField>(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (table) => [index("drives_vehicle_recorded_at").on(table.vehicleId, table.recordedAt)],
+);
 
 export const settings = sqliteTable(
   "settings",

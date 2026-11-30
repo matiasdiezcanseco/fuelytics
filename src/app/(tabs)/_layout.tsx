@@ -52,7 +52,7 @@ export default function TabLayout() {
           options={{
             title,
             headerShown: name !== "settings",
-            header: () => <ActiveVehicleHeader />,
+            header: () => <ActiveVehicleHeader title={name === "history" ? title : undefined} />,
             tabBarLabel: ({ color, focused }) => (
               <Text
                 style={{

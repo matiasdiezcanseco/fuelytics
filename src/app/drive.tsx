@@ -1,5 +1,328 @@
-import { PlaceholderScreen } from "../components/placeholder-screen";
+import { useRouter } from "expo-router";
+import { useRef, useState, type ComponentRef } from "react";
+import {
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  Text,
+  View,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { createStore, useStore } from "zustand";
+import { DriveField, DriveMessage, DriveReading, DriveUnitToggle } from "../components/drive-fields";
+import { EntryDateTime } from "../components/entry-date-time";
+import { FlowButton, LineIcon } from "../components/flow-controls";
+import {
+  completeDrive,
+  distanceFromKm,
+  parseDecimal,
+  speedFromKmh,
+  volumeFromLitres,
+  type Units,
+} from "../domain";
+import { useAppStore } from "../state/app-store";
+import { useCreateDrive } from "../state/drive-queries";
+import { useAppTheme } from "../theme";
+
+type DriveDraft = {
+  recordedAt: Date;
+  units: Units;
+  distance: string;
+  hours: string;
+  minutes: string;
+  speed: string;
+  consumption: string;
+  acOn?: boolean;
+};
+
+const readingFormat = new Intl.NumberFormat(undefined, { useGrouping: false, maximumFractionDigits: 1 });
+const smallReadingFormat = new Intl.NumberFormat(undefined, {
+  useGrouping: false,
+  maximumSignificantDigits: 2,
+});
+
+function formatReading(value: number) {
+  return (value > 0 && value < 0.1 ? smallReadingFormat : readingFormat).format(value);
+}
+
+function readDecimal(value: string) {
+  return value.trim() === "" ? undefined : (parseDecimal(value) ?? NaN);
+}
+
+function readDuration(hours: string, minutes: string) {
+  const hourValue = readDecimal(hours);
+  const minuteValue = readDecimal(minutes);
+  if (hourValue === undefined && minuteValue === undefined) return undefined;
+  const h = hourValue ?? 0;
+  const min = minuteValue ?? 0;
+  return Number.isInteger(h) && Number.isInteger(min) && h >= 0 && min >= 0 ? h * 60 + min : NaN;
+}
 
 export default function DriveScreen() {
-  return <PlaceholderScreen />;
+  const router = useRouter();
+  const { colors } = useAppTheme();
+  const inputUnits = useAppStore((state) => state.inputUnits);
+  const fuelUnit = useAppStore((state) => state.displayUnits.volume);
+  const vehicleId = useAppStore((state) => state.activeVehicleId);
+  const [draftStore] = useState(() =>
+    createStore<DriveDraft>(() => ({
+      recordedAt: new Date(),
+      units: inputUnits,
+      distance: "",
+      hours: "",
+      minutes: "",
+      speed: "",
+      consumption: "",
+    })),
+  );
+  const draft = useStore(draftStore);
+  const setDraft = draftStore.setState;
+  const { units } = draft;
+  const save = useCreateDrive();
+  const saving = useRef(false);
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const [showErrors, setShowErrors] = useState(false);
+  const [showConsumptionUnits, setShowConsumptionUnits] = useState(false);
+
+  const result = completeDrive(
+    {
+      distance: readDecimal(draft.distance),
+      durationMinutes: readDuration(draft.hours, draft.minutes),
+      speed: readDecimal(draft.speed),
+      consumption: readDecimal(draft.consumption),
+      acOn: draft.acOn,
+    },
+    units,
+  );
+  const { drive, trip, calculatedField, warnings, fuelUsedLitres } = result;
+  const errors = showErrors ? result.errors : {};
+  const distance = calculatedField === "distance" && trip.distanceKm !== undefined
+    ? formatReading(distanceFromKm(trip.distanceKm, units.distance))
+    : undefined;
+  const speed = calculatedField === "speed" && trip.speedKmh !== undefined
+    ? formatReading(speedFromKmh(trip.speedKmh, units.speed))
+    : undefined;
+  const duration = calculatedField === "duration" ? trip.durationMinutes : undefined;
+  const splitDuration = duration === undefined ? undefined : Number(duration.toFixed(1)) || duration;
+  const hours = splitDuration === undefined ? undefined : Math.floor(splitDuration / 60);
+  const minutes = splitDuration === undefined ? undefined : splitDuration % 60;
+
+  function close() {
+    if (router.canGoBack()) router.back();
+    else router.replace("/");
+  }
+
+  function saveDrive() {
+    if (saving.current) return;
+    Keyboard.dismiss();
+    if (!drive || vehicleId === null) {
+      setShowErrors(true);
+      if (result.errors.trip || result.errors.distance || result.errors.duration || result.errors.speed) {
+        scroll.current?.scrollTo({ y: 0, animated: true });
+      }
+      return;
+    }
+
+    saving.current = true;
+    save.mutate(
+      { ...drive, vehicleId, recordedAt: draft.recordedAt },
+      {
+        onSuccess: () => router.dismissTo("/history"),
+        onSettled: () => {
+          saving.current = false;
+        },
+      },
+    );
+  }
+
+  return (
+    <SafeAreaView className="flex-1 bg-background dark:bg-background-dark">
+      <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === "ios" ? "padding" : undefined}>
+        <View className="flex-row items-center justify-between gap-[8px] px-[20px] pt-[16px]">
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Close without saving"
+            accessibilityState={{ disabled: save.isPending }}
+            disabled={save.isPending}
+            onPress={close}
+            className="h-[44px] w-[44px] items-center justify-center rounded-full bg-surface dark:bg-surface-dark"
+          >
+            <LineIcon path="M6 6l12 12M18 6L6 18" color={colors.primary} size={18} strokeWidth={2} />
+          </Pressable>
+          <Text accessibilityRole="header" className="shrink text-center font-app-semibold text-[19px] text-primary dark:text-primary-dark">
+            New drive
+          </Text>
+          <View className="w-[44px]" />
+        </View>
+
+        <ScrollView
+          ref={scroll}
+          className="flex-1"
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={{ flexGrow: 1, gap: 24, paddingHorizontal: 20, paddingTop: 24, paddingBottom: 28 }}
+        >
+          <EntryDateTime value={draft.recordedAt} onChange={(recordedAt) => setDraft({ recordedAt })} />
+
+          <View className="mt-[8px] gap-[18px] rounded-[18px] border border-border bg-panel px-[16px] pb-[18px] pt-[22px] dark:border-border-dark dark:bg-panel-dark">
+            <Text accessibilityRole="header" className="absolute left-[16px] top-[-11px] bg-background px-[6px] font-app-semibold text-[15px] text-primary dark:bg-background-dark dark:text-primary-dark">
+              Trip
+            </Text>
+            <Text className="font-app-body text-sm text-secondary dark:text-secondary-dark">
+              Enter any two of these. The third is worked out for you.
+            </Text>
+            {errors.trip && <DriveMessage message={errors.trip} />}
+
+            <DriveField
+              label="Distance"
+              calculatedFrom={distance === undefined ? undefined : "driving time and average speed"}
+              error={errors.distance}
+            >
+              <View className="flex-row gap-[8px]">
+                <DriveReading
+                  label="Distance"
+                  value={draft.distance}
+                  calculated={distance}
+                  editable={!save.isPending}
+                  onChange={(value) => setDraft({ distance: value })}
+                />
+                <DriveUnitToggle
+                  label="Distance unit"
+                  options={["km", "mi"]}
+                  value={units.distance}
+                  disabled={save.isPending}
+                  onChange={(unit) => setDraft({ units: { ...units, distance: unit } })}
+                />
+              </View>
+            </DriveField>
+
+            <DriveField
+              label="Driving time"
+              calculatedFrom={duration === undefined ? undefined : "distance and average speed"}
+              error={errors.duration}
+            >
+              <View className="flex-row gap-[8px]">
+                <DriveReading
+                  label="Hours"
+                  value={draft.hours}
+                  suffix="h"
+                  calculated={hours === undefined ? undefined : formatReading(hours)}
+                  editable={!save.isPending}
+                  onChange={(value) => setDraft({ hours: value })}
+                />
+                <DriveReading
+                  label="Minutes"
+                  value={draft.minutes}
+                  suffix="min"
+                  calculated={minutes === undefined ? undefined : formatReading(minutes)}
+                  editable={!save.isPending}
+                  onChange={(value) => setDraft({ minutes: value })}
+                />
+              </View>
+            </DriveField>
+
+            <DriveField
+              label="Average speed"
+              calculatedFrom={speed === undefined ? undefined : "distance and time"}
+              error={errors.speed}
+            >
+              <View className="flex-row gap-[8px]">
+                <DriveReading
+                  label="Average speed"
+                  value={draft.speed}
+                  calculated={speed}
+                  editable={!save.isPending}
+                  onChange={(value) => setDraft({ speed: value })}
+                />
+                <DriveUnitToggle
+                  label="Speed unit"
+                  options={["km/h", "mph"]}
+                  value={units.speed}
+                  disabled={save.isPending}
+                  onChange={(unit) => setDraft({ units: { ...units, speed: unit } })}
+                />
+              </View>
+              {warnings.speed && <DriveMessage message={warnings.speed} warning />}
+            </DriveField>
+          </View>
+
+          <DriveField label="Consumption shown by the car" error={errors.consumption}>
+            <View className="flex-row gap-[8px]">
+              <DriveReading
+                label="Consumption shown by the car"
+                value={draft.consumption}
+                editable={!save.isPending}
+                onSurface
+                onChange={(value) => setDraft({ consumption: value })}
+              />
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Change consumption unit, ${units.consumption}`}
+                accessibilityState={{ expanded: showConsumptionUnits, disabled: save.isPending }}
+                disabled={save.isPending}
+                onPress={() => setShowConsumptionUnits(!showConsumptionUnits)}
+                className="min-h-[54px] flex-row items-center gap-[6px] rounded-[12px] border border-control-border bg-surface px-[12px] dark:border-control-border-dark dark:bg-surface-dark"
+              >
+                <Text className="font-app-semibold text-[15px] text-primary dark:text-primary-dark">{units.consumption}</Text>
+                <LineIcon path="m6 9 6 6 6-6" color={colors.secondary} size={14} />
+              </Pressable>
+            </View>
+            {showConsumptionUnits && (
+              <DriveUnitToggle
+                label="Consumption unit"
+                options={["L/100 km", "km/L", "mpg"]}
+                value={units.consumption}
+                disabled={save.isPending}
+                onChange={(consumption) => {
+                  setDraft({ units: { ...units, consumption } });
+                  setShowConsumptionUnits(false);
+                }}
+              />
+            )}
+            {warnings.consumption && <DriveMessage message={warnings.consumption} warning />}
+          </DriveField>
+
+          <DriveField label="Air conditioning" error={errors.acOn}>
+            <View className="flex-row gap-[8px]">
+              {[true, false].map((acOn) => (
+                <Pressable
+                  key={String(acOn)}
+                  accessibilityRole="radio"
+                  accessibilityLabel={acOn ? "AC on" : "AC off"}
+                  accessibilityState={{ checked: draft.acOn === acOn, disabled: save.isPending }}
+                  disabled={save.isPending}
+                  onPress={() => setDraft({ acOn })}
+                  className={`min-h-[52px] flex-1 flex-row items-center justify-center gap-[8px] rounded-[14px] ${
+                    draft.acOn === acOn
+                      ? "border-2 border-primary bg-border dark:border-primary-dark dark:bg-border-dark"
+                      : "border border-control-border bg-surface dark:border-control-border-dark dark:bg-surface-dark"
+                  }`}
+                >
+                  {acOn && <LineIcon path="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7" color={colors["ac-on"]} size={18} />}
+                  <Text className="font-app-medium text-base text-primary dark:text-primary-dark">{acOn ? "On" : "Off"}</Text>
+                </Pressable>
+              ))}
+            </View>
+          </DriveField>
+
+          <View className="flex-row items-center justify-between gap-[10px] rounded-[16px] border border-border bg-panel px-[18px] py-[14px] dark:border-border-dark dark:bg-panel-dark">
+            <LineIcon path="M12 3c3 4 6 7.2 6 10.5a6 6 0 0 1-12 0C6 10.2 9 7 12 3Z" color={colors.accent} size={20} />
+            <Text className="flex-1 font-app-body text-base text-strong-muted dark:text-strong-muted-dark">Fuel used on this drive</Text>
+            <Text className="shrink text-right font-app-readout-semibold text-[26px] tabular-nums text-primary dark:text-primary-dark">
+              {fuelUsedLitres === null ? "—" : formatReading(volumeFromLitres(fuelUsedLitres, fuelUnit))}
+              {fuelUsedLitres !== null && (
+                <Text className="font-app-body text-base text-secondary dark:text-secondary-dark"> {fuelUnit}</Text>
+              )}
+            </Text>
+          </View>
+
+          <View className="mt-auto gap-[8px]">
+            {save.isError && <DriveMessage message="Couldn’t save this Drive. Try again." />}
+            <FlowButton label={save.isPending ? "Saving drive…" : "Save drive"} onPress={saveDrive} disabled={save.isPending} />
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
+  );
 }

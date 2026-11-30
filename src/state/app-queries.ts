@@ -11,7 +11,7 @@ import { createDatabase, type Database } from "../db/database";
 import { useAppStore } from "./app-store";
 
 const settingsKey = ["settings"] as const;
-const vehiclesKey = ["vehicles"] as const;
+export const vehiclesKey = ["vehicles"] as const;
 
 export function useSettingsQuery() {
   const db = createDatabase(useSQLiteContext());
