@@ -80,6 +80,7 @@ test.each([1.9, 40.1])("warns about %s L/100 km and high speed while allowing a 
 test.each([
   ["mpg", 4, "5.9 to 117.6 mpg"],
   ["km/L", 1, "2.5 to 50 km/L"],
+  ["km/gal", 4, "9.5 to 189.3 km/gal"],
 ] as const)("expresses Drive warnings in %s and mph", (unit, consumption, range) => {
   const us = unitsForPreset("us").inputUnits;
   const result = completeDrive(

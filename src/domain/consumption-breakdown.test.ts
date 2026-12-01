@@ -30,7 +30,7 @@ test("compares AC on and off with distance-weighted consumption and Drive counts
   });
 });
 
-test.each(["L/100 km", "km/L", "mpg"] as const)(
+test.each(["L/100 km", "km/L", "km/gal", "mpg"] as const)(
   "reports the change in fuel used per distance with AC on when displaying %s",
   (consumption) => {
     const options = { periodType: "month", anchorDate, displayUnits: { ...displayUnits, consumption } } as const;

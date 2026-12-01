@@ -6,7 +6,7 @@ import {
   Banner, BottomSheet, ListRow, Panel, Screen, ScreenHeader, Section, SegmentedControl, SelectionIndicator,
 } from "../../components/ui";
 import { VehiclesSection } from "../../components/vehicles-section";
-import type { UnitPreferences, Units } from "../../domain";
+import { consumptionUnits, type UnitPreferences, type Units } from "../../domain";
 import { useUpdateSettingsPreferences } from "../../state/app-queries";
 import { useAppStore } from "../../state/app-store";
 
@@ -33,7 +33,7 @@ const unitFields: readonly UnitField[] = ["distance", "volume", "consumption", "
 const unitOptions: { [Field in UnitField]: readonly Units[Field][] } = {
   distance: ["km", "mi"],
   volume: ["L", "gal"],
-  consumption: ["L/100 km", "km/L", "mpg"],
+  consumption: consumptionUnits,
   speed: ["km/h", "mph"],
 };
 
@@ -44,6 +44,7 @@ const unitLabels: Record<UnitValue, string> = {
   gal: "gallons",
   "L/100 km": "L/100 km",
   "km/L": "km/L",
+  "km/gal": "km/gal",
   mpg: "mpg",
   "km/h": "km/h",
   mph: "mph",

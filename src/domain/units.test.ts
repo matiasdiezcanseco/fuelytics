@@ -29,12 +29,14 @@ test("converts miles per hour to stored kilometres per hour and back", () => {
   expect(speedFromKmh(60, "km/h")).toBe(60);
 });
 
-test("converts mpg US and km/L to stored L/100 km and back", () => {
+test("converts mpg US, km/gal and km/L to stored L/100 km and back", () => {
   const stored = consumptionToLitresPer100Km(30, "mpg");
   expect(stored).toBeCloseTo(7.8404861);
   expect(consumptionFromLitresPer100Km(stored!, "mpg")).toBeCloseTo(30);
   expect(consumptionToLitresPer100Km(12.5, "km/L")).toBe(8);
   expect(consumptionFromLitresPer100Km(8, "km/L")).toBe(12.5);
+  expect(consumptionFromLitresPer100Km(8, "km/gal")).toBeCloseTo(47.32, 2);
+  expect(consumptionToLitresPer100Km(consumptionFromLitresPer100Km(8, "km/gal")!, "km/gal")).toBeCloseTo(8);
 });
 
 test("returns no inverse value at zero and preserves canonical zero", () => {
