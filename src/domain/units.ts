@@ -32,10 +32,13 @@ export function speedFromKmh(value: number, unit: SpeedUnit): number {
   return unit === "mph" ? value / KM_PER_MILE : value;
 }
 
-export type ConsumptionUnit = "L/100 km" | "km/L" | "mpg";
+export const consumptionUnits = ["L/100 km", "km/L", "km/gal", "mpg"] as const;
+
+export type ConsumptionUnit = (typeof consumptionUnits)[number];
 
 const CONSUMPTION_FACTORS = {
   "km/L": 100,
+  "km/gal": 100 * LITRES_PER_GALLON,
   mpg: (100 * LITRES_PER_GALLON) / KM_PER_MILE,
 };
 

@@ -1,7 +1,7 @@
 import type { Drive } from "./drive";
 import type { Refuel } from "./refuel";
 import type { Settings } from "./settings";
-import type { Units } from "./units";
+import { consumptionUnits, type Units } from "./units";
 import type { Vehicle } from "./vehicle";
 
 export type BackupData = {
@@ -92,7 +92,7 @@ const isRefuel = recordOf<Refuel>({
 const isUnits = recordOf<Units>({
   distance: oneOf("km", "mi"),
   volume: oneOf("L", "gal"),
-  consumption: oneOf("L/100 km", "km/L", "mpg"),
+  consumption: oneOf(...consumptionUnits),
   speed: oneOf("km/h", "mph"),
 });
 

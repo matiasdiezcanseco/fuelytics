@@ -10,6 +10,7 @@ import { EntryUnitInputRow } from "../components/entry-unit-input-row";
 import { Banner, Button, InputRow, ListRow, Panel, Screen, Section, SegmentedControl, Stack, Text, ValueWithUnit } from "../components/ui";
 import {
   completeDrive,
+  consumptionUnits,
   distanceFromKm,
   driveInputForEdit,
   speedFromKmh,
@@ -261,7 +262,7 @@ function DriveForm({ original }: { original?: Drive }) {
               }}
               unit={units.consumption}
               unitLabel="Consumption unit"
-              options={["L/100 km", "km/L", "mpg"]}
+              options={consumptionUnits}
               onUnitChange={(unit) => setDraft({ units: { ...units, consumption: unit } })}
               error={errors.consumption}
               warning={warnings.consumption}
