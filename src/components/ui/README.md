@@ -46,7 +46,10 @@ An `InputField` takes controlled `value` and `onChangeText`, standard
 keyboard and focus props, optional `suffix` and `size` (short, regular,
 wide or name). Supply `inputMode="numeric"` for a duration and
 `inputMode="text"` for a name. Set each field's accessibility label in
-a split row. For an editable calculated suggestion, pass the draft as
+a split row. Fields select their reading on focus so it can be
+overwritten; set `selectTextOnFocus: false` to opt out. Pass `ref` to move
+focus between fields, for example with `useFieldChain` in
+`src/components/field-chain.ts`. For an editable calculated suggestion, pass the draft as
 `value` and the suggestion as `placeholder`.
 
 ## Metrics and navigation
