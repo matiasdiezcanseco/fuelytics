@@ -11,6 +11,7 @@
     "check:ui": "node scripts/check-ui.cjs",
     "db:generate": "drizzle-kit generate",
     "build:apk": "eas build --platform android --profile personal",
+    "build:apk:local": "node scripts/build-apk-local.cjs",
     "build:aab": "eas build --platform android --profile store"
   },
   "engines": {
