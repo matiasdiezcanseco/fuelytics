@@ -6,7 +6,7 @@ export {
 export { CenteredScreen, Divider, Fill, Inline, LoadingIndicator, Panel, Screen, ScreenHeaderInset, ScreenList, Section, Stack } from "./layout";
 export { ListRow } from "./list-row";
 export { MetricTile, ProgressBar, RangeBar, StatusDot, ValueWithUnit, type StatusTone } from "./metrics";
-export { InputRow, type InputField } from "./input-row";
+export { InputRow, type InputField, type TextInputHandle } from "./input-row";
 export { Banner, BottomSheet, Dialog, ScreenHeader } from "./surfaces";
 export { TabBar, type TabBarItem } from "./tab-bar";
 export { VehicleTrigger } from "./vehicle-trigger";

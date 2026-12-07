@@ -3,11 +3,12 @@ import { useRef, useState, type ComponentRef } from "react";
 import { Keyboard, type ScrollView } from "react-native";
 import { createStore, useStore } from "zustand";
 import { formatConsumptionInput } from "../components/drive-format";
+import { useFieldChain } from "../components/field-chain";
 import { DeleteEntryButton, EntryFormHeader, EntryLoadState, useEntryDeletion } from "../components/entry-actions";
 import { EntryDateTime } from "../components/entry-date-time";
 import { formatDraftReading, readDraftReading } from "../components/entry-readings";
 import { EntryUnitInputRow } from "../components/entry-unit-input-row";
-import { Banner, Button, InputRow, ListRow, Panel, Screen, Section, SegmentedControl, Stack, Text, ValueWithUnit } from "../components/ui";
+import { Banner, Button, InputRow, ListRow, Panel, Screen, Section, SegmentedControl, Stack, Text, ValueWithUnit, type TextInputHandle } from "../components/ui";
 import {
   completeDrive,
   consumptionUnits,
@@ -129,6 +130,20 @@ function DriveForm({ original }: { original?: Drive }) {
   const hours = splitDuration === undefined ? undefined : Math.floor(splitDuration / 60);
   const minutes = splitDuration === undefined ? undefined : splitDuration % 60;
 
+  const distanceInput = useRef<TextInputHandle>(null);
+  const hoursInput = useRef<TextInputHandle>(null);
+  const minutesInput = useRef<TextInputHandle>(null);
+  const speedInput = useRef<TextInputHandle>(null);
+  const consumptionInput = useRef<TextInputHandle>(null);
+  // Calculated readings are left out so the chain only stops where the user has something to enter.
+  const chainField = useFieldChain([
+    { ref: distanceInput, skip: distance !== undefined },
+    { ref: hoursInput, skip: duration !== undefined },
+    { ref: minutesInput, skip: duration !== undefined },
+    { ref: speedInput, skip: speed !== undefined },
+    { ref: consumptionInput },
+  ]);
+
   function saveDrive() {
     if (writing.current) return;
     Keyboard.dismiss();
@@ -193,6 +208,7 @@ function DriveForm({ original }: { original?: Drive }) {
             <EntryUnitInputRow
               label="Distance"
               field={{
+                ...chainField(0),
                 value: draft.distance,
                 placeholder: distance ?? "—",
                 onChangeText: (value) => setDraft({ distance: value }),
@@ -210,6 +226,7 @@ function DriveForm({ original }: { original?: Drive }) {
               label="Driving time"
               fields={[
                 {
+                  ...chainField(1),
                   accessibilityLabel: "Hours",
                   value: draft.hours,
                   placeholder: hours === undefined ? "—" : formatReading(hours),
@@ -218,6 +235,7 @@ function DriveForm({ original }: { original?: Drive }) {
                   onChangeText: (value) => setDraft({ hours: value }),
                 },
                 {
+                  ...chainField(2),
                   accessibilityLabel: "Minutes",
                   value: draft.minutes,
                   placeholder: minutes === undefined ? "—" : formatReading(minutes),
@@ -234,6 +252,7 @@ function DriveForm({ original }: { original?: Drive }) {
             <EntryUnitInputRow
               label="Average speed"
               field={{
+                ...chainField(3),
                 value: draft.speed,
                 placeholder: speed ?? "—",
                 onChangeText: (value) => setDraft({ speed: value }),
@@ -255,6 +274,7 @@ function DriveForm({ original }: { original?: Drive }) {
             <EntryUnitInputRow
               label="Consumption"
               field={{
+                ...chainField(4),
                 accessibilityLabel: "Consumption shown by the car",
                 value: draft.consumption,
                 placeholder: "—",

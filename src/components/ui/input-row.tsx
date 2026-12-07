@@ -1,3 +1,4 @@
+import { useCallback, useRef, type ComponentRef, type Ref } from "react";
 import { StyleSheet, TextInput, View, type TextInputProps } from "react-native";
 import { colors, space } from "../../theme";
 import { UnitChip, type UnitChipProps } from "./controls";
@@ -7,11 +8,14 @@ import { dropIn, useMotion } from "./motion";
 import { Icon } from "./icon";
 import { Text, textVariants } from "./text";
 
+export type TextInputHandle = ComponentRef<typeof TextInput>;
+
 export type InputField = Pick<TextInputProps,
   "accessibilityLabel" | "autoCapitalize" | "inputMode" | "maxLength" | "onBlur" | "onFocus" |
-  "onSubmitEditing" | "placeholder" | "returnKeyType" | "selectTextOnFocus" | "value"
+  "onSubmitEditing" | "placeholder" | "returnKeyType" | "selectTextOnFocus" | "submitBehavior" | "value"
 > & {
   onChangeText: (text: string) => void;
+  ref?: Ref<TextInputHandle>;
   size?: "short" | "regular" | "wide" | "name";
   suffix?: string;
 };
@@ -56,12 +60,11 @@ export function InputRow({
             const { size = fields ? "short" : "regular", suffix, accessibilityLabel, ...inputProps } = entry;
             return (
               <View key={index} style={[styles.field, size === "name" && styles.name]}>
-                <TextInput
+                <FieldInput
                   autoCapitalize="none"
                   inputMode="decimal"
                   placeholderTextColor={calculated ? colors["strong-muted"] : colors.tertiary}
                   selectionColor={colors["strong-muted"]}
-                  selectTextOnFocus
                   accessibilityLabel={inputAccessibilityLabel(accessibilityLabel ?? label, inputProps.value, inputProps.placeholder, calculated)}
                   {...inputProps}
                   editable={!disabled}
@@ -86,6 +89,34 @@ export function InputRow({
         </Animated.View>
       )}
     </View>
+  );
+}
+
+/**
+ * Selects the whole reading when the field gains focus so a prefilled value can be overwritten.
+ * React Native's own `selectTextOnFocus` selects on the first layout pass after focus instead,
+ * which on Android can land after the first keystroke and swallow it (typing "38" leaves "8").
+ */
+function FieldInput({
+  ref, selectTextOnFocus = true, onFocus, ...props
+}: Omit<TextInputProps, "selectTextOnFocus"> & { ref?: Ref<TextInputHandle>; selectTextOnFocus?: boolean }) {
+  const input = useRef<TextInputHandle>(null);
+  const attach = useCallback((node: TextInputHandle | null) => {
+    input.current = node;
+    if (typeof ref === "function") return ref(node);
+    if (ref) ref.current = node;
+  }, [ref]);
+  return (
+    <TextInput
+      {...props}
+      ref={attach}
+      onFocus={(event) => {
+        onFocus?.(event);
+        const length = props.value?.length ?? 0;
+        // A stale selection request is ignored natively once the user has typed.
+        if (selectTextOnFocus && length > 0) input.current?.setSelection(0, length);
+      }}
+    />
   );
 }
 
