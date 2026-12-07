@@ -132,7 +132,7 @@ export default function UiGallery() {
             <ListRow label="Yaris" value="archived" status="archived" labelTone="secondary" divider />
             <ListRow variant="record" label="18.4 km in 32 min" detail="Drive at 08:15, AC on" detailIcon="acOn" icon="drive" value="7.6" valueDetail="L/100 km" divider onPress={() => setSheet(true)} />
             <ListRow label="Export backup" detail="Save a copy or move to a new phone" icon="export" iconTone="value" divider />
-            <ListRow variant="metric" label="60 to 90" value="6.4" status="good" middle={<ProgressBar tone="highlight" fraction={0.53} />} />
+            <ListRow variant="metric" label="15 to 30" value="6.4" status="good" middle={<ProgressBar tone="highlight" fraction={0.53} />} />
           </Panel>
           <Panel variant="outline" padding="list">
             <ListRow variant="outline" label="Fuel used on this drive" status="good" trailing={<ValueWithUnit variant="result" value="3.3" unit="L" />} />

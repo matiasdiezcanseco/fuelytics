@@ -33,24 +33,23 @@ export function summarizeAcComparison(drives: readonly ConsumptionDrive[], unit:
   };
 }
 
+// Most Drives are city and suburban trips, so the bands are finest below 60 km/h
+// (40 mph) and everything faster shares one open-ended band.
+const speedBandLimits = { "km/h": [15, 30, 45, 60], mph: [10, 20, 30, 40] } as const;
+
 export function summarizeSpeedBands(drives: readonly ConsumptionDrive[], units: Units) {
-  const [low, middle, high] = units.speed === "mph" ? [20, 40, 60] : [30, 60, 90];
-  const lowKmh = speedToKmh(low, units.speed);
-  const middleKmh = speedToKmh(middle, units.speed);
-  const highKmh = speedToKmh(high, units.speed);
-  const bands = [
-    { min: null, max: low, drives: [] as ConsumptionDrive[] },
-    { min: low, max: middle, drives: [] as ConsumptionDrive[] },
-    { min: middle, max: high, drives: [] as ConsumptionDrive[] },
-    { min: high, max: null, drives: [] as ConsumptionDrive[] },
-  ];
+  const limits = speedBandLimits[units.speed];
+  const limitsKmh = limits.map((limit) => speedToKmh(limit, units.speed));
+  const bands = [null, ...limits].map((min, index) => ({
+    min,
+    max: limits[index] ?? null,
+    drives: [] as ConsumptionDrive[],
+  }));
   for (const drive of drives) {
     const { speedKmh } = drive;
     if (speedKmh === undefined) continue;
-    if (speedKmh < lowKmh) bands[0].drives.push(drive);
-    else if (speedKmh < middleKmh) bands[1].drives.push(drive);
-    else if (speedKmh < highKmh) bands[2].drives.push(drive);
-    else bands[3].drives.push(drive);
+    const index = limitsKmh.findIndex((limitKmh) => speedKmh < limitKmh);
+    bands[index === -1 ? limits.length : index].drives.push(drive);
   }
   return bands.map(({ min, max, drives: bandDrives }) => ({
     min,
