@@ -38,20 +38,56 @@ test("uses the selected week's purchases and Drive miles for cost per mile in US
   expect(stats.spending.averagePricePerGallon).toBeCloseTo(30);
 });
 
-test("a Period with Drives and no Refuels has no spending figures", () => {
+test("a Period with Drives and no Refuels prices driving with the tank bought before it", () => {
+  const lateNovember = new Date(2026, 10, 28);
+  const december = new Date(2026, 11, 5);
   const stats = summarize(
-    [{ recordedAt: anchorDate, distanceKm: 50, durationMinutes: 60, consumptionLitresPer100Km: 8 }],
-    [{ recordedAt: new Date(2026, 11, 1), volumeLitres: 20, totalPrice: 60 }],
-    { periodType: "month", anchorDate, displayUnits },
+    [{ recordedAt: december, distanceKm: 50, durationMinutes: 60, consumptionLitresPer100Km: 8 }],
+    [{ recordedAt: lateNovember, volumeLitres: 40, totalPrice: 200 }],
+    { periodType: "month", anchorDate: december, displayUnits },
   );
 
-  expect(stats.spending).toEqual({
+  expect(stats.spending).toMatchObject({
     refuelCount: null,
     totalSpent: null,
     fuelBought: null,
     averagePricePerGallon: null,
-    costPerDistanceUnit: null,
   });
+  // 4 L burned at S/ 5 per litre.
+  expect(stats.spending.fuelCost).toBeCloseTo(20);
+  expect(stats.spending.costPerDistanceUnit).toBeCloseTo(0.4);
+});
+
+test("each Drive is priced at the latest Refuel before it, and earlier Drives at the first Refuel", () => {
+  const drive = { distanceKm: 100, durationMinutes: 60, consumptionLitresPer100Km: 10 };
+  const stats = summarize(
+    [
+      { ...drive, recordedAt: new Date(2026, 10, 2) },
+      { ...drive, recordedAt: new Date(2026, 10, 10) },
+      { ...drive, recordedAt: new Date(2026, 10, 20) },
+    ],
+    [
+      { recordedAt: new Date(2026, 10, 5), volumeLitres: 10, totalPrice: 50 },
+      { recordedAt: new Date(2026, 10, 15), volumeLitres: 10, totalPrice: 60 },
+      { recordedAt: new Date(2026, 11, 1), volumeLitres: 10, totalPrice: 90 },
+    ],
+    { periodType: "month", anchorDate, displayUnits },
+  );
+
+  // 10 L at 5 + 10 L at 5 + 10 L at 6; the December Refuel is not used.
+  expect(stats.spending.fuelCost).toBeCloseTo(160);
+  expect(stats.spending.costPerDistanceUnit).toBeCloseTo(160 / 300);
+});
+
+test("a Vehicle with no Refuels has no driving cost", () => {
+  const stats = summarize(
+    [{ recordedAt: anchorDate, distanceKm: 50, durationMinutes: 60, consumptionLitresPer100Km: 8 }],
+    [],
+    { periodType: "month", anchorDate, displayUnits },
+  );
+
+  expect(stats.spending.fuelCost).toBeNull();
+  expect(stats.spending.costPerDistanceUnit).toBeNull();
 });
 
 test("cost per km prices the fuel the Drives used, not the whole tank bought", () => {

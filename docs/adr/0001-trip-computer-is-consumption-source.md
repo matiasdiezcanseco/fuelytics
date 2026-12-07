@@ -5,4 +5,4 @@ Every consumption statistic is built from the trip-computer consumption the pers
 ## Consequences
 
 - Refuels have no odometer or full-tank fields. Adding fill-to-fill later means those fields will be missing for every older Refuel.
-- Consumption figures share the trip computer's bias. Cost per km is fuel used × average Refuel price per litre, so it inherits the same bias.
+- Consumption figures share the trip computer's bias. Cost per km is fuel used × the price per litre of the latest Refuel before each Drive, so it inherits the same bias.

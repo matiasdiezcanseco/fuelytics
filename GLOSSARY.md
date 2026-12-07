@@ -34,9 +34,15 @@ The fuel a Drive burned, worked out as trip-computer consumption × distance. It
 
 One purchase of fuel for a Vehicle. It records how much fuel was bought, the total price and the price per Gallon. Because these three depend on each other, the app can work out any one from the other two. A Refuel is about money and volume. It plays no part in consumption figures.
 
+## Cost of fuel used
+
+What the fuel the Drives in a period burned cost. Each Drive's fuel used is priced at the price per litre of the tank it came from: the latest Refuel recorded at or before the Drive (a Drive recorded before the first Refuel uses the first Refuel's price). It does not need a Refuel in the period, because a tank bought in one period is often driven in later ones.
+
+_Not to be confused with:_ spent, the total price of the Refuels bought in a period.
+
 ## Cost per km
 
-The cost of the fuel the Drives in a period burned, per km: the average price per litre of the Refuels in that period × the fuel used ÷ the distance driven. It needs at least one Refuel in the period for a price. It does not divide total spending by distance, because a full tank bought in one period is mostly driven in later ones. When the Display distance unit is miles it is shown as cost per mile.
+The cost of fuel used in a period ÷ the distance driven in it. It does not divide total spending by distance, because a full tank bought in one period is mostly driven in later ones. When the Display distance unit is miles it is shown as cost per mile.
 
 ## Period
 
