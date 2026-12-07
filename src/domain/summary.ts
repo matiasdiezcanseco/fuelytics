@@ -77,7 +77,11 @@ export function summarize(
 
   const units = options.displayUnits;
   const distance = distanceFromKm(distanceKm, units.distance);
-  const spending = summarizeSpending(periodRefuels, { distance, fuelUsedLitres }, units.volume);
+  const pricedDrives = periodDrives.map((drive) => ({
+    recordedAt: drive.recordedAt,
+    fuelUsedLitres: drive.distanceKm * (drive.consumptionLitresPer100Km / 100),
+  }));
+  const spending = summarizeSpending(periodRefuels, { distance, drives: pricedDrives, allRefuels: refuels }, units.volume);
   if (driveCount === 0) {
     return {
       acComparison,

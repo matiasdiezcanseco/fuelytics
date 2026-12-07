@@ -13,7 +13,7 @@ export function SummarySpending({
   currency: Settings["currency"];
   units: Pick<Units, "volume" | "distance">;
 }) {
-  const { refuelCount, totalSpent, fuelBought, averagePricePerGallon, costPerDistanceUnit } = spending;
+  const { refuelCount, totalSpent, fuelBought, averagePricePerGallon, fuelCost, costPerDistanceUnit } = spending;
   const spentLabel = refuelCount === null
     ? "Spent"
     : `Spent on ${refuelCount.toLocaleString()} ${refuelCount === 1 ? "refuel" : "refuels"}`;
@@ -25,6 +25,7 @@ export function SummarySpending({
         <ListRow label={spentLabel} value={price(totalSpent)} divider />
         <ListRow label="Fuel bought" value={fuelBought === null ? "—" : `${volumeFormat.format(fuelBought)} ${units.volume}`} divider />
         <ListRow label="Average price" value={averagePricePerGallon === null ? "—" : `${price(averagePricePerGallon)} per gal`} divider />
+        <ListRow label="Cost of fuel used" value={price(fuelCost)} divider />
         <ListRow label={units.distance === "mi" ? "Cost per mile" : "Cost per km"} value={price(costPerDistanceUnit)} />
       </Panel>
     </Section>
