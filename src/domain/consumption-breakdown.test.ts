@@ -45,28 +45,31 @@ test.each(["L/100 km", "km/L", "km/gal", "mpg"] as const)(
 
 test("assigns Drives to round speed bands in km/h and mph", () => {
   const drives = [
-    { ...trip, speedKmh: 29, consumptionLitresPer100Km: 8 },
-    { ...trip, speedKmh: 30, consumptionLitresPer100Km: 5 },
-    { ...trip, speedKmh: 59, distanceKm: 80, consumptionLitresPer100Km: 10 },
-    { ...trip, speedKmh: 60, consumptionLitresPer100Km: 7 },
-    { ...trip, speedKmh: 90, consumptionLitresPer100Km: 9 },
-    { ...trip, speedKmh: 91, consumptionLitresPer100Km: 12 },
+    { ...trip, speedKmh: 14, consumptionLitresPer100Km: 8 },
+    { ...trip, speedKmh: 15, consumptionLitresPer100Km: 5 },
+    { ...trip, speedKmh: 29, distanceKm: 80, consumptionLitresPer100Km: 10 },
+    { ...trip, speedKmh: 30, consumptionLitresPer100Km: 7 },
+    { ...trip, speedKmh: 45, consumptionLitresPer100Km: 6 },
+    { ...trip, speedKmh: 60, consumptionLitresPer100Km: 9 },
+    { ...trip, speedKmh: 95, consumptionLitresPer100Km: 12 },
     { ...trip, speedKmh: 100, recordedAt: new Date(2026, 11, 1) },
   ];
   const options = { periodType: "month", anchorDate, displayUnits } as const;
 
   expect(summarize(drives, [], options)).toHaveProperty("speedBands", [
-    { min: null, max: 30, averageConsumption: 8 },
-    { min: 30, max: 60, averageConsumption: 9 },
-    { min: 60, max: 90, averageConsumption: 7 },
-    { min: 90, max: null, averageConsumption: 10.5 },
+    { min: null, max: 15, averageConsumption: 8 },
+    { min: 15, max: 30, averageConsumption: 9 },
+    { min: 30, max: 45, averageConsumption: 7 },
+    { min: 45, max: 60, averageConsumption: 6 },
+    { min: 60, max: null, averageConsumption: 10.5 },
   ]);
   expect(summarize(drives, [], { ...options, displayUnits: { ...displayUnits, speed: "mph" } }))
     .toHaveProperty("speedBands", [
-      { min: null, max: 20, averageConsumption: 6.5 },
-      { min: 20, max: 40, averageConsumption: 9.4 },
-      { min: 40, max: 60, averageConsumption: 10.5 },
-      { min: 60, max: null, averageConsumption: null },
+      { min: null, max: 10, averageConsumption: 6.5 },
+      { min: 10, max: 20, averageConsumption: 9.4 },
+      { min: 20, max: 30, averageConsumption: 6 },
+      { min: 30, max: 40, averageConsumption: 9 },
+      { min: 40, max: null, averageConsumption: 12 },
     ]);
 });
 
@@ -121,7 +124,7 @@ test("leaves consumption breakdowns empty when the Period contains only Refuels"
     off: { averageConsumption: null, driveCount: null },
     relativeFuelUseChange: null,
   });
-  expect(stats.speedBands.map((band) => band.averageConsumption)).toEqual([null, null, null, null]);
+  expect(stats.speedBands.map((band) => band.averageConsumption)).toEqual([null, null, null, null, null]);
   expect(stats.trend).toHaveLength(30);
   expect(stats.trend.every((point) => point.averageConsumption === null)).toBe(true);
 });
